@@ -47,8 +47,7 @@
             "x64"
           ]
         }
-      ],
-      "artifactName": "OKPT-Schedule-${version}-${target}.${ext}"
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -56,7 +55,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "ОКПТ — Расписание"
+      "shortcutName": "ОКПТ — Расписание",
+      "artifactName": "OKPT-Schedule-${version}-setup.${ext}"
     },
     "portable": {
       "artifactName": "OKPT-Schedule-${version}-portable.${ext}"
