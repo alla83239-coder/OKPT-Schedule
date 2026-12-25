@@ -55,6 +55,14 @@
  <div class="admin-block"><h3>Сводка по отделениям</h3><div class="scroll"><table class="admin-table"><thead><tr><th>Отделение</th><th>Группы</th><th>По ведомости</th><th>Карточки источника</th><th>Разница</th><th>Несовершеннолетние</th><th>Совершеннолетние</th></tr></thead><tbody id="admin-departments"></tbody></table></div></div>
  <div class="admin-block"><h3>Показатели социального паспорта</h3><p class="muted">Суммы значений по группам за текущий импортированный срез. Показатели могут пересекаться и не складываются в общую численность.</p><div class="scroll"><table class="admin-table"><thead><tr><th>Показатель</th><th>Сумма по группам</th><th>Групп с записью</th></tr></thead><tbody id="admin-social-metrics"></tbody></table></div></div>
  <div class="admin-block"><h3>Все учебные группы</h3><div class="scroll"><table class="admin-table"><thead><tr><th>Группа</th><th>Отделение</th><th>Классный руководитель</th><th>Специальность</th><th>Курс</th><th>Форма</th><th>По ведомости</th><th>Карточки</th><th>Несовершеннолетние</th><th>Совершеннолетние</th></tr></thead><tbody id="admin-groups"></tbody></table></div></div>
+ <div class="admin-block"><h3>Полнота данных онлайн-базы</h3><div class="grid">
+  <div class="stat"><span>Агрегированные строки социального паспорта</span><strong>1 606</strong><small>импортированы по 59 группам</small></div>
+  <div class="stat"><span>Поимённые карточки студентов</span><strong>0</strong><small>пока не перенесены в Supabase</small></div>
+  <div class="stat"><span>Индивидуальные особые категории</span><strong>0</strong><small>персональные записи пока не импортированы</small></div>
+  <div class="stat"><span>Сохранённые планы групп</span><strong>0</strong><small>планы ещё не перенесены из локального шаблона</small></div>
+  <div class="stat"><span>События календаря</span><strong>0</strong><small>нужно внести утверждённые мероприятия</small></div>
+  <div class="stat"><span>Замечания и напоминания</span><strong>0</strong><small>новая база пока пустая</small></div>
+ </div><div class="notice warn">Сейчас в Supabase загружены групповой реестр, отделения, сводные показатели социального паспорта и карточки классных руководителей. Поимённые списки студентов, их особые категории и содержимое планов ещё нужно перенести из защищённых исходных файлов. Я не включаю эти данные в публичный GitHub.</div></div>
 </div>
 </div>
 <div id="plan" class="hidden"><div class="chapter-nav"><div class="ch-top"><span id="step" class="ch-step">Глава 1 из 14</span><strong id="ch-title" class="ch-title"></strong></div><div class="progress"><i id="progress"></i></div><div class="ch-controls"><button id="prev" class="alt">← Назад</button><select id="chapter" aria-label="Выбрать главу"></select><button id="next">Далее →</button></div></div><div id="ch-content" class="panel"></div><div style="text-align:right"><button id="save-plan">Сохранить главу в Supabase</button></div><div id="plan-msg" class="muted"></div></div>
@@ -143,7 +151,7 @@ function showDemoRole(role){
  el('demo-teacher-detail').classList.toggle('hidden',admin);
  if(admin){
   const departments=snapshot&&snapshot.departments||[],groupsList=snapshot&&snapshot.groups||[];
-  el('demo-admin-department-kpis').innerHTML=departments.map(d=>card(d.name,d.groups+' групп',num(d.summary_students)+' по ведомости')).join('');
+  el('demo-admin-department-kpis').innerHTML=departments.map(d=>card(d.name,d.groups,num(d.summary_students)+' по ведомости')).join('');
   el('demo-admin-department-rows').innerHTML=departments.map(d=>'<tr><td><b>'+esc(d.name)+'</b></td><td>'+num(d.groups)+'</td><td>'+num(d.summary_students)+'</td><td>'+num(d.roster_cards)+'</td><td>'+num(d.roster_gap)+'</td><td>'+num(d.minors)+'</td><td>'+num(d.adults)+'</td></tr>').join('');
   el('demo-admin-filter').innerHTML='<option value="">Все отделения</option>'+departments.map(d=>'<option value="'+esc(d.code)+'">'+esc(d.name)+'</option>').join('');
   const renderDemoGroups=()=>{const q=el('demo-admin-search').value.toLocaleLowerCase('ru'),dep=el('demo-admin-filter').value;const filtered=groupsList.filter(g=>(!dep||g.department_code===dep)&&(!q||(g.code+' '+g.specialty+' '+g.department_name).toLocaleLowerCase('ru').includes(q)));el('demo-admin-groups').innerHTML=filtered.map(g=>'<tr><td><b>'+esc(g.code)+'</b></td><td>'+esc(g.department_name)+'</td><td>'+esc(g.specialty)+'</td><td>'+esc(g.course||'—')+'</td><td>'+esc(g.funding==='budget'?'Бюджетная':'Внебюджетная')+'</td></tr>').join('')||'<tr><td colspan="5">Нет групп</td></tr>';};
