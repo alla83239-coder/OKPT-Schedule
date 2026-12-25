@@ -211,7 +211,7 @@ function demoRenderOverview(){
  const list=demoFilteredGroups(),deps=snapshot&&snapshot.departments||[],t=snapshot&&snapshot.totals||{};
  $('demo-overview-kpis').innerHTML=[
   card('Отделения',deps.length,'структура колледжа'),
-  card('Всего групп',t.groups||allGroups.length,'активный справочник'),
+  card('Всего групп',t.groups||((snapshot&&snapshot.groups)||[]).length,'активный справочник'),
   card('Группы по фильтрам',list.length,'текущий выбор'),
   card('Показателей паспорта',t.social_indicator_count||35,'в базе по 59 группам'),
   card('По ведомости',t.summary_students,'общая численность'),
