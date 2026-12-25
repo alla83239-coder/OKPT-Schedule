@@ -16,16 +16,48 @@
  <div id="demo-copy" class="notice"></div>
  <div class="muted">В демонстрационном режиме показывается структура экранов. Поля конкретной группы, социальный паспорт и сохранение доступны после входа сотрудника.</div>
 </div>
- <div class="panel"><div class="login"><div><div class="eyebrow" style="color:#6b8193">Рабочее пространство сотрудников</div><h2>Вход в кабинет ОКПТ</h2><p class="muted">После входа роль и доступные группы определяются профилем ОКПТ. Классный руководитель работает со своим планом, специалисты — с календарём и замечаниями, администрация — со сводными данными.</p><div class="notice">Для входа нужен предварительно созданный аккаунт и назначенный профиль ОКПТ. Самостоятельная регистрация отключена.</div></div><div class="login-box"><label>Электронная почта</label><input id="email" type="email" autocomplete="email" placeholder="name@college.ru"><button id="login" style="width:100%;margin-top:11px">Отправить ссылку для входа</button><div id="login-msg" class="muted" style="margin-top:8px"></div></div></div></div>
+ <div class="panel"><div class="login"><div><div class="eyebrow" style="color:#6b8193">Рабочее пространство сотрудников</div><h2>Вход в кабинет ОКПТ</h2><p class="muted">После входа роль и доступные группы определяются профилем ОКПТ. Классный руководитель работает со своим планом, специалисты — с календарём и замечаниями, администрация — со сводными данными.</p><div class="notice">Для входа нужен предварительно созданный аккаунт и назначенный профиль ОКПТ. Самостоятельная регистрация отключена.</div></div><div class="login-box">
+ <div class="tag">Рабочий вход</div><label>Служебная электронная почта</label><input id="email" type="email" autocomplete="email" placeholder="name@college.ru">
+ <button id="login" style="width:100%;margin-top:11px">Отправить ссылку для входа</button><div id="login-msg" class="muted" style="margin-top:8px"></div>
+ <div style="border-top:1px solid var(--l);margin-top:16px;padding-top:13px">
+  <div class="tag">Демонстрационный доступ</div><label>Логин</label><input id="demo-user" autocomplete="username" placeholder="admin или headteacher">
+  <label>Пароль</label><input id="demo-password" type="password" autocomplete="current-password" placeholder="Введите демо-пароль">
+  <button id="demo-login" class="alt" style="width:100%;margin-top:11px">Войти в демо-кабинет</button>
+  <div class="notice warn" style="margin-bottom:0"><b>Демо-учётные данные</b><br>Администратор: логин <b>admin</b>, пароль <b>12345</b>.<br>Классный руководитель: логин <b>headteacher</b>, пароль <b>12345</b>.<br><small>Демо-режим только для просмотра: записи не сохраняются, реальные карточки сотрудников и персональные данные не открываются.</small></div>
+  <div id="demo-login-msg" class="muted" style="margin-top:8px"></div>
+ </div>
+</div></div></div>
+</section>
+<section id="demo-screen" class="hidden">
+ <div class="panel">
+  <div class="head"><div><div class="eyebrow" style="color:#6b8193">Демо-режим · без записи в базу</div><h2 id="demo-role-title">Демонстрационный кабинет</h2><p id="demo-role-subtitle" class="muted"></p></div><button id="demo-exit" class="alt">Выйти из демо</button></div>
+  <div id="demo-metrics" class="grid"></div>
+  <div id="demo-admin-detail" class="panel hidden"><h3>Карточки сотрудников</h3><div class="notice">В настоящем кабинете администратора заведены 41 карточка: 40 классных руководителей и администратор. ФИО, привязки и редактирование доступны только после персонального входа администратора.</div><div class="grid"><div class="stat"><span>Классные руководители</span><strong>40</strong><small>по приказу и назначениям групп</small></div><div class="stat"><span>Назначения на группы</span><strong>59</strong><small>все учебные группы</small></div></div></div>
+  <div id="demo-teacher-detail" class="panel hidden"><h3>Демонстрация кабинета классного руководителя</h3><label>Учебная группа</label><select id="demo-group-picker"></select><div id="demo-group-info" class="notice"></div></div>
+  <div class="chapter-nav"><div class="ch-top"><span id="demo-screen-step" class="ch-step">Глава 1 из 14</span><strong id="demo-screen-title" class="ch-title"></strong></div><div class="progress"><i id="demo-screen-progress"></i></div><div class="ch-controls"><button id="demo-screen-prev" class="alt">← Назад</button><select id="demo-screen-chapter" aria-label="Выбрать главу"></select><button id="demo-screen-next">Далее →</button></div></div>
+  <div id="demo-screen-copy" class="notice"></div>
+  <div class="notice warn">Это учебный просмотр интерфейса. Для работы с реальными планами, календарём и сотрудниками выйдите из демо и войдите по своей служебной почте.</div>
+ </div>
 </section>
 <section id="staff" class="hidden"><div class="panel"><div class="head"><div><div class="eyebrow" style="color:#6b8193">Личный кабинет</div><h2 id="staff-name"></h2><p id="staff-info" class="muted"></p></div><div><span id="role" class="tag"></span> <button id="logout" class="alt">Выйти</button></div></div>
-<div class="menu" id="menu"><button data-view="home" class="active">Обзор</button><button data-view="plan" id="plan-menu" class="hidden">План группы</button><button data-view="passport" id="passport-menu" class="hidden">Социальный паспорт</button><button data-view="calendar">Календарь</button><button data-view="notes">Замечания</button><button data-view="reminders">Напоминания</button></div>
+<div class="menu" id="menu"><button data-view="home" class="active">Обзор</button><button data-view="employees" id="employees-menu" class="hidden">Сотрудники</button><button data-view="plan" id="plan-menu" class="hidden">План группы</button><button data-view="passport" id="passport-menu" class="hidden">Социальный паспорт</button><button data-view="calendar">Календарь</button><button data-view="notes">Замечания</button><button data-view="reminders">Напоминания</button></div>
 <div id="home"><div class="toolbar"><div><label>Отделение</label><select id="staff-dep"><option value="">Все доступные</option></select></div><div><label>Учебная группа</label><select id="staff-group"><option value="">Выберите группу</option></select></div></div><div id="group-summary" class="grid" style="margin-top:12px"></div><div id="role-notice" class="notice hidden"></div></div>
 <div id="plan" class="hidden"><div class="chapter-nav"><div class="ch-top"><span id="step" class="ch-step">Глава 1 из 14</span><strong id="ch-title" class="ch-title"></strong></div><div class="progress"><i id="progress"></i></div><div class="ch-controls"><button id="prev" class="alt">← Назад</button><select id="chapter" aria-label="Выбрать главу"></select><button id="next">Далее →</button></div></div><div id="ch-content" class="panel"></div><div style="text-align:right"><button id="save-plan">Сохранить главу в Supabase</button></div><div id="plan-msg" class="muted"></div></div>
 <div id="passport" class="hidden"><div class="head"><div><h2>Социальный паспорт группы</h2><p class="muted">Срез на 24.12.2026 · поимённые строки доступны только при наличии соответствующего подтверждённого источника и прав доступа.</p></div></div><div id="passport-data" class="scroll"></div></div>
 <div id="calendar" class="hidden"><div class="head"><div><h2>Общий календарь колледжа</h2><p class="muted">События колледжа, отделений и учебных групп. Новые записи передаются другим открытым сессиям через Realtime.</p></div><button id="reload-events" class="alt">Обновить</button></div><div id="event-list" class="events"></div><div id="event-form" class="panel hidden"><h3>Добавить событие</h3><label>Название</label><input id="event-title"><label>Дата и время</label><input id="event-date" type="datetime-local"><label>Область</label><select id="event-scope"><option value="college">Весь колледж</option><option value="department">Отделение</option><option value="group">Группа</option></select><button id="event-save" style="margin-top:10px">Добавить</button><div id="event-msg" class="muted"></div></div></div>
 <div id="notes" class="hidden"><div class="head"><div><h2>Замечания</h2><p class="muted">Без диагнозов и подробных персональных обстоятельств.</p></div><button id="reload-notes" class="alt">Обновить</button></div><div id="note-list" class="events"></div><div id="note-form" class="panel hidden"><h3>Добавить замечание</h3><textarea id="note-text" placeholder="Рабочее замечание…"></textarea><label>Область</label><select id="note-scope"><option value="department">Отделение</option><option value="group">Группа</option><option value="college">Весь колледж</option></select><button id="note-save" style="margin-top:10px">Сохранить</button><div id="note-msg" class="muted"></div></div></div>
 <div id="reminders" class="hidden"><div class="head"><div><h2>Напоминания</h2><p class="muted">Колледж, отделение или группа.</p></div><button id="reload-reminders" class="alt">Обновить</button></div><div id="reminder-list" class="events"></div><div id="reminder-form" class="panel hidden"><h3>Создать напоминание</h3><label>Заголовок</label><input id="reminder-title"><label>Дата и время</label><input id="reminder-date" type="datetime-local"><label>Область</label><select id="reminder-scope"><option value="college">Весь колледж</option><option value="department">Отделение</option><option value="group">Группа</option></select><button id="reminder-save" style="margin-top:10px">Создать</button><div id="reminder-msg" class="muted"></div></div></div>
+<div id="employees" class="hidden">
+ <div class="head"><div><h2>Карточки сотрудников ОКПТ</h2><p class="muted">Закрытый справочник. Классные руководители связаны с назначенными группами.</p></div><button id="reload-employees" class="alt">Обновить</button></div>
+ <div id="employees-metrics" class="grid"></div><div id="employee-list" class="grid" style="margin-top:12px"></div>
+ <div class="panel"><h3>Добавить карточку сотрудника</h3><div class="two">
+  <div><label>Фамилия, имя, отчество</label><input id="new-employee-name" placeholder="ФИО сотрудника"></div>
+  <div><label>Должность / роль</label><select id="new-employee-role"><option value="class_leader">Классный руководитель</option><option value="social_pedagogue">Социальный педагог</option><option value="pedagogical_psychologist">Педагог-психолог</option><option value="pedagogical_organizer">Педагог-организатор</option><option value="department_curator">Куратор отделения</option><option value="department_head">Заведующий отделением</option><option value="deputy_director_education">Советник директора</option><option value="admin">Администратор</option></select></div>
+  <div><label>Подпись должности</label><input id="new-employee-title" placeholder="Например, классный руководитель"></div>
+  <div><label>Отделение</label><select id="new-employee-department"><option value="">Не закреплено</option></select></div>
+ </div><button id="create-employee" style="margin-top:12px">Создать карточку</button><div id="employee-form-msg" class="muted" style="margin-top:8px"></div></div>
+ <div class="notice">Создание карточки не создаёт пароль и не даёт сотруднику доступ к системе. Для входа нужно пригласить его через Supabase Auth, после чего связать Auth-профиль с карточкой.</div>
+</div>
 </div></section>
 </main><footer>ОКПТ · Единая система воспитательной работы · Доступ в соответствии с профилем сотрудника и политиками базы данных</footer></div>
 <script type="module">
@@ -67,12 +99,62 @@ renderPublicDemo();
 el('dep-filter').addEventListener('change',renderPublicGroups);el('search').addEventListener('input',renderPublicGroups);
 async function login(){const email=el('email').value.trim();if(!email){msg('login-msg','Введите электронную почту.','notice error');return;}el('login').disabled=true;try{const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.href}});if(error)throw error;msg('login-msg','Если адрес зарегистрирован, письмо со ссылкой уже отправлено.','notice ok');}catch(e){msg('login-msg',e.message||'Ошибка входа','notice error');}finally{el('login').disabled=false;}}
 el('login').addEventListener('click',login);el('email').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+function demoShowChapter(index){
+ const c=chapters[index];el('demo-screen-step').textContent='Глава '+(index+1)+' из 14';el('demo-screen-title').textContent=(index+1)+'. '+c[0];el('demo-screen-copy').textContent=c[1];el('demo-screen-progress').style.width=((index+1)/14*100)+'%';el('demo-screen-chapter').value=String(index);el('demo-screen-prev').disabled=index===0;el('demo-screen-next').disabled=index===13;
+}
+el('demo-screen-chapter').innerHTML=chapters.map((c,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(c[0])+'</option>').join('');
+let demoChapterIndex=0;
+el('demo-screen-prev').addEventListener('click',()=>{demoChapterIndex=Math.max(0,demoChapterIndex-1);demoShowChapter(demoChapterIndex);});
+el('demo-screen-next').addEventListener('click',()=>{demoChapterIndex=Math.min(13,demoChapterIndex+1);demoShowChapter(demoChapterIndex);});
+el('demo-screen-chapter').addEventListener('change',e=>{demoChapterIndex=Number(e.target.value);demoShowChapter(demoChapterIndex);});
+function showDemoRole(role){
+ el('public').classList.add('hidden');el('staff').classList.add('hidden');el('demo-screen').classList.remove('hidden');
+ const admin=role==='admin';
+ el('demo-role-title').textContent=admin?'Демонстрационный кабинет администратора':'Демонстрационный кабинет классного руководителя';
+ el('demo-role-subtitle').textContent=admin?'Обзор колледжа, реестр сотрудников и распределение групп — имитация интерфейса без доступа к персональным записям.':'Пример рабочего пространства классного руководителя. Выбери учебную группу и просмотри структуру плана.';
+ const t=snapshot&&snapshot.totals||{};
+ el('demo-metrics').innerHTML=admin?[
+  card('Учебные группы',t.groups||59,'справочник колледжа'),
+  card('Отделения',t.departments||4,'структура колледжа'),
+  card('Карточки сотрудников',41,'40 классных руководителей + администратор'),
+  card('Назначения на группы',59,'по исходному реестру')
+ ].join(''):[
+  card('Демонстрационный режим',1,'только просмотр'),
+  card('Главы плана',14,'экранная навигация'),
+  card('Отделения',t.departments||4,'каталог колледжа'),
+  card('Учебные группы',t.groups||59,'публичный справочник')
+ ].join('');
+ el('demo-admin-detail').classList.toggle('hidden',!admin);
+ el('demo-teacher-detail').classList.toggle('hidden',admin);
+ if(!admin){
+  const gs=snapshot&&snapshot.groups||[];
+  el('demo-group-picker').innerHTML=gs.map(g=>'<option value="'+esc(g.code)+'">'+esc(g.code)+' · '+esc(g.department_name)+'</option>').join('');
+  renderDemoGroupInfo();
+ }
+ demoChapterIndex=0;demoShowChapter(0);
+}
+function renderDemoGroupInfo(){
+ const code=el('demo-group-picker').value,g=(snapshot&&snapshot.groups||[]).find(x=>x.code===code);
+ el('demo-group-info').textContent=g?g.code+' · '+g.specialty+' · '+g.department_name+' · '+g.course+' курс':'Выбери группу из списка.';
+}
+el('demo-group-picker').addEventListener('change',renderDemoGroupInfo);
+el('demo-login').addEventListener('click',()=>{
+ const login=el('demo-user').value.trim().toLowerCase(),pass=el('demo-password').value;
+ if(pass==='12345'&&login==='admin'){msg('demo-login-msg','Демо-вход администратора выполнен.','notice ok');showDemoRole('admin');}
+ else if(pass==='12345'&&login==='headteacher'){msg('demo-login-msg','Демо-вход классного руководителя выполнен.','notice ok');showDemoRole('class_leader');}
+ else msg('demo-login-msg','Неверный демо-логин или пароль.','notice error');
+});
+el('demo-user').addEventListener('keydown',e=>{if(e.key==='Enter')el('demo-login').click();});
+el('demo-password').addEventListener('keydown',e=>{if(e.key==='Enter')el('demo-login').click();});
+el('demo-exit').addEventListener('click',()=>{el('demo-screen').classList.add('hidden');el('public').classList.remove('hidden');el('demo-password').value='';el('demo-login-msg').textContent='';});
+
 async function enter(userObj){
  user=userObj;
  const {data,error}=await sb.schema('okpt').from('profiles').select('id,full_name,role,department_id,is_active').eq('id',user.id).eq('is_active',true).maybeSingle();
  if(error)throw error;profile=data;
  if(!profile){el('public').classList.remove('hidden');el('staff').classList.add('hidden');msg('login-msg','Аккаунт вошёл, но профиль ОКПТ не назначен. Администратор должен создать профиль и роль.','notice warn');return;}
  el('public').classList.add('hidden');el('staff').classList.remove('hidden');el('staff-name').textContent=profile.full_name;el('staff-info').textContent='Рабочая область загружена из профиля ОКПТ';const rn={admin:'Администратор',class_leader:'Классный руководитель',department_head:'Заведующий отделением',department_curator:'Куратор отделения',social_pedagogue:'Социальный педагог',pedagogical_psychologist:'Педагог-психолог',pedagogical_organizer:'Педагог-организатор',deputy_director_education:'Советник директора'};el('role').textContent=rn[profile.role]||profile.role;
+ el('employees-menu').classList.toggle('hidden',profile.role!=='admin');
  el('plan-menu').classList.toggle('hidden',profile.role!=='class_leader');
  el('passport-menu').classList.toggle('hidden',!['social_pedagogue','class_leader'].includes(profile.role));
  await staffDirectory();startRealtime();
@@ -90,8 +172,42 @@ async function staffDirectory(){
 }
 function renderGroupOptions(){const dep=el('staff-dep').value,a=groups.filter(g=>!dep||g.department_id===dep);el('staff-group').innerHTML='<option value="">Выберите группу</option>'+a.map(g=>'<option value="'+g.id+'">'+esc(g.code)+' · '+esc(g.class_leader_name||'')+'</option>').join('');if(a.length)el('staff-group').value=a[0].id;else selected=null;}
 async function loadSelected(){selected=groups.find(g=>g.id===el('staff-group').value)||null;if(!selected){el('group-summary').innerHTML='<div class="notice">Нет групп в выбранном фильтре.</div>';return;}el('group-summary').innerHTML=[card('Группа',selected.code,''),card('По ведомости',selected.summary_total,''),card('Карточки источника',selected.roster_total,''),card('Несовершеннолетние',selected.minors,'')].join('');if(!el('plan').classList.contains('hidden'))await loadPlan();if(!el('passport').classList.contains('hidden'))await loadPassport();}
-function showView(v){['home','plan','passport','calendar','notes','reminders'].forEach(x=>el(x).classList.toggle('hidden',x!==v));document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='plan')loadPlan();if(v==='passport')loadPassport();if(v==='calendar')loadEvents();if(v==='notes')loadNotes();if(v==='reminders')loadReminders();}
+function showView(v){['home','employees','plan','passport','calendar','notes','reminders'].forEach(x=>el(x).classList.toggle('hidden',x!==v));document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='employees')loadEmployees();if(v==='plan')loadPlan();if(v==='passport')loadPassport();if(v==='calendar')loadEvents();if(v==='notes')loadNotes();if(v==='reminders')loadReminders();}
 document.querySelectorAll('#menu button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+async function loadEmployees(){
+ if(profile.role!=='admin'){el('employee-list').innerHTML='<div class="notice">Недостаточно прав.</div>';return;}
+ const box=el('employee-list');box.innerHTML='<div class="muted">Загрузка карточек сотрудников…</div>';
+ const [{data:people,error:pe},{data:assign,error:ae},{data:depts,error:de}] = await Promise.all([
+  sb.schema('okpt').from('staff_directory').select('id,full_name,role,position_title,department_id,auth_user_id,profile_id,is_active').eq('is_active',true).order('full_name'),
+  sb.schema('okpt').from('staff_group_assignments').select('staff_id,group_id'),
+  sb.schema('okpt').from('departments').select('id,name')
+ ]);
+ if(pe||ae||de){box.innerHTML='<div class="notice error">'+esc((pe||ae||de).message)+'</div>';return;}
+ const depMap=new Map((depts||[]).map(d=>[d.id,d.name]));
+ const groupMap=new Map((groups||[]).map(g=>[g.id,g.code]));
+ const assigned=new Map();
+ (assign||[]).forEach(a=>{const arr=assigned.get(a.staff_id)||[];if(groupMap.has(a.group_id))arr.push(groupMap.get(a.group_id));assigned.set(a.staff_id,arr);});
+ const roleNames={admin:'Администратор',class_leader:'Классный руководитель',department_head:'Заведующий отделением',department_curator:'Куратор отделения',social_pedagogue:'Социальный педагог',pedagogical_psychologist:'Педагог-психолог',pedagogical_organizer:'Педагог-организатор',deputy_director_education:'Советник директора'};
+ const leaders=(people||[]).filter(p=>p.role==='class_leader').length, linked=(people||[]).filter(p=>!!p.profile_id).length;
+ el('employees-metrics').innerHTML=[card('Всего карточек',people?.length||0,'в справочнике'),card('Классные руководители',leaders,'по назначениям'),card('Учётные записи связаны',linked,'Auth-профиль активирован'),card('Ожидают подключения',(people?.length||0)-linked,'нужно пригласить сотрудника')].join('');
+ box.innerHTML=(people||[]).map(p=>{
+  const gs=(assigned.get(p.id)||[]).sort().join(', ');
+  const status=p.profile_id?'<span class="tag" style="background:#edf7f1;color:#287653">Вход подключён</span>':'<span class="tag">Ожидает подключения</span>';
+  const dept=p.department_id?depMap.get(p.department_id)||'Отделение не определено':'Несколько отделений / не закреплено';
+  return '<div class="event"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><b>'+esc(p.full_name)+'</b>'+status+'</div><p class="muted" style="margin:7px 0 3px">'+esc(p.position_title||roleNames[p.role]||p.role)+'</p><div class="muted">'+esc(roleNames[p.role]||p.role)+' · '+esc(dept)+'</div><div class="muted" style="margin-top:7px">Группы: '+esc(gs||'не назначены')+'</div></div>';
+ }).join('')||'<div class="notice">Карточек сотрудников пока нет.</div>';
+ el('new-employee-department').innerHTML='<option value="">Не закреплено</option>'+(depts||[]).map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('');
+}
+el('reload-employees').addEventListener('click',loadEmployees);
+el('create-employee').addEventListener('click',async()=>{
+ if(profile.role!=='admin')return;
+ const full_name=el('new-employee-name').value.trim(),role=el('new-employee-role').value,position_title=el('new-employee-title').value.trim()||'Сотрудник ОКПТ',department_id=el('new-employee-department').value||null;
+ if(!full_name){msg('employee-form-msg','Укажи ФИО сотрудника.','notice error');return;}
+ const {error}=await sb.schema('okpt').from('staff_directory').insert({full_name,role,position_title,department_id,source_label:'Добавлено администратором ОКПТ',is_active:true});
+ if(error)msg('employee-form-msg',error.message,'notice error');
+ else{el('new-employee-name').value='';el('new-employee-title').value='';msg('employee-form-msg','Карточка создана. Для входа сотруднику потребуется отдельное приглашение в Supabase Auth.','notice ok');await loadEmployees();}
+});
+
 function showChapter(i){if(i<0||i>13)return;chapter=i;el('chapter').value=String(i);el('ch-title').textContent=(i+1)+'. '+chapters[i][0];el('step').textContent='Глава '+(i+1)+' из 14';el('progress').style.width=((i+1)/14*100)+'%';el('prev').disabled=i===0;el('next').disabled=i===13;
  if(i===10){el('ch-content').innerHTML='<h2>11. Социальный паспорт</h2><p class="muted">Агрегированные показатели выбранной группы.</p><div id="passport-plan" class="scroll"></div>';loadPassportTable('passport-plan');}
  else if(i===13){el('ch-content').innerHTML='<h2>14. Карточки обучающихся</h2><div id="roster-info" class="notice">Персональный список пока не загружен.</div>';loadRoster();}
@@ -116,7 +232,7 @@ el('reload-reminders').addEventListener('click',loadReminders);
 el('reminder-save').addEventListener('click',async()=>{const title=el('reminder-title').value.trim(),date=el('reminder-date').value,scope=el('reminder-scope').value;if(!title||!date){msg('reminder-msg','Укажите заголовок и дату.','notice error');return;}const row={title,due_at:new Date(date).toISOString(),scope,created_by:user.id,body:''};if(scope==='department')row.department_id=profile.department_id||selected&&selected.department_id;if(scope==='group')row.group_id=selected&&selected.id;const {error}=await sb.schema('okpt').from('reminders').insert(row);if(error)msg('reminder-msg',error.message,'notice error');else{msg('reminder-msg','Напоминание создано.','notice ok');await loadReminders();}});
 function startRealtime(){if(liveChannel){sb.removeChannel(liveChannel);liveChannel=null;}liveChannel=sb.channel('okpt-collaboration-'+user.id).on('postgres_changes',{event:'*',schema:'okpt',table:'calendar_events'},()=>{if(!el('calendar').classList.contains('hidden'))loadEvents();}).on('postgres_changes',{event:'*',schema:'okpt',table:'workspace_notes'},()=>{if(!el('notes').classList.contains('hidden'))loadNotes();}).on('postgres_changes',{event:'*',schema:'okpt',table:'reminders'},()=>{if(!el('reminders').classList.contains('hidden'))loadReminders();}).subscribe();}
 el('logout').addEventListener('click',async()=>{if(liveChannel){await sb.removeChannel(liveChannel);liveChannel=null;}await sb.auth.signOut();});
-sb.auth.onAuthStateChange(async(_event,s)=>{session=s;user=s&&s.user||null;if(!user){el('public').classList.remove('hidden');el('staff').classList.add('hidden');return;}try{await enter(user);}catch(e){el('public').classList.remove('hidden');el('staff').classList.add('hidden');msg('login-msg','Ошибка профиля: '+e.message,'notice error');}});
+sb.auth.onAuthStateChange(async(_event,s)=>{session=s;user=s&&s.user||null;if(!user){el('public').classList.remove('hidden');el('staff').classList.add('hidden');el('demo-screen').classList.add('hidden');return;}try{await enter(user);}catch(e){el('public').classList.remove('hidden');el('staff').classList.add('hidden');msg('login-msg','Ошибка профиля: '+e.message,'notice error');}});
 sb.auth.getSession().then(async({data})=>{session=data.session;user=session&&session.user||null;if(user){try{await enter(user);}catch(e){msg('login-msg',e.message,'notice error');}}});
 await publicLoad();
 </script></body></html>
