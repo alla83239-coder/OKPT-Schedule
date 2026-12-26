@@ -131,7 +131,9 @@ function refreshFilters(){
  group.innerHTML='<option value="">Все группы</option>'+groupScope.map(g=>'<option value="'+esc(g.code)+'">'+esc(g.code)+' · '+esc(g.class_leader_name||'не назначен')+'</option>').join('');
  group.value=groupScope.some(g=>g.code===oldGroup)?oldGroup:'';
  $('filter-search').value=$('filter-search').value;
- selectedGroup=getGroupByCode(group.value)||selectedGroup||getGroupByCode((snapshot.groups[0]||{}).code);
+ if(group.value){selectedGroup=getGroupByCode(group.value);}
+ else if(role==='teacher'){selectedGroup=groupScope[0]||null;if(selectedGroup)group.value=selectedGroup.code;}
+ else if(!selectedGroup||!groupScope.some(g=>g.code===selectedGroup.code)){selectedGroup=groupScope[0]||null;}
 }
 function passportHtml(g,open=false){
  const rows=g.social_passport||[];
@@ -299,6 +301,9 @@ function switchRole(next){
  role=next;
  $('role-admin').classList.toggle('active',role==='admin');
  $('role-teacher').classList.toggle('active',role==='teacher');
+ if(role==='admin')$('filter-group').value='';
+ else if(selectedGroup)$('filter-group').value=selectedGroup.code;
+ refreshFilters();
  buildNav();
  if(role==='admin'&&!['overview','departments','groups','teachers','passports','calendar'].includes(view))view='overview';
  if(role==='teacher'&&!['my-group','plan','events','calendar','passports','report'].includes(view))view='my-group';
@@ -345,7 +350,7 @@ async function loadSnapshot(){
   $('connection').textContent='Supabase подключён · '+(snapshot.groups||[]).length+' групп';
   $('data-updated').textContent='Срез '+(snapshot.period_end||'');
   refreshFilters();
-  if(snapshot.groups?.length){selectedGroup=getGroupByCode($('filter-group').value)||snapshot.groups[0];$('filter-group').value=selectedGroup.code;refreshFilters();}
+  if(snapshot.groups?.length){selectedGroup=getGroupByCode($('filter-group').value)||snapshot.groups[0];$('filter-group').value='';refreshFilters();}
   buildNav();view=role==='admin'?'overview':'my-group';setView(view);
  }catch(e){$('connection').textContent='Ошибка подключения';$('connection').style.color='#ffd7d7';$('overview-kpis').innerHTML='<div class="notice error">Не удалось загрузить базу: '+esc(e.message)+'</div>';}
 }
