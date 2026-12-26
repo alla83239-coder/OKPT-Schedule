@@ -1,487 +1,354 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ОКПТ · Единая система воспитательной работы</title>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ОКПТ · Кабинет воспитательной работы</title>
+<meta name="description" content="Единый кабинет воспитательной работы Омского колледжа профессиональных технологий">
 <style>
-:root{--n:#12385d;--b:#2367a6;--ink:#203449;--m:#66798c;--l:#dce5ed;--bg:#f2f5f8;--g:#287653}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}button,input,textarea,select{font:inherit}button{border:0;border-radius:9px;padding:10px 14px;background:var(--b);color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.4}button.alt{background:#e8eff5;color:var(--n);border:1px solid var(--l)}input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd8e4;border-radius:8px;background:#fff;color:var(--ink)}textarea{min-height:145px;line-height:1.55}label{display:block;color:#4b6176;font-size:12px;font-weight:700;margin:12px 0 6px}.wrap{max-width:1220px;margin:auto;padding:20px}header{background:linear-gradient(115deg,#102f50,#1d5482);color:white;border-radius:17px;padding:23px 26px;display:flex;justify-content:space-between;align-items:center;gap:15px}.brand{display:flex;gap:14px;align-items:center}.crest{width:50px;height:50px;border:1px solid #7691a9;border-radius:14px;display:grid;place-items:center;font-size:20px;font-weight:800}.eyebrow{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:.72}.brand h1{font-size:19px;margin:6px 0}.brand p{margin:0;font-size:12px;opacity:.8}.meta{text-align:right;font-size:11px;opacity:.8;line-height:1.6}main{margin-top:16px}.panel{background:#fff;border:1px solid var(--l);border-radius:14px;padding:19px;margin:13px 0;box-shadow:0 5px 20px #173a5808}.head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}h2{font-size:17px;color:var(--n);margin:0}h3{font-size:14px;color:var(--n);margin:0 0 8px}.muted{color:var(--m);font-size:12px;line-height:1.55}.tag{display:inline-block;background:#edf3f8;color:#375a78;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat,.dept{border:1px solid var(--l);border-radius:11px;padding:14px;background:#fbfcfe}.stat span,.dept span{display:block;color:var(--m);font-size:11px}.stat strong,.dept strong{display:block;color:var(--n);font-size:25px;margin:7px 0}.dept-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.admin-block{margin-top:16px}.admin-block h3{margin:0 0 10px}.admin-table{min-width:860px}.admin-table td{font-size:11px}.admin-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}.admin-group-card{border:1px solid var(--l);border-radius:11px;padding:13px;background:#fff}.admin-group-card h4{margin:0;color:var(--n);font-size:15px}.admin-group-head{display:flex;justify-content:space-between;align-items:start;gap:8px}.admin-group-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.admin-group-meta div{padding:8px;background:#f7fafc;border-radius:8px}.admin-group-meta span{display:block;color:var(--m);font-size:10px}.admin-group-meta strong{display:block;color:var(--ink);font-size:12px;margin-top:3px}.admin-group-card .leader{margin:10px 0;padding:9px;background:#eef4f9;border-radius:8px;font-size:12px}.passport-details{margin-top:10px;border-top:1px solid var(--l);padding-top:9px}.passport-details summary{cursor:pointer;color:var(--b);font-weight:700;font-size:12px}.passport-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:7px;margin-top:10px}.passport-metric{border:1px solid var(--l);border-radius:8px;padding:8px}.passport-metric span{display:block;font-size:10px;color:var(--m)}.passport-metric strong{display:block;font-size:13px;color:var(--n);margin-top:3px}.staff-card-groups{font-size:11px;color:var(--m);line-height:1.55;margin-top:7px}.passport-details{min-width:170px}.passport-details summary{cursor:pointer;color:var(--b);font-weight:700;font-size:11px}.passport-details .scroll{max-width:680px}.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:190px}.scroll{overflow:auto;border:1px solid var(--l);border-radius:10px;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:690px;font-size:12px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e8eef3;vertical-align:top}th{background:#edf3f8;color:#36536e;font-size:10px;text-transform:uppercase;letter-spacing:.4px}.notice{padding:11px 13px;background:#f2f7fb;border-left:3px solid var(--b);border-radius:8px;color:#51687d;font-size:12px;line-height:1.5;margin:12px 0}.notice.warn{background:#fff8e9;border-color:#d8aa55}.notice.error{background:#fff1f1;border-color:#a94442}.notice.ok{background:#edf7f1;border-color:var(--g)}.login{display:grid;grid-template-columns:1fr minmax(270px,380px);gap:22px;align-items:center}.login-box{background:#f7fafc;border:1px solid var(--l);border-radius:11px;padding:15px}.demo-nav{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 12px;padding:7px;background:#eef3f7;border-radius:12px;position:sticky;top:8px;z-index:5}.demo-nav-btn{background:transparent;color:#36536e;border:1px solid transparent;padding:10px 12px;font-size:12px}.demo-nav-btn.active{background:var(--n);color:#fff;box-shadow:0 3px 10px #12385d22}.demo-filters{background:#f7fafc;border:1px solid var(--l);border-radius:12px;padding:13px;margin:12px 0 16px}.demo-filter-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.demo-filter-heading .muted{display:block}.demo-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.demo-filter-grid label{margin-top:5px}.demo-view{display:none;animation:demoFade .18s ease}.demo-view.active{display:block}@keyframes demoFade{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:none}}.demo-section-head{display:flex;justify-content:space-between;align-items:flex-start;margin:8px 0 13px}.demo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:11px}.demo-dept-card,.demo-group-card,.demo-teacher-card,.demo-passport-card{border:1px solid var(--l);border-radius:12px;background:#fff;padding:14px;min-width:0}.demo-card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.demo-card-title{font-size:15px;font-weight:800;color:var(--n);margin:7px 0 4px}.demo-card-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.demo-card-meta>div{background:#f7fafc;border-radius:8px;padding:8px;min-width:0}.demo-card-meta span{display:block;color:var(--m);font-size:10px}.demo-card-meta strong{display:block;color:var(--ink);font-size:12px;margin-top:3px;overflow-wrap:anywhere}.demo-leader{background:#eef4f9;border-radius:8px;padding:9px;margin:10px 0;font-size:12px}.demo-card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.demo-card-actions button{font-size:11px;padding:8px 10px}.demo-passport-details{border-top:1px solid var(--l);padding-top:10px;margin-top:10px}.demo-passport-details summary{cursor:pointer;color:var(--b);font-weight:800;font-size:12px}.demo-passport-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin-top:10px}.demo-passport-item{border:1px solid var(--l);border-radius:8px;padding:8px}.demo-passport-item span{display:block;color:var(--m);font-size:10px}.demo-passport-item strong{display:block;color:var(--n);font-size:13px;margin-top:3px}.demo-chapter-card{min-height:180px;border:1px solid var(--l);border-radius:12px;background:#fff;padding:20px;line-height:1.6}.demo-chapter-card h4{margin:0 0 10px;color:var(--n);font-size:17px}.demo-empty{padding:18px;border:1px dashed #cbd8e4;border-radius:10px;color:var(--m);text-align:center}.demo-footnote{margin-top:18px}.menu{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.menu button{font-size:12px}.menu button.active{background:var(--n)}.hidden{display:none!important}.chapter-nav{padding:13px 15px;border:1px solid #d5e0eb;background:#f8fafc;border-radius:12px;margin:12px 0}.ch-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.ch-title{font-size:15px;font-weight:800;color:var(--n)}.ch-step{font-size:11px;font-weight:800;color:#577189}.progress{height:6px;background:#dfe8ef;border-radius:20px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:var(--b);width:0}.ch-controls{display:grid;grid-template-columns:1fr minmax(190px,2fr) 1fr;gap:8px}.events{display:grid;gap:9px}.event{border:1px solid var(--l);border-radius:10px;padding:12px}.event small{display:block;color:var(--m);margin-top:6px}.hidden{display:none!important}footer{text-align:center;padding:18px;color:#8291a0;font-size:10px}@media(max-width:850px){.grid,.dept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.login{grid-template-columns:1fr}.meta{display:none}}@media(max-width:560px){.wrap{padding:10px}header{padding:15px}.brand h1{font-size:15px}.panel{padding:13px}.grid,.dept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:11px}.stat strong{font-size:21px}.ch-controls{grid-template-columns:1fr 1fr}.ch-controls select{grid-column:1/-1;grid-row:1}}
+:root{--navy:#12385d;--blue:#286ca8;--blue2:#eaf2f8;--ink:#203449;--muted:#6b7e90;--line:#dce5ed;--bg:#f2f5f8;--green:#287653;--gold:#d8aa55;--red:#a94442;--shadow:0 10px 28px rgba(24,52,79,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Montserrat,Arial,sans-serif}button,input,select,textarea{font:inherit}button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}button.alt{background:#e8eff5;color:var(--navy);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--navy);border:1px solid var(--line)}button.small{font-size:11px;padding:7px 10px}input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cbd8e4;border-radius:8px;background:#fff;color:var(--ink);outline:none}textarea{min-height:110px;resize:vertical;line-height:1.55}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #286ca81a}label{display:block;color:#4b6176;font-size:12px;font-weight:700;margin:11px 0 6px}
+.wrap{max-width:1320px;margin:auto;padding:18px}.topbar{background:linear-gradient(115deg,#102f50,#1d5482);color:#fff;border-radius:17px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:18px;box-shadow:var(--shadow)}.brand{display:flex;gap:14px;align-items:center}.crest{width:50px;height:50px;border:1px solid #7893aa;border-radius:14px;display:grid;place-items:center;font-size:20px;font-weight:800}.eyebrow{font-size:10px;letter-spacing:1.7px;text-transform:uppercase;opacity:.72}.brand h1{font-size:19px;margin:6px 0 3px}.brand p{margin:0;font-size:12px;opacity:.82}.top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}.connection{font-size:11px;opacity:.8;text-align:right}.role-switch{display:flex;background:#ffffff20;border:1px solid #ffffff36;padding:4px;border-radius:11px;gap:4px}.role-switch button{background:transparent;color:#eaf2f8;font-size:12px;padding:9px 12px}.role-switch button.active{background:#fff;color:var(--navy)}
+main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px 19px;margin:12px 0;box-shadow:0 5px 18px #173a5807}.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:13px}h2{font-size:17px;color:var(--navy);margin:0}h3{font-size:14px;color:var(--navy);margin:0 0 9px}h4{font-size:13px;color:var(--navy);margin:0}.muted{color:var(--muted);font-size:12px;line-height:1.55}.tag{display:inline-block;background:#edf3f8;color:#375a78;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{border:1px solid var(--line);border-radius:11px;padding:13px;background:#fbfcfe;min-width:0}.stat span{display:block;color:var(--muted);font-size:10px}.stat strong{display:block;color:var(--navy);font-size:24px;margin:6px 0 3px}.stat small{font-size:10px;color:#7a8a99}.filters{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.3fr auto;gap:9px;align-items:end;background:#f8fafc;border:1px solid var(--line);padding:12px;border-radius:12px;margin:13px 0}.filters label{margin-top:0}.nav{display:flex;gap:6px;flex-wrap:wrap;background:#eaf0f5;padding:6px;border-radius:12px;margin:12px 0 14px}.nav button{background:transparent;color:#37536c;border:1px solid transparent;padding:10px 13px;font-size:12px}.nav button.active{background:var(--navy);color:#fff;box-shadow:0 3px 9px #12385d22}.view{display:none;animation:fade .16s ease}.view.active{display:block}@keyframes fade{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:none}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:10px}.card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:13px;min-width:0}.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.card-title{font-size:15px;font-weight:800;color:var(--navy);margin:7px 0 4px}.meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.meta-grid>div{background:#f7fafc;border-radius:8px;padding:8px;min-width:0}.meta-grid span{display:block;color:var(--muted);font-size:10px}.meta-grid strong{display:block;color:var(--ink);font-size:12px;margin-top:3px;overflow-wrap:anywhere}.leader{background:#eef4f9;border-radius:8px;padding:9px;margin:10px 0;font-size:12px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.passport{border-top:1px solid var(--line);padding-top:9px;margin-top:10px}.passport summary{cursor:pointer;color:var(--blue);font-weight:800;font-size:12px}.passport-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:7px;margin-top:10px}.passport-item{border:1px solid var(--line);border-radius:8px;padding:8px}.passport-item span{display:block;font-size:10px;color:var(--muted)}.passport-item strong{display:block;font-size:13px;color:var(--navy);margin-top:3px}
+.notice{padding:11px 13px;background:#f2f7fb;border-left:3px solid var(--blue);border-radius:8px;font-size:12px;line-height:1.5;color:#51687d;margin:10px 0}.notice.warn{background:#fff8e9;border-color:var(--gold);color:#745c2e}.notice.success{background:#edf7f1;border-color:var(--green);color:#38664f}.notice.error{background:#fff1f1;border-color:var(--red);color:#854646}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar .spacer{flex:1}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{min-width:0}.field.full{grid-column:1/-1}.field label{margin-top:4px}.event-list{display:grid;gap:9px}.event-row{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}.event-row-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.event-row small{display:block;color:var(--muted);margin-top:6px;font-size:10px}.event-row p{font-size:12px;line-height:1.5;margin:7px 0}.participant-box{background:#f7fafc;border-radius:8px;padding:9px;font-size:11px;line-height:1.5;margin-top:8px}
+.chapter-box{background:#f7fafc;border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0}.chapter-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.chapter-title{font-size:15px;font-weight:800;color:var(--navy)}.progress{height:6px;background:#e0e8ef;border-radius:20px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;width:0;background:var(--blue);transition:width .15s}.chapter-controls{display:grid;grid-template-columns:1fr minmax(190px,2fr) 1fr;gap:8px}.chapter-controls button{min-height:40px}.chapter-content{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;min-height:230px}.chapter-content h3{font-size:16px}.chapter-field{margin:12px 0}.chapter-field textarea{min-height:100px}.report-paper{background:#fff;border:1px solid #cdd9e3;border-radius:8px;padding:25px;line-height:1.55;color:#1c2d3e}.report-paper h2,.report-paper h3{text-align:center}.report-paper table{width:100%;border-collapse:collapse;font-size:11px;margin:12px 0}.report-paper td,.report-paper th{border:1px solid #b9c9d6;padding:7px;text-align:left}.empty{padding:18px;border:1px dashed #cbd8e4;border-radius:10px;color:var(--muted);text-align:center}.hidden{display:none!important}.bottom-note{margin-top:16px;font-size:10px;color:#8291a0;text-align:center}.local-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.local-status{font-size:11px;color:var(--green)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .reset{grid-column:1/-1}.topbar{align-items:flex-start}.connection{display:none}}
+@media(max-width:560px){.wrap{padding:9px}.topbar{padding:14px;border-radius:13px;display:block}.brand h1{font-size:15px}.crest{width:42px;height:42px}.top-actions{justify-content:space-between;margin-top:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}.stat strong{font-size:20px}.panel{padding:13px}.filters{grid-template-columns:1fr 1fr;padding:9px}.nav{gap:4px}.nav button{padding:9px 10px;font-size:11px}.cards{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.chapter-controls{grid-template-columns:1fr 1fr}.chapter-controls select{grid-column:1/-1;grid-row:1}.chapter-controls button{font-size:12px;padding:9px 5px}.report-paper{padding:13px}}
+@media print{body{background:#fff}.topbar,.filters,.nav,.no-print,.bottom-note{display:none!important}.wrap{max-width:none;padding:0}.panel{border:0;box-shadow:none;padding:0}.view{display:none!important}#view-report{display:block!important}.report-paper{border:0;padding:0}.report-paper table{page-break-inside:avoid}}
 </style></head>
 <body><div class="wrap">
-<header><div class="brand"><div class="crest">ОК</div><div><div class="eyebrow">Единая цифровая среда колледжа</div><h1>Система воспитательной работы ОКПТ</h1><p>Планы групп · социальные паспорта · сопровождение · календарь</p></div></div><div class="meta">2026–2027 учебный год<br>Омский колледж профессиональных технологий<br><span id="conn">Подключение…</span></div></header>
+<header class="topbar">
+ <div class="brand"><div class="crest">ОК</div><div><div class="eyebrow">Единая цифровая среда колледжа</div><h1>Кабинет воспитательной работы ОКПТ</h1><p>Планы групп · мероприятия · отчётность · социальные паспорта</p></div></div>
+ <div class="top-actions">
+  <div class="connection"><span id="connection">Подключение к Supabase…</span><br><span id="data-updated"></span></div>
+  <div class="role-switch" role="group" aria-label="Режим кабинета"><button id="role-admin" class="active">Администратор</button><button id="role-teacher">Классный руководитель</button></div>
+ </div>
+</header>
 <main>
-<section id="public">
- <div class="panel"><div class="head"><div><div class="eyebrow" style="color:#6b8193">Панель колледжа</div><h2>Воспитательная работа в цифрах</h2><p class="muted">Сводные показатели загружаются из рабочей схемы ОКПТ. Персональные сведения обучающихся не публикуются.</p></div><span class="tag">Онлайн-данные</span></div><div id="stats" class="grid"><p class="muted">Загрузка…</p></div><div id="public-error" class="notice error hidden"></div></div>
- <div class="panel"><div class="head"><div><h2>Структура колледжа</h2><p class="muted">Численность и распределение по четырём отделениям.</p></div></div><div id="departments" class="dept-grid"></div></div>
- <div class="panel"><div class="head"><div><h2>Учебные группы</h2><p class="muted">Каталог и сводная численность.</p></div><span id="count" class="tag">59 групп</span></div><div class="toolbar"><div><label>Отделение</label><select id="dep-filter"><option value="">Все отделения</option></select></div><div><label>Поиск</label><input id="search" placeholder="Номер группы или специальность"></div></div><div class="scroll"><table><thead><tr><th>Группа</th><th>Отделение</th><th>Специальность</th><th>Курс</th><th>Форма обучения</th></tr></thead><tbody id="group-list"><tr><td colspan="5">Загрузка…</td></tr></tbody></table></div><p class="muted">Публичный каталог не показывает численность по отдельным группам, ФИО, персональные карточки или особые категории. Подробные показатели доступны только после входа сотрудника с соответствующими правами.</p></div>
-<div class="panel" id="public-plan-demo">
- <div class="head"><div><h2>План воспитательной работы · 14 экранных глав</h2><p class="muted">Последовательный просмотр структуры плана без горизонтальной прокрутки. Рабочие записи сохраняются после входа сотрудника.</p></div><span class="tag">Экранная навигация</span></div>
- <div class="chapter-nav"><div class="ch-top"><span id="demo-step" class="ch-step">Глава 1 из 14</span><strong id="demo-title" class="ch-title"></strong></div><div class="progress"><i id="demo-progress"></i></div><div class="ch-controls"><button id="demo-prev" class="alt">← Назад</button><select id="demo-chapter" aria-label="Выбрать главу"></select><button id="demo-next">Далее →</button></div></div>
- <div id="demo-copy" class="notice"></div>
- <div class="muted">В демонстрационном режиме показывается структура экранов. Поля конкретной группы, социальный паспорт и сохранение доступны после входа сотрудника.</div>
-</div>
- <div class="panel"><div class="login">
- <div><div class="eyebrow" style="color:#6b8193">Доступ к демонстрации</div><h2>Кабинет ОКПТ</h2><p class="muted">Регистрация и вход по электронной почте временно отключены. Для просмотра данных колледжа используйте демо-доступ. В обоих режимах доступны реальные агрегированные сведения, назначения классных руководителей и социальные паспорта групп с защитой малых значений.</p><div class="notice">Демо-режим работает только на просмотр. Изменения в Supabase не записываются.</div></div>
- <div class="login-box">
-  <div class="tag">Демонстрационный доступ</div><label>Логин</label><input id="demo-user" autocomplete="username" placeholder="admin или headteacher">
-  <label>Пароль</label><input id="demo-password" type="password" autocomplete="current-password" placeholder="Введите демо-пароль">
-  <button id="demo-login" style="width:100%;margin-top:11px">Открыть кабинет</button>
-  <div class="notice warn" style="margin-bottom:0"><b>Демо-учётные данные</b><br>Администратор: логин <b>admin</b>, пароль <b>12345</b>.<br>Классный руководитель: логин <b>headteacher</b>, пароль <b>12345</b>.<br><small>Поимённые карточки студентов не публикуются. Значения социальных показателей от 1 до 4 скрыты.</small></div>
-  <div id="demo-login-msg" class="muted" style="margin-top:8px"></div>
+ <div class="filters no-print">
+  <div><label for="filter-department">Отделение</label><select id="filter-department"><option value="">Все отделения</option></select></div>
+  <div><label for="filter-leader">Классный руководитель</label><select id="filter-leader"><option value="">Все классные руководители</option></select></div>
+  <div><label for="filter-group">Учебная группа</label><select id="filter-group"><option value="">Все группы</option></select></div>
+  <div><label for="filter-search">Поиск</label><input id="filter-search" placeholder="Группа, специальность или ФИО"></div>
+  <div class="reset"><button id="reset-filters" class="alt">Сбросить фильтры</button></div>
  </div>
-</div></div>
-</section>
-<section id="demo-screen" class="hidden">
- <div class="panel demo-shell">
-  <div class="head"><div><div class="eyebrow" style="color:#6b8193">Рабочая демонстрация ОКПТ · режим просмотра</div><h2 id="demo-role-title">Кабинет администратора</h2><p id="demo-role-subtitle" class="muted">Данные колледжа, отделений, групп, классных руководителей и социальных паспортов.</p></div><button id="demo-exit" class="alt">Выйти</button></div>
-  <div id="demo-metrics" class="grid"></div>
-  <nav class="demo-nav" aria-label="Разделы кабинета">
-   <button class="demo-nav-btn active" data-demo-view="overview">Обзор</button>
-   <button class="demo-nav-btn" data-demo-view="departments">Отделения</button>
-   <button class="demo-nav-btn" data-demo-view="groups">Группы</button>
-   <button class="demo-nav-btn" data-demo-view="teachers">Классные руководители</button>
-   <button class="demo-nav-btn" data-demo-view="passports">Социальные паспорта</button>
-   <button class="demo-nav-btn" data-demo-view="plan">План · 14 глав</button>
-  </nav>
-  <div class="demo-filters">
-   <div class="demo-filter-heading"><div><b>Фильтры кабинета</b><span class="muted">Можно сочетать отделение, классного руководителя и группу.</span></div><button id="demo-clear-filters" class="alt">Сбросить</button></div>
-   <div class="demo-filter-grid">
-    <div><label for="demo-department-filter">Отделение</label><select id="demo-department-filter"><option value="">Все отделения</option></select></div>
-    <div><label for="demo-teacher-filter">Классный руководитель</label><select id="demo-teacher-filter"><option value="">Все классные руководители</option></select></div>
-    <div><label for="demo-group-filter">Учебная группа</label><select id="demo-group-filter"><option value="">Все группы</option></select></div>
-    <div><label for="demo-search-filter">Поиск</label><input id="demo-search-filter" placeholder="Группа, специальность или ФИО"></div>
+ <nav id="main-nav" class="nav no-print" aria-label="Разделы кабинета"></nav>
+ <section id="view-overview" class="view active">
+  <div class="section-head"><div><div class="eyebrow" style="color:#6b8193">Панель колледжа</div><h2>Общая картина воспитательной работы</h2><p class="muted">Сводные показатели и распределение по отделениям.</p></div><span class="tag">Данные Supabase</span></div>
+  <div id="overview-kpis" class="grid"></div>
+  <div class="panel"><div class="section-head"><div><h3>Отделения</h3><p class="muted">Нажми на отделение, чтобы перейти к его группам.</p></div></div><div id="overview-departments" class="cards"></div></div>
+ </section>
+ <section id="view-departments" class="view">
+  <div class="section-head"><div><h2>Отделения колледжа</h2><p class="muted">Распределение групп и численности.</p></div></div><div id="department-cards" class="cards"></div>
+ </section>
+ <section id="view-groups" class="view">
+  <div class="section-head"><div><h2>Учебные группы и классные руководители</h2><p class="muted">ФИО руководителя, сведения о группе и паспортные показатели.</p></div><span id="group-results" class="tag"></span></div><div id="group-cards" class="cards"></div>
+ </section>
+ <section id="view-teachers" class="view">
+  <div class="section-head"><div><h2>Классные руководители</h2><p class="muted">Карточки сформированы по назначениям на 59 учебных групп.</p></div></div><div id="teacher-cards" class="cards"></div>
+ </section>
+ <section id="view-passports" class="view">
+  <div class="section-head"><div><h2>Социальные паспорта</h2><p class="muted">По каждой группе — загруженные показатели, источники и дата среза.</p></div></div><div id="passport-cards" class="cards"></div>
+ </section>
+ <section id="view-calendar" class="view">
+  <div class="section-head"><div><h2>Календарь мероприятий</h2><p class="muted">Календарь отражает мероприятия, добавленные в этом браузере.</p></div><button id="calendar-add" class="no-print">Добавить мероприятие</button></div><div id="calendar-list" class="event-list"></div>
+ </section>
+ <section id="view-my-group" class="view">
+  <div class="section-head"><div><h2>Рабочее пространство классного руководителя</h2><p class="muted">Выбери отделение и группу в фильтрах выше. Данные и мероприятия относятся к выбранной группе.</p></div></div><div id="my-group-summary" class="grid"></div><div id="my-group-card"></div>
+  <div class="panel"><h3>Быстрые действия</h3><div class="toolbar"><button data-go="plan">Формировать план</button><button data-go="events" class="alt">Добавить мероприятие</button><button data-go="report" class="alt">Сформировать отчёт</button><button data-go="passports" class="ghost">Открыть социальный паспорт</button></div></div>
+ </section>
+ <section id="view-plan" class="view">
+  <div class="section-head"><div><h2>План воспитательной работы группы</h2><p class="muted">14 глав · экранный режим заполнения · черновик сохраняется в этом браузере.</p></div><div class="toolbar no-print"><button id="download-plan" class="alt">Скачать план Word</button><button id="print-plan" class="ghost">Печать / PDF</button></div></div>
+  <div class="chapter-box no-print"><div class="chapter-top"><span id="chapter-step" class="tag">Глава 1 из 14</span><strong id="chapter-title" class="chapter-title"></strong></div><div class="progress"><i id="chapter-progress"></i></div><div class="chapter-controls"><button id="chapter-prev" class="alt">← Назад</button><select id="chapter-select" aria-label="Перейти к главе"></select><button id="chapter-next">Далее →</button></div></div>
+  <div id="chapter-content" class="chapter-content"></div>
+  <div class="toolbar no-print" style="justify-content:space-between;margin-top:12px"><span id="plan-save-status" class="local-status">Черновик не сохранён</span><div class="toolbar"><button id="save-plan" class="alt">Сохранить главу</button><button id="download-plan-bottom">Сформировать план Word</button></div></div>
+ </section>
+ <section id="view-events" class="view">
+  <div class="section-head"><div><h2>Мероприятия и классные часы</h2><p class="muted">Добавляй события, указывай формат участия, участников, сроки и результаты.</p></div><span class="tag">Группа: <b id="event-group-label">не выбрана</b></span></div>
+  <div class="panel">
+   <h3>Новое мероприятие</h3>
+   <div class="form-grid">
+    <div class="field"><label for="event-kind">Направление / тип</label><select id="event-kind"><option>Классный час</option><option>Воспитательное мероприятие</option><option>Профилактическое мероприятие</option><option>Взаимодействие с родителями</option><option>Профориентация</option><option>Культурно-просветительское мероприятие</option><option>Социальное партнёрство</option><option>Спортивное мероприятие</option><option>Другое</option></select></div>
+    <div class="field"><label for="event-title">Название мероприятия</label><input id="event-title" placeholder="Название / тема"></div>
+    <div class="field"><label for="event-date">Дата</label><input id="event-date" type="date"></div>
+    <div class="field"><label for="event-time">Время</label><input id="event-time" type="time"></div>
+    <div class="field"><label for="event-place">Место проведения</label><input id="event-place" placeholder="Аудитория, колледж, внешняя площадка"></div>
+    <div class="field"><label for="event-format">Форма проведения</label><select id="event-format"><option>Очная</option><option>Дистанционная</option><option>Смешанная</option><option>Выездная</option></select></div>
+    <div class="field full"><label for="event-participants">Кто участвует</label><select id="event-participants"><option value="leader">Классный руководитель</option><option value="leader_group">Классный руководитель и вся учебная группа</option><option value="leader_selected">Классный руководитель и отдельные обучающиеся</option><option value="selected">Отдельные обучающиеся</option></select></div>
+    <div class="field full hidden" id="event-students-wrap"><label for="event-students">ФИО отдельных участников</label><textarea id="event-students" placeholder="Введи ФИО участников через запятую или с новой строки. Поимённый список в онлайн-базе пока не загружен."></textarea><div class="muted">Список участников останется в черновике этого браузера.</div></div>
+    <div class="field full"><label for="event-goal">Цель / задачи</label><textarea id="event-goal" placeholder="Для чего проводится мероприятие, какие задачи решает"></textarea></div>
+    <div class="field full"><label for="event-result">Ожидаемый результат / итог</label><textarea id="event-result" placeholder="Планируемый результат или вывод по итогам"></textarea></div>
    </div>
-   <div id="demo-filter-result" class="muted"></div>
+   <div class="toolbar" style="margin-top:12px"><button id="save-event">Добавить мероприятие</button><button id="clear-event" class="alt">Очистить форму</button><span id="event-status" class="local-status"></span></div>
   </div>
-  <section id="demo-view-overview" class="demo-view active">
-   <div class="demo-section-head"><div><h3>Сводная панель колледжа</h3><p class="muted">Общая картина и текущий выбор по фильтрам.</p></div></div>
-   <div id="demo-overview-kpis" class="grid"></div>
-   <div class="demo-section-head"><div><h3>Распределение по отделениям</h3><p class="muted">Выбери отделение, чтобы перейти к его группам.</p></div></div>
-   <div id="demo-overview-departments" class="demo-cards"></div>
-  </section>
-  <section id="demo-view-departments" class="demo-view">
-   <div class="demo-section-head"><div><h3>Отделения колледжа</h3><p class="muted">Показатели отделения и переход к закреплённым группам.</p></div></div>
-   <div id="demo-department-cards" class="demo-cards"></div>
-  </section>
-  <section id="demo-view-groups" class="demo-view">
-   <div class="demo-section-head"><div><h3>Учебные группы и классные руководители</h3><p class="muted">ФИО руководителя отображается в карточке каждой группы. Социальный паспорт раскрывается внутри карточки.</p></div></div>
-   <div id="demo-group-cards" class="demo-cards"></div>
-  </section>
-  <section id="demo-view-teachers" class="demo-view">
-   <div class="demo-section-head"><div><h3>Классные руководители</h3><p class="muted">Карточки сформированы по 59 подтверждённым назначениям на учебные группы.</p></div></div>
-   <div id="demo-teacher-cards" class="demo-cards"></div>
-  </section>
-  <section id="demo-view-passports" class="demo-view">
-   <div class="demo-section-head"><div><h3>Социальные паспорта учебных групп</h3><p class="muted">Для выбранной группы показаны все загруженные агрегированные показатели, источники и дата среза. Малые значения скрываются.</p></div></div>
-   <div id="demo-passport-cards" class="demo-cards"></div>
-  </section>
-  <section id="demo-view-plan" class="demo-view">
-   <div class="demo-section-head"><div><h3>План воспитательной работы</h3><p class="muted">Переходы между главами выполняются как между отдельными экранами.</p></div></div>
-   <div class="chapter-nav"><div class="ch-top"><span id="demo-screen-step" class="ch-step">Глава 1 из 14</span><strong id="demo-screen-title" class="ch-title"></strong></div><div class="progress"><i id="demo-screen-progress"></i></div><div class="ch-controls"><button id="demo-screen-prev" class="alt">← Назад</button><select id="demo-screen-chapter" aria-label="Выбрать главу"></select><button id="demo-screen-next">Далее →</button></div></div>
-   <div id="demo-screen-copy" class="demo-chapter-card"></div>
-  </section>
-  <div class="notice warn demo-footnote">Демонстрация подключена к реальным агрегированным данным Supabase и работает только на просмотр. Поимённые карточки обучающихся не публикуются; индивидуальные значения от 1 до 4 скрыты.</div>
- </div>
-</section>
-<section id="staff" class="hidden"><div class="panel"><div class="head"><div><div class="eyebrow" style="color:#6b8193">Личный кабинет</div><h2 id="staff-name"></h2><p id="staff-info" class="muted"></p></div><div><span id="role" class="tag"></span> <button id="logout" class="alt">Выйти</button></div></div>
-<div class="menu" id="menu"><button data-view="home" class="active">Обзор</button><button data-view="employees" id="employees-menu" class="hidden">Сотрудники</button><button data-view="plan" id="plan-menu" class="hidden">План группы</button><button data-view="passport" id="passport-menu" class="hidden">Социальный паспорт</button><button data-view="calendar">Календарь</button><button data-view="notes">Замечания</button><button data-view="reminders">Напоминания</button></div>
-<div id="home"><div class="toolbar"><div><label>Отделение</label><select id="staff-dep"><option value="">Все доступные</option></select></div><div><label>Учебная группа</label><select id="staff-group"><option value="">Выберите группу</option></select></div></div><div id="group-summary" class="grid" style="margin-top:12px"></div><div id="role-notice" class="notice hidden"></div>
-<div id="admin-dashboard" class="panel hidden">
- <div class="head"><div><h2>Сводная панель колледжа</h2><p class="muted">Реальные данные из рабочей схемы ОКПТ · доступ администратора</p></div><button id="admin-open-staff" class="alt">Карточки сотрудников</button></div>
- <div id="admin-kpis" class="grid"></div>
- <div class="admin-block"><h3>Сводка по отделениям</h3><div class="scroll"><table class="admin-table"><thead><tr><th>Отделение</th><th>Группы</th><th>По ведомости</th><th>Карточки источника</th><th>Разница</th><th>Несовершеннолетние</th><th>Совершеннолетние</th></tr></thead><tbody id="admin-departments"></tbody></table></div></div>
- <div class="admin-block"><h3>Показатели социального паспорта</h3><p class="muted">Суммы значений по группам за текущий импортированный срез. Показатели могут пересекаться и не складываются в общую численность.</p><div class="scroll"><table class="admin-table"><thead><tr><th>Показатель</th><th>Сумма по группам</th><th>Групп с записью</th></tr></thead><tbody id="admin-social-metrics"></tbody></table></div></div>
- <div class="admin-block"><h3>Учебные группы, классные руководители и социальные паспорта</h3><p class="muted">ФИО берётся из закрытого справочника сотрудников и подтверждённого назначения на группу. Нажми «Показать паспорт», чтобы увидеть все загруженные показатели именно этой группы.</p><div class="scroll"><table class="admin-table"><thead><tr><th>Группа</th><th>Отделение</th><th>Классный руководитель</th><th>Специальность</th><th>Курс</th><th>Форма</th><th>По ведомости</th><th>Карточки источника</th><th>Несовершеннолетние</th><th>Совершеннолетние</th><th>Социальный паспорт</th></tr></thead><tbody id="admin-groups"></tbody></table></div></div>
- <div class="admin-block"><h3>Полнота данных онлайн-базы</h3><div class="grid">
-  <div class="stat"><span>Агрегированные строки социального паспорта</span><strong>1 606</strong><small>импортированы по 59 группам</small></div>
-  <div class="stat"><span>Поимённые карточки студентов</span><strong>0</strong><small>пока не перенесены в Supabase</small></div>
-  <div class="stat"><span>Индивидуальные особые категории</span><strong>0</strong><small>персональные записи пока не импортированы</small></div>
-  <div class="stat"><span>Сохранённые планы групп</span><strong>0</strong><small>планы ещё не перенесены из локального шаблона</small></div>
-  <div class="stat"><span>События календаря</span><strong>0</strong><small>нужно внести утверждённые мероприятия</small></div>
-  <div class="stat"><span>Замечания и напоминания</span><strong>0</strong><small>новая база пока пустая</small></div>
- </div><div class="notice warn">Сейчас в Supabase загружены групповой реестр, отделения, сводные показатели социального паспорта и карточки классных руководителей. Поимённые списки студентов, их особые категории и содержимое планов ещё нужно перенести из защищённых исходных файлов. Я не включаю эти данные в публичный GitHub.</div></div>
+  <div class="panel"><div class="section-head"><div><h3>Запланированные мероприятия выбранной группы</h3><p class="muted">Можно редактировать и удалять записи черновика.</p></div><span id="event-count" class="tag">0 мероприятий</span></div><div id="group-events" class="event-list"></div></div>
+ </section>
+ <section id="view-report" class="view">
+  <div class="section-head"><div><h2>Формирование отчёта</h2><p class="muted">Отчёт собирается из плана выбранной группы и внесённых мероприятий за период.</p></div><div class="toolbar no-print"><button id="generate-report">Обновить отчёт</button><button id="download-report" class="alt">Скачать Word</button><button id="print-report" class="ghost">Печать / PDF</button></div></div>
+  <div class="panel no-print"><div class="form-grid"><div class="field"><label for="report-from">Период с</label><input id="report-from" type="date" value="2026-09-01"></div><div class="field"><label for="report-to">Период по</label><input id="report-to" type="date" value="2026-12-31"></div><div class="field full"><label for="report-analysis">Самоанализ / выводы классного руководителя</label><textarea id="report-analysis" placeholder="Что удалось, какие задачи остаются, какая помощь требуется"></textarea></div></div></div>
+  <div id="report-preview" class="report-paper"><div class="empty">Нажми «Обновить отчёт», чтобы сформировать документ по выбранной группе.</div></div>
+ </section>
+ <section id="view-admin-data" class="view"><div class="notice">Выбери раздел в меню администратора.</div></section>
+</main>
+<div class="panel no-print">
+ <div class="section-head"><div><h3>Черновики и перенос между компьютерами</h3><p class="muted">Планы и новые мероприятия хранятся локально в браузере. Экспортируй JSON, чтобы перенести их на другой компьютер.</p></div><span id="local-status" class="local-status"></span></div>
+ <div class="local-tools"><button id="export-workspace" class="alt">Экспортировать черновики JSON</button><label class="ghost" style="margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer">Импортировать JSON<input id="import-workspace" type="file" accept=".json,application/json" style="display:none"></label><button id="clear-workspace" class="ghost">Очистить черновики этого браузера</button></div>
 </div>
+<div class="bottom-note">ОКПТ · открытая демонстрация · сводные данные из Supabase · планирование и отчётность в локальном демо-черновике</div>
 </div>
-<div id="plan" class="hidden"><div class="chapter-nav"><div class="ch-top"><span id="step" class="ch-step">Глава 1 из 14</span><strong id="ch-title" class="ch-title"></strong></div><div class="progress"><i id="progress"></i></div><div class="ch-controls"><button id="prev" class="alt">← Назад</button><select id="chapter" aria-label="Выбрать главу"></select><button id="next">Далее →</button></div></div><div id="ch-content" class="panel"></div><div style="text-align:right"><button id="save-plan">Сохранить главу в Supabase</button></div><div id="plan-msg" class="muted"></div></div>
-<div id="passport" class="hidden"><div class="head"><div><h2>Социальный паспорт группы</h2><p class="muted">Срез на 24.12.2026 · поимённые строки доступны только при наличии соответствующего подтверждённого источника и прав доступа.</p></div></div><div id="passport-data" class="scroll"></div></div>
-<div id="calendar" class="hidden"><div class="head"><div><h2>Общий календарь колледжа</h2><p class="muted">События колледжа, отделений и учебных групп. Новые записи передаются другим открытым сессиям через Realtime.</p></div><button id="reload-events" class="alt">Обновить</button></div><div id="event-list" class="events"></div><div id="event-form" class="panel hidden"><h3>Добавить событие</h3><label>Название</label><input id="event-title"><label>Дата и время</label><input id="event-date" type="datetime-local"><label>Область</label><select id="event-scope"><option value="college">Весь колледж</option><option value="department">Отделение</option><option value="group">Группа</option></select><button id="event-save" style="margin-top:10px">Добавить</button><div id="event-msg" class="muted"></div></div></div>
-<div id="notes" class="hidden"><div class="head"><div><h2>Замечания</h2><p class="muted">Без диагнозов и подробных персональных обстоятельств.</p></div><button id="reload-notes" class="alt">Обновить</button></div><div id="note-list" class="events"></div><div id="note-form" class="panel hidden"><h3>Добавить замечание</h3><textarea id="note-text" placeholder="Рабочее замечание…"></textarea><label>Область</label><select id="note-scope"><option value="department">Отделение</option><option value="group">Группа</option><option value="college">Весь колледж</option></select><button id="note-save" style="margin-top:10px">Сохранить</button><div id="note-msg" class="muted"></div></div></div>
-<div id="reminders" class="hidden"><div class="head"><div><h2>Напоминания</h2><p class="muted">Колледж, отделение или группа.</p></div><button id="reload-reminders" class="alt">Обновить</button></div><div id="reminder-list" class="events"></div><div id="reminder-form" class="panel hidden"><h3>Создать напоминание</h3><label>Заголовок</label><input id="reminder-title"><label>Дата и время</label><input id="reminder-date" type="datetime-local"><label>Область</label><select id="reminder-scope"><option value="college">Весь колледж</option><option value="department">Отделение</option><option value="group">Группа</option></select><button id="reminder-save" style="margin-top:10px">Создать</button><div id="reminder-msg" class="muted"></div></div></div>
-<div id="employees" class="hidden">
- <div class="head"><div><h2>Карточки сотрудников ОКПТ</h2><p class="muted">Закрытый справочник. Классные руководители связаны с назначенными группами.</p></div><button id="reload-employees" class="alt">Обновить</button></div>
- <div id="employees-metrics" class="grid"></div><div id="employee-list" class="grid" style="margin-top:12px"></div>
- <div class="panel"><h3>Добавить карточку сотрудника</h3><div class="two">
-  <div><label>Фамилия, имя, отчество</label><input id="new-employee-name" placeholder="ФИО сотрудника"></div>
-  <div><label>Должность / роль</label><select id="new-employee-role"><option value="class_leader">Классный руководитель</option><option value="social_pedagogue">Социальный педагог</option><option value="pedagogical_psychologist">Педагог-психолог</option><option value="pedagogical_organizer">Педагог-организатор</option><option value="department_curator">Куратор отделения</option><option value="department_head">Заведующий отделением</option><option value="deputy_director_education">Советник директора</option><option value="admin">Администратор</option></select></div>
-  <div><label>Подпись должности</label><input id="new-employee-title" placeholder="Например, классный руководитель"></div>
-  <div><label>Отделение</label><select id="new-employee-department"><option value="">Не закреплено</option></select></div>
- </div><button id="create-employee" style="margin-top:12px">Создать карточку</button><div id="employee-form-msg" class="muted" style="margin-top:8px"></div></div>
- <div class="notice">Создание карточки не создаёт пароль и не даёт сотруднику доступ к системе. Для входа нужно пригласить его через Supabase Auth, после чего связать Auth-профиль с карточкой.</div>
-</div>
-</div></section>
-</main><footer>ОКПТ · Единая система воспитательной работы · Доступ в соответствии с профилем сотрудника и политиками базы данных</footer></div>
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.121.0';
-const URL='https://myasyolkvsiskbpjfkjl.supabase.co',KEY='sb_publishable_nqw-KD7Osx065qZGzusVBw_V5iTr6ov';
-const sb=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const el=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=v=>Number(v||0).toLocaleString('ru-RU');
-const chapters=[['Общие параметры и группа','Цель, задачи и сведения о группе.'],['Классные часы','Темы, даты и отметки о проведении.'],['Воспитательные мероприятия','События, участники и результаты.'],['Социальные партнёры','Взаимодействие с организациями и органами профилактики.'],['Профилактика и безопасность','Профилактические мероприятия и безопасность.'],['Индивидуальная работа','Обезличенные категории сопровождения.'],['Взаимодействие с родителями','Собрания и консультации.'],['Профессиональная адаптация','Профориентация и профессиональные пробы.'],['Культурно-просветительская работа','Культурные и общественные события.'],['Актив учебной группы','Староста и актив группы.'],['Социальный паспорт','Агрегированные показатели выбранной группы.'],['Самоанализ','Итоги года и направления развития.'],['Отчётность','Двухмесячные отчётные периоды.'],['Карточки обучающихся','Поимённый список при наличии прав и данных.']];
-const labels=[["total","Всего обучающихся"],["girls","Девушки"],["boys","Юноши"],["under18","Несовершеннолетние"],["over18","Совершеннолетние"],["unknownAge","Возраст не определён"],["withParents","Проживают с родителями"],["dormOct","Проживают в общежитии — сводная ведомость"],["dormBoys","Проживают в общежитии — юноши"],["dormGirls","Проживают в общежитии — девушки"],["relatives","Проживают у родственников"],["guardians","Проживают у опекунов / попечителей"],["rent","Проживают на съёмном жилье"],["fullFamily","Из полных семей"],["singleParent","Из неполных семей"],["lowIncome","Из малообеспеченных семей"],["largeFamily","Из многодетных семей"],["orphansGuardians","Сироты и опекаемые — совместная категория"],["orphansList","Поимённый список сирот / оставшихся без попечения"],["socialStipend","Государственная социальная стипендия"],["socialStipendJan","Плановые назначения с 01.01.2027"],["invalid","Статус «инвалид»"],["ovz","Статус «ОВЗ»"],["invalidOvz","Статус «инвалид + ОВЗ»"],["ovzMealCompStudent","Компенсация питания по ОВЗ — обучающемуся"],["ovzMealCompParent","Компенсация питания по ОВЗ — родителю"],["svoMealCompStudent","Компенсация питания по СВО — обучающемуся"],["svoMealCompParent","Компенсация питания по СВО — родителю"],["svoFamilies","Обучающиеся из семей участников СВО"],["internalRegister","Внутренний профилактический учёт"],["kdn","Учёт КДН"],["police","Учёт ОВД / УВД"],["conviction","Судимость — сводный показатель"],["narcologist","Наблюдение врача-нарколога"],["suspected","Подозреваемые / обвиняемые"],["clubsAdults","Кружки и секции — совершеннолетние"],["clubsMinors","Кружки и секции — несовершеннолетние"],["externalPreventiveRegister","Профилактический учёт — список ВКУ"]];
-let snapshot=null,session=null,user=null,profile=null,groups=[],deps=[],selected=null,chapter=0,plan={chapters:{}},liveChannel=null;
-function msg(id,text,cls='muted'){el(id).textContent=text;el(id).className=cls;}
-function card(label,value,note){return '<div class="stat"><span>'+esc(label)+'</span><strong>'+esc(num(value))+'</strong><span>'+esc(note||'')+'</span></div>';}
-async function publicLoad(){
- try{
-  const {data,error}=await sb.schema('public').rpc('okpt_demo_snapshot');if(error)throw error;snapshot=data;
-  const t=data.totals||{};el('stats').innerHTML=[card('Учебные группы',t.groups,'по справочнику'),card('По ведомости',t.summary_students,'сводный показатель'),card('Карточки источника',t.roster_cards,'только количество'),card('Расхождение',t.roster_gap,'неподтверждённые записи не добавляются'),card('Несовершеннолетние',t.minors,'агрегированный возрастной срез'),card('Совершеннолетние',t.adults,'агрегированный возрастной срез'),card('Отделения',t.departments,'структура колледжа'),card('Показатели паспорта',t.social_indicator_count,'значения после входа')].join('');
-  el('departments').innerHTML=(data.departments||[]).map(d=>'<div class="dept"><span>'+esc(d.name)+'</span><strong>'+num(d.groups)+' групп</strong><span>'+num(d.summary_students)+' по ведомости · '+num(d.roster_cards)+' карточек</span></div>').join('');
-  deps=data.departments||[];el('dep-filter').innerHTML='<option value="">Все отделения</option>'+deps.map(d=>'<option value="'+esc(d.code)+'">'+esc(d.name)+'</option>').join('');
-  el('group-list').dataset.groups=JSON.stringify(data.groups||[]);renderPublicGroups();el('count').textContent=num(t.groups)+' групп';el('conn').textContent='База подключена';
- }catch(e){el('conn').textContent='Нет связи с БД';el('public-error').classList.remove('hidden');el('public-error').textContent=e.message||'Ошибка загрузки сводки';}
+const SUPABASE_URL='https://myasyolkvsiskbpjfkjl.supabase.co';
+const SUPABASE_KEY='sb_publishable_nqw-KD7Osx065qZGzusVBw_V5iTr6ov';
+const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nfmt=v=>Number(v||0).toLocaleString('ru-RU');
+const chapters=[['Общие сведения, цель и задачи','Паспорт группы, общая цель воспитательной работы, задачи и приоритеты на учебный год.'],['Классные часы','Тематические классные часы, даты, формы проведения, участники и результаты.'],['Воспитательные мероприятия','Общегрупповые и индивидуальные воспитательные мероприятия, события и акции.'],['Социальные партнёры','Взаимодействие с учреждениями, организациями, службами профилактики и социальными партнёрами.'],['Профилактика и безопасность','Профилактика правонарушений, травматизма, зависимостей, экстремизма и цифровых рисков.'],['Индивидуальная работа','Индивидуальное сопровождение и адресная помощь. Не вноси диагнозы и подробные чувствительные сведения в открытый демо-черновик.'],['Взаимодействие с родителями','Родительские собрания, консультации, просвещение и совместные мероприятия.'],['Профессиональная ориентация','Профориентация, экскурсии, профессиональные пробы и встречи с работодателями.'],['Культурно-просветительская работа','Театр, музеи, выставки, концерты, культурные и общественные события.'],['Актив учебной группы','Староста, актив группы, распределение поручений и участие в самоуправлении.'],['Социальный паспорт группы','Сводные социальные показатели выбранной учебной группы из Supabase.'],['Самоанализ воспитательной работы','Достижения, затруднения, динамика группы и направления дальнейшей работы.'],['Отчётность и результаты','Отчётные периоды, количественные показатели, выполненные задачи и результаты.'],['Сведения об обучающихся','Структура персональных карточек. Поимённые данные в демонстрационной базе не загружены.']];
+const metricLabels=[["total","Всего обучающихся"],["girls","Девушки"],["boys","Юноши"],["under18","Несовершеннолетние"],["over18","Совершеннолетние"],["unknownAge","Возраст не определён"],["withParents","Проживают с родителями"],["dormOct","Проживают в общежитии — сводная ведомость"],["dormBoys","Проживают в общежитии — юноши"],["dormGirls","Проживают в общежитии — девушки"],["relatives","Проживают у родственников"],["guardians","Проживают у опекунов / попечителей"],["rent","Проживают на съёмном жилье"],["fullFamily","Из полных семей"],["singleParent","Из неполных семей"],["lowIncome","Из малообеспеченных семей"],["largeFamily","Из многодетных семей"],["orphansGuardians","Сироты и опекаемые — совместная категория"],["orphansList","Поимённый список сирот / оставшихся без попечения"],["socialStipend","Государственная социальная стипендия"],["socialStipendJan","Плановые назначения с 01.01.2027"],["invalid","Статус «инвалид»"],["ovz","Статус «ОВЗ»"],["invalidOvz","Статус «инвалид + ОВЗ»"],["ovzMealCompStudent","Компенсация питания по ОВЗ — обучающемуся"],["ovzMealCompParent","Компенсация питания по ОВЗ — родителю"],["svoMealCompStudent","Компенсация питания по СВО — обучающемуся"],["svoMealCompParent","Компенсация питания по СВО — родителю"],["svoFamilies","Обучающиеся из семей участников СВО"],["internalRegister","Внутренний профилактический учёт"],["kdn","Учёт КДН"],["police","Учёт ОВД / УВД"],["conviction","Судимость — сводный показатель"],["narcologist","Наблюдение врача-нарколога"],["suspected","Подозреваемые / обвиняемые"],["clubsAdults","Кружки и секции — совершеннолетние"],["clubsMinors","Кружки и секции — несовершеннолетние"],["externalPreventiveRegister","Профилактический учёт — список ВКУ"]];
+let snapshot=null, role='admin', view='overview', selectedGroup=null, chapterIndex=0, editingEventId=null;
+const STORAGE_KEY='okpt_open_demo_workspace_v3';
+function loadWorkspace(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');}catch(e){return {};}}
+let workspace=loadWorkspace();
+function persistWorkspace(){localStorage.setItem(STORAGE_KEY,JSON.stringify(workspace));$('local-status').textContent='Черновики сохранены в этом браузере';$('plan-save-status').textContent='Сохранено локально · '+new Date().toLocaleTimeString('ru-RU');}
+function emptyGroupData(){return {plan:{},events:[]};}
+function groupData(){if(!selectedGroup)return emptyGroupData();if(!workspace[selectedGroup.code])workspace[selectedGroup.code]=emptyGroupData();return workspace[selectedGroup.code];}
+function card(label,value,note){return '<div class="stat"><span>'+esc(label)+'</span><strong>'+esc(nfmt(value))+'</strong><small>'+esc(note||'')+'</small></div>';}
+function setStatus(id,text,cls='local-status'){const e=$(id);if(e){e.textContent=text;e.className=cls;}}
+function selectedGroups(){if(!snapshot)return [];const dep=$('filter-department').value,leader=$('filter-leader').value,code=$('filter-group').value,q=$('filter-search').value.trim().toLocaleLowerCase('ru');return snapshot.groups.filter(g=>(!dep||g.department_code===dep)&&(!leader||g.class_leader_name===leader)&&(!code||g.code===code)&&(!q||(g.code+' '+g.specialty+' '+g.department_name+' '+(g.class_leader_name||'')).toLocaleLowerCase('ru').includes(q)));}
+function getGroupByCode(code){return (snapshot&&snapshot.groups||[]).find(g=>g.code===code)||null;}
+function refreshFilters(){
+ const dep=$('filter-department'),leader=$('filter-leader'),group=$('filter-group');
+ const oldDep=dep.value,oldLeader=leader.value,oldGroup=group.value;
+ const departments=snapshot.departments||[];
+ dep.innerHTML='<option value="">Все отделения</option>'+departments.map(d=>'<option value="'+esc(d.code)+'">'+esc(d.name)+'</option>').join('');
+ dep.value=oldDep;
+ const scoped=(snapshot.groups||[]).filter(g=>!dep.value||g.department_code===dep.value);
+ const leaders=Array.from(new Set(scoped.map(g=>g.class_leader_name).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'ru'));
+ leader.innerHTML='<option value="">Все классные руководители</option>'+leaders.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+ leader.value=leaders.includes(oldLeader)?oldLeader:'';
+ const groupScope=scoped.filter(g=>!leader.value||g.class_leader_name===leader.value).sort((a,b)=>a.code.localeCompare(b.code,'ru',{numeric:true}));
+ group.innerHTML='<option value="">Все группы</option>'+groupScope.map(g=>'<option value="'+esc(g.code)+'">'+esc(g.code)+' · '+esc(g.class_leader_name||'не назначен')+'</option>').join('');
+ group.value=groupScope.some(g=>g.code===oldGroup)?oldGroup:'';
+ $('filter-search').value=$('filter-search').value;
+ selectedGroup=getGroupByCode(group.value)||selectedGroup||getGroupByCode((snapshot.groups[0]||{}).code);
 }
-function renderPublicGroups(){const q=el('search').value.toLocaleLowerCase('ru'),d=el('dep-filter').value,a=JSON.parse(el('group-list').dataset.groups||'[]').filter(g=>(!d||g.department_code===d)&&(!q||(g.code+' '+g.specialty+' '+g.department_name).toLocaleLowerCase('ru').includes(q)));el('group-list').innerHTML=a.map(g=>'<tr><td><b>'+esc(g.code)+'</b></td><td>'+esc(g.department_name)+'</td><td>'+esc(g.specialty)+'</td><td>'+esc(g.course||'—')+'</td><td>'+((g.funding==='budget')?'Бюджетная':(g.funding==='commercial')?'Внебюджетная':'—')+'</td></tr>').join('')||'<tr><td colspan="5">Не найдено.</td></tr>';}
-let demoIndex=0;
-function renderPublicDemo(){
- const c=chapters[demoIndex];
- el('demo-step').textContent='Глава '+(demoIndex+1)+' из 14';
- el('demo-title').textContent=(demoIndex+1)+'. '+c[0];
- el('demo-copy').textContent=c[1];
- el('demo-progress').style.width=((demoIndex+1)/14*100)+'%';
- el('demo-chapter').value=String(demoIndex);
- el('demo-prev').disabled=demoIndex===0;
- el('demo-next').disabled=demoIndex===13;
+function passportHtml(g,open=false){
+ const rows=g.social_passport||[];
+ if(!rows.length)return '<div class="empty">Показатели социального паспорта не загружены.</div>';
+ return '<details class="passport" '+(open?'open':'')+'><summary>Показать социальный паспорт · '+rows.length+' показателей</summary><div class="passport-grid">'+rows.map(p=>{const label=metricLabels.find(x=>x[0]===p.metric_code);const value=p.suppressed?'Меньше 5 · скрыто':(p.metric_value==null?'—':nfmt(p.metric_value));return '<div class="passport-item"><span>'+esc(label?label[1]:p.metric_code)+'</span><strong>'+esc(value)+'</strong><span>Источник: '+esc(p.source_date||'24.12.2026')+'</span></div>';}).join('')+'</div></details>';
 }
-el('demo-chapter').innerHTML=chapters.map((c,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(c[0])+'</option>').join('');
-el('demo-prev').addEventListener('click',()=>{demoIndex=Math.max(0,demoIndex-1);renderPublicDemo();});
-el('demo-next').addEventListener('click',()=>{demoIndex=Math.min(13,demoIndex+1);renderPublicDemo();});
-el('demo-chapter').addEventListener('change',e=>{demoIndex=Number(e.target.value);renderPublicDemo();});
-renderPublicDemo();
-el('dep-filter').addEventListener('change',renderPublicGroups);el('search').addEventListener('input',renderPublicGroups);
-
-function demoShowChapter(index){
- const c=chapters[index];el('demo-screen-step').textContent='Глава '+(index+1)+' из 14';el('demo-screen-title').textContent=(index+1)+'. '+c[0];el('demo-screen-copy').textContent=c[1];el('demo-screen-progress').style.width=((index+1)/14*100)+'%';el('demo-screen-chapter').value=String(index);el('demo-screen-prev').disabled=index===0;el('demo-screen-next').disabled=index===13;
+function groupCard(g,includePassport=true){
+ return '<article class="card"><div class="card-head"><div><span class="tag">'+esc(g.department_name)+'</span><div class="card-title">Группа '+esc(g.code)+'</div></div><span class="tag">'+esc(g.funding==='budget'?'Бюджетная':'Внебюджетная')+'</span></div><div class="leader"><b>Классный руководитель</b><br>'+esc(g.class_leader_name||'Не назначен')+'</div><div class="meta-grid"><div><span>Специальность</span><strong>'+esc(g.specialty||'—')+'</strong></div><div><span>Курс</span><strong>'+esc(g.course||'—')+'</strong></div><div><span>По ведомости</span><strong>'+nfmt(g.summary_total)+'</strong></div><div><span>Карточки исходного списка</span><strong>'+nfmt(g.roster_total)+'</strong></div><div><span>Несовершеннолетние</span><strong>'+(g.minors==null?'Меньше 5 · скрыто':nfmt(g.minors))+'</strong></div><div><span>Совершеннолетние</span><strong>'+(g.adults==null?'Меньше 5 · скрыто':nfmt(g.adults))+'</strong></div></div>'+(includePassport?passportHtml(g):'')+'<div class="actions no-print"><button class="small" data-select-group="'+esc(g.code)+'">Открыть группу</button><button class="small alt" data-select-plan="'+esc(g.code)+'">План группы</button></div></article>';
 }
-el('demo-screen-chapter').innerHTML=chapters.map((c,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(c[0])+'</option>').join('');
-let demoChapterIndex=0;
-el('demo-screen-prev').addEventListener('click',()=>{demoChapterIndex=Math.max(0,demoChapterIndex-1);demoShowChapter(demoChapterIndex);});
-el('demo-screen-next').addEventListener('click',()=>{demoChapterIndex=Math.min(13,demoChapterIndex+1);demoShowChapter(demoChapterIndex);});
-el('demo-screen-chapter').addEventListener('change',e=>{demoChapterIndex=Number(e.target.value);demoShowChapter(demoChapterIndex);});
-const demoState={role:'admin',view:'overview',department:'',leader:'',group:'',search:''};
-const demoMetricNames=new Map(labels);
-function demoFilteredGroups(){
- const q=demoState.search.toLocaleLowerCase('ru');
- return (snapshot&&snapshot.groups||[]).filter(g=>
-  (!demoState.department||g.department_code===demoState.department)&&
-  (!demoState.leader||g.class_leader_name===demoState.leader)&&
-  (!demoState.group||g.code===demoState.group)&&
-  (!q||(g.code+' '+g.specialty+' '+g.department_name+' '+(g.class_leader_name||'')).toLocaleLowerCase('ru').includes(q))
- );
+function renderOverview(){
+ const t=snapshot.totals||{},deps=snapshot.departments||[];
+ $('overview-kpis').innerHTML=[card('Отделения',t.departments,'структура колледжа'),card('Учебные группы',t.groups,'активный справочник'),card('По ведомости',t.summary_students,'сводная численность'),card('Карточки исходных списков',t.roster_cards,'по источникам'),card('Расхождение',t.roster_gap,'неподтверждённые записи не добавлены'),card('Несовершеннолетние',t.minors,'сводный показатель'),card('Совершеннолетние',t.adults,'сводный показатель'),card('Показателей соцпаспорта',t.social_indicator_count,'по 59 группам')].join('');
+ $('overview-departments').innerHTML=deps.map(d=>'<article class="card"><div class="card-head"><h3>'+esc(d.name)+'</h3><span class="tag">'+nfmt(d.groups)+' групп</span></div><div class="meta-grid"><div><span>По ведомости</span><strong>'+nfmt(d.summary_students)+'</strong></div><div><span>Карточки источников</span><strong>'+nfmt(d.roster_cards)+'</strong></div><div><span>Расхождение</span><strong>'+nfmt(d.roster_gap)+'</strong></div><div><span>Возрастной срез</span><strong>'+nfmt(d.minors)+' / '+nfmt(d.adults)+'</strong></div></div><div class="actions"><button class="small" data-select-department="'+esc(d.code)+'">Показать группы</button></div></article>').join('');
 }
-function demoUpdateFilterOptions(){
- const all=snapshot&&snapshot.groups||[];
- const dep=$('demo-department-filter');
- const leader=$('demo-teacher-filter');
- const group=$('demo-group-filter');
- const currentLeader=demoState.leader,currentGroup=demoState.group;
- const depList=snapshot&&snapshot.departments||[];
- dep.innerHTML='<option value="">Все отделения</option>'+depList.map(d=>'<option value="'+esc(d.code)+'">'+esc(d.name)+'</option>').join('');
- dep.value=demoState.department;
- const teacherScope=all.filter(g=>!demoState.department||g.department_code===demoState.department);
- const teachers=Array.from(new Set(teacherScope.map(g=>g.class_leader_name).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'ru'));
- if(demoState.leader&&!teachers.includes(demoState.leader))demoState.leader='';
- leader.innerHTML='<option value="">Все классные руководители</option>'+teachers.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
- leader.value=demoState.leader;
- const groupScope=teacherScope.filter(g=>!demoState.leader||g.class_leader_name===demoState.leader);
- if(demoState.group&&!groupScope.some(g=>g.code===demoState.group))demoState.group='';
- group.innerHTML='<option value="">Все группы</option>'+groupScope.slice().sort((a,b)=>a.code.localeCompare(b.code,'ru',{numeric:true})).map(g=>'<option value="'+esc(g.code)+'">'+esc(g.code)+' · '+esc(g.class_leader_name||'не назначен')+'</option>').join('');
- group.value=demoState.group;
- $('demo-search-filter').value=demoState.search;
+function renderDepartments(){
+ const list=snapshot.departments||[];
+ $('department-cards').innerHTML=list.map(d=>'<article class="card"><span class="tag">Отделение</span><div class="card-title">'+esc(d.name)+'</div><div class="meta-grid"><div><span>Группы</span><strong>'+nfmt(d.groups)+'</strong></div><div><span>По ведомости</span><strong>'+nfmt(d.summary_students)+'</strong></div><div><span>Карточки исходных списков</span><strong>'+nfmt(d.roster_cards)+'</strong></div><div><span>Расхождение</span><strong>'+nfmt(d.roster_gap)+'</strong></div></div><button class="small" data-select-department="'+esc(d.code)+'">Открыть группы</button></article>').join('');
 }
-function demoRenderPassport(g,expanded=false){
- const items=g.social_passport||[];
- if(!items.length)return '<div class="demo-empty">Социальный паспорт не загружен.</div>';
- return '<details class="demo-passport-details" '+(expanded?'open':'')+'><summary>Социальный паспорт · '+items.length+' показателей · 24.12.2026</summary><div class="demo-passport-grid">'+items.map(p=>{
-  const label=demoMetricNames.get(p.metric_code)||p.metric_code;
-  const value=p.suppressed?'Меньше 5 · скрыто':(p.metric_value===null||p.metric_value===undefined?'—':num(p.metric_value));
-  return '<div class="demo-passport-item"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong>'+(p.source_date?'<span>Источник: '+esc(p.source_date)+'</span>':'')+'</div>';
- }).join('')+'</div></details>';
+function renderGroups(){const list=selectedGroups();$('group-results').textContent=list.length+' из '+snapshot.groups.length+' групп';$('group-cards').innerHTML=list.map(g=>groupCard(g,true)).join('')||'<div class="empty">По выбранным фильтрам группы не найдены.</div>';}
+function renderTeachers(){
+ const groups=selectedGroups(),map=new Map();
+ groups.forEach(g=>{const name=g.class_leader_name||'Не назначен';const o=map.get(name)||{groups:[],depts:new Set()};o.groups.push(g);o.depts.add(g.department_name);map.set(name,o);});
+ $('teacher-cards').innerHTML=Array.from(map.entries()).sort((a,b)=>a[0].localeCompare(b[0],'ru')).map(([name,o])=>'<article class="card"><span class="tag">Классный руководитель</span><div class="card-title">'+esc(name)+'</div><div class="muted">'+esc(Array.from(o.depts).join(', '))+'</div><div class="meta-grid"><div><span>Закреплённые группы</span><strong>'+o.groups.length+'</strong></div><div><span>Назначения</span><strong>'+esc(o.groups.map(g=>g.code).join(', '))+'</strong></div></div><div class="actions">'+o.groups.map(g=>'<button class="small alt" data-select-group="'+esc(g.code)+'">'+esc(g.code)+'</button>').join('')+'</div></article>').join('')||'<div class="empty">Классные руководители не найдены.</div>';
 }
-function demoGroupCard(g,showPassport=true){
- const minors=g.minors===null?'Меньше 5 · скрыто':num(g.minors);
- const adults=g.adults===null?'Меньше 5 · скрыто':num(g.adults);
- return '<article class="demo-group-card"><div class="demo-card-top"><div><span class="tag">'+esc(g.department_name)+'</span><div class="demo-card-title">Группа '+esc(g.code)+'</div></div><span class="tag">'+esc(g.funding==='budget'?'Бюджетная':'Внебюджетная')+'</span></div><div class="demo-leader"><b>Классный руководитель</b><br>'+esc(g.class_leader_name||'Не назначен')+'</div><div class="demo-card-meta"><div><span>Специальность</span><strong>'+esc(g.specialty||'—')+'</strong></div><div><span>Курс</span><strong>'+esc(g.course||'—')+'</strong></div><div><span>По ведомости</span><strong>'+num(g.summary_total)+'</strong></div><div><span>Карточки источника</span><strong>'+num(g.roster_total)+'</strong></div><div><span>Несовершеннолетние</span><strong>'+minors+'</strong></div><div><span>Совершеннолетние</span><strong>'+adults+'</strong></div></div>'+(showPassport?demoRenderPassport(g):'')+'</article>';
+function renderPassports(){
+ const list=selectedGroups();
+ $('passport-cards').innerHTML=list.map(g=>'<article class="card"><div class="card-head"><div><span class="tag">'+esc(g.department_name)+'</span><div class="card-title">Группа '+esc(g.code)+'</div></div><span class="tag">'+(g.social_passport||[]).length+' показателей</span></div><div class="leader"><b>Классный руководитель:</b><br>'+esc(g.class_leader_name||'Не назначен')+'</div>'+passportHtml(g,true)+'</article>').join('')||'<div class="empty">Нет паспортов по выбранным фильтрам.</div>';
 }
-function demoRenderOverview(){
- const list=demoFilteredGroups(),deps=snapshot&&snapshot.departments||[],t=snapshot&&snapshot.totals||{};
- $('demo-overview-kpis').innerHTML=[
-  card('Отделения',deps.length,'структура колледжа'),
-  card('Всего групп',t.groups||((snapshot&&snapshot.groups)||[]).length,'активный справочник'),
-  card('Группы по фильтрам',list.length,'текущий выбор'),
-  card('Показателей паспорта',t.social_indicator_count||35,'в базе по 59 группам'),
-  card('По ведомости',t.summary_students,'общая численность'),
-  card('Карточек источника',t.roster_cards,'по исходным спискам'),
-  card('Несовершеннолетние',t.minors,'сводный показатель'),
-  card('Совершеннолетние',t.adults,'сводный показатель')
- ].join('');
- $('demo-overview-departments').innerHTML=deps.map(d=>{
-  const gs=(snapshot.groups||[]).filter(g=>g.department_code===d.code);
-  return '<article class="demo-dept-card"><div class="demo-card-top"><h3>'+esc(d.name)+'</h3><span class="tag">'+num(d.groups)+' групп</span></div><div class="demo-card-meta"><div><span>По ведомости</span><strong>'+num(d.summary_students)+'</strong></div><div><span>Карточки источника</span><strong>'+num(d.roster_cards)+'</strong></div><div><span>Расхождение</span><strong>'+num(d.roster_gap)+'</strong></div><div><span>В составе</span><strong>'+gs.length+' групп</strong></div></div><div class="demo-card-actions"><button data-open-department="'+esc(d.code)+'">Открыть отделение</button></div></article>';
- }).join('');
+function setView(next){view=next;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+next));document.querySelectorAll('#main-nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===next));renderView();}
+function buildNav(){
+ const admin=[['overview','Обзор'],['departments','Отделения'],['groups','Группы'],['teachers','Классные руководители'],['passports','Социальные паспорта'],['calendar','Календарь']];
+ const teacher=[['my-group','Моя группа'],['plan','План · 14 глав'],['events','Мероприятия'],['calendar','Календарь'],['passports','Социальный паспорт'],['report','Отчёт']];
+ const items=role==='admin'?admin:teacher;
+ $('main-nav').innerHTML=items.map(x=>'<button data-view="'+x[0]+'">'+x[1]+'</button>').join('');
+ $('main-nav').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+ if(!items.some(x=>x[0]===view))view=items[0][0];
 }
-function demoRenderDepartments(){
- const list=demoFilteredGroups(),deps=snapshot&&snapshot.departments||[];
- const visible=deps.filter(d=>!demoState.department||d.code===demoState.department);
- $('demo-department-cards').innerHTML=visible.map(d=>{
-  const gs=list.filter(g=>g.department_code===d.code);
-  return '<article class="demo-dept-card"><div class="demo-card-top"><div><span class="tag">Отделение</span><div class="demo-card-title">'+esc(d.name)+'</div></div><span class="tag">'+num(d.groups)+' групп</span></div><div class="demo-card-meta"><div><span>По ведомости</span><strong>'+num(d.summary_students)+'</strong></div><div><span>Карточки источника</span><strong>'+num(d.roster_cards)+'</strong></div><div><span>Расхождение</span><strong>'+num(d.roster_gap)+'</strong></div><div><span>Групп по текущему фильтру</span><strong>'+gs.length+'</strong></div></div><div class="demo-card-actions"><button data-open-department="'+esc(d.code)+'">Показать группы</button></div></article>';
- }).join('')||'<div class="demo-empty">По выбранным фильтрам отделений нет.</div>';
+function renderView(){
+ if(!snapshot)return;
+ if(view==='overview')renderOverview();
+ if(view==='departments')renderDepartments();
+ if(view==='groups')renderGroups();
+ if(view==='teachers')renderTeachers();
+ if(view==='passports')renderPassports();
+ if(view==='my-group')renderMyGroup();
+ if(view==='plan')renderChapter();
+ if(view==='events')renderEvents();
+ if(view==='calendar')renderCalendar();
+ if(view==='report')generateReport();
 }
-function demoRenderGroups(){
- const list=demoFilteredGroups().slice().sort((a,b)=>a.code.localeCompare(b.code,'ru',{numeric:true}));
- $('demo-group-cards').innerHTML=list.map(g=>demoGroupCard(g,true)).join('')||'<div class="demo-empty">По заданным фильтрам учебные группы не найдены.</div>';
+function renderMyGroup(){
+ if(!selectedGroup){$('my-group-summary').innerHTML='<div class="empty">Сначала выбери группу в фильтрах.</div>';return;}
+ const g=selectedGroup;
+ $('my-group-summary').innerHTML=[card('Группа',g.code,g.department_name),card('По ведомости',g.summary_total,'обучающихся'),card('Классный руководитель',g.class_leader_name||'—','по приказу'),card('Показателей паспорта',(g.social_passport||[]).length,'в источниках')].join('');
+ $('my-group-card').innerHTML='<div class="panel">'+groupCard(g,false)+'</div>';
 }
-function demoRenderTeachers(){
- const groups=demoFilteredGroups(),map=new Map();
- groups.forEach(g=>{const name=g.class_leader_name||'Не назначен';const item=map.get(name)||{groups:[],departments:new Set()};item.groups.push(g);item.departments.add(g.department_name);map.set(name,item);});
- const entries=Array.from(map.entries()).sort((a,b)=>a[0].localeCompare(b[0],'ru'));
- $('demo-teacher-cards').innerHTML=entries.map(([name,item])=>'<article class="demo-teacher-card"><div class="demo-card-top"><div><span class="tag">Классный руководитель</span><div class="demo-card-title">'+esc(name)+'</div></div><span class="tag">'+item.groups.length+' групп</span></div><p class="muted">'+esc(Array.from(item.departments).join(', '))+'</p><div class="staff-card-groups"><b>Закреплённые группы:</b><br>'+item.groups.map(g=>esc(g.code)).join(' · ')+'</div><div class="demo-card-actions">'+item.groups.map(g=>'<button class="alt" data-open-group="'+esc(g.code)+'">'+esc(g.code)+'</button>').join('')+'</div></article>').join('')||'<div class="demo-empty">Классные руководители не найдены.</div>';
+function ensureGroup(){if(!selectedGroup){alert('Выбери учебную группу в фильтрах вверху.');return false;}return true;}
+function renderEvents(){
+ if(!selectedGroup){$('event-group-label').textContent='не выбрана';$('group-events').innerHTML='<div class="empty">Выбери учебную группу в фильтрах вверху.</div>';return;}
+ $('event-group-label').textContent=selectedGroup.code;
+ const events=(groupData().events||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ $('event-count').textContent=events.length+' мероприятий';
+ $('group-events').innerHTML=events.map(e=>eventHtml(e,true)).join('')||'<div class="empty">Пока нет мероприятий. Заполни форму выше и добавь первое событие.</div>';
 }
-function demoRenderPassports(){
- const list=demoFilteredGroups().slice().sort((a,b)=>a.code.localeCompare(b.code,'ru',{numeric:true}));
- $('demo-passport-cards').innerHTML=list.map(g=>'<article class="demo-passport-card"><div class="demo-card-top"><div><span class="tag">'+esc(g.department_name)+'</span><div class="demo-card-title">Группа '+esc(g.code)+'</div></div><span class="tag">'+(g.social_passport||[]).length+' показателей</span></div><div class="demo-leader"><b>Классный руководитель:</b><br>'+esc(g.class_leader_name||'Не назначен')+'</div>'+demoRenderPassport(g,true)+'</article>').join('')||'<div class="demo-empty">Для выбранного фильтра нет социальных паспортов.</div>';
+function eventHtml(e,actions=false){
+ return '<article class="event-row"><div class="event-row-top"><div><span class="tag">'+esc(e.kind)+'</span><div class="card-title">'+esc(e.title)+'</div></div><span class="tag">'+esc(e.date||'Дата не указана')+'</span></div><p>'+esc(e.goal||'')+'</p><div class="muted">'+esc(e.time||'')+' · '+esc(e.place||'')+' · '+esc(e.format||'')+'</div><div class="participant-box"><b>Кто участвует:</b> '+esc(e.participantsLabel||'Классный руководитель')+(e.participantNames?'<br><b>Отдельные участники:</b> '+esc(e.participantNames):'')+'</div>'+(e.result?'<p><b>Результат:</b> '+esc(e.result)+'</p>':'')+(actions?'<div class="actions no-print"><button class="small alt" data-edit-event="'+esc(e.id)+'">Изменить</button><button class="small ghost" data-delete-event="'+esc(e.id)+'">Удалить</button></div>':'')+'</article>';
 }
-function demoRenderPlan(){
- const c=chapters[demoChapterIndex];
- $('demo-screen-step').textContent='Глава '+(demoChapterIndex+1)+' из 14';
- $('demo-screen-title').textContent=(demoChapterIndex+1)+'. '+c[0];
- $('demo-screen-progress').style.width=((demoChapterIndex+1)/14*100)+'%';
- $('demo-screen-chapter').value=String(demoChapterIndex);
- $('demo-screen-prev').disabled=demoChapterIndex===0;
- $('demo-screen-next').disabled=demoChapterIndex===13;
- $('demo-screen-copy').innerHTML='<h4>'+(demoChapterIndex+1)+'. '+esc(c[0])+'</h4><p>'+esc(c[1])+'</p><p class="muted">Демо-версия: просмотр структуры главы. Полная форма редактирования и сохранение планов подключаются в рабочем кабинете.</p>';
-}
-function demoRenderView(){
- const views=['overview','departments','groups','teachers','passports','plan'];
- views.forEach(v=>$('demo-view-'+v).classList.toggle('active',v===demoState.view));
- document.querySelectorAll('.demo-nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.demoView===demoState.view));
- const renderers={overview:demoRenderOverview,departments:demoRenderDepartments,groups:demoRenderGroups,teachers:demoRenderTeachers,passports:demoRenderPassports,plan:demoRenderPlan};
- (renderers[demoState.view]||demoRenderOverview)();
- $('demo-filter-result').textContent='Найдено групп: '+demoFilteredGroups().length+' из '+((snapshot&&snapshot.groups||[]).length);
-}
-function demoApplyFilters(){
- demoState.department=$('demo-department-filter').value;
- demoState.leader=$('demo-teacher-filter').value;
- demoState.group=$('demo-group-filter').value;
- demoState.search=$('demo-search-filter').value.trim();
- demoUpdateFilterOptions();
- demoRenderView();
-}
-function demoSetDepartment(code){
- demoState.department=code;demoState.leader='';demoState.group='';
- demoUpdateFilterOptions();demoRenderView();
-}
-function demoSetGroup(code){
- const g=(snapshot&&snapshot.groups||[]).find(x=>x.code===code);
- if(!g)return;
- demoState.department=g.department_code;demoState.leader=g.class_leader_name||'';demoState.group=g.code;
- demoUpdateFilterOptions();demoRenderView();
-}
-function demoShowView(view){
- demoState.view=view;demoRenderView();
-}
-function showDemoRole(role){
- el('public').classList.add('hidden');el('staff').classList.add('hidden');el('demo-screen').classList.remove('hidden');
- demoState.role=role;demoState.view='overview';demoState.department='';demoState.leader='';demoState.group='';demoState.search='';
- const admin=role==='admin';
- el('demo-role-title').textContent=admin?'Кабинет администратора':'Кабинет классного руководителя';
- el('demo-role-subtitle').textContent=admin?'Полная сводная информация по колледжу с фильтрами и переходами между разделами.':'Рабочий просмотр групп, классных руководителей и социальных паспортов.';
- const t=snapshot&&snapshot.totals||{};
- el('demo-metrics').innerHTML=[
-  card('Отделения',t.departments||4,'в колледже'),
-  card('Учебные группы',t.groups||59,'в справочнике'),
-  card('По ведомости',t.summary_students,'сводная численность'),
-  card('Социальные показатели',t.social_indicator_count||35,'по группам')
- ].join('');
- $('demo-department-filter').innerHTML='<option value="">Все отделения</option>'+(snapshot.departments||[]).map(d=>'<option value="'+esc(d.code)+'">'+esc(d.name)+'</option>').join('');
- demoUpdateFilterOptions();
- demoRenderView();
-}
-document.querySelectorAll('.demo-nav-btn').forEach(b=>b.addEventListener('click',()=>demoShowView(b.dataset.demoView)));
-$('demo-department-filter').addEventListener('change',()=>{demoState.department=$('demo-department-filter').value;demoState.leader='';demoState.group='';demoUpdateFilterOptions();demoRenderView();});
-$('demo-teacher-filter').addEventListener('change',()=>{demoState.leader=$('demo-teacher-filter').value;demoState.group='';demoUpdateFilterOptions();demoRenderView();});
-$('demo-group-filter').addEventListener('change',()=>{demoState.group=$('demo-group-filter').value;demoRenderView();});
-$('demo-search-filter').addEventListener('input',()=>{demoState.search=$('demo-search-filter').value.trim();demoRenderView();});
-$('demo-clear-filters').addEventListener('click',()=>{demoState.department='';demoState.leader='';demoState.group='';demoState.search='';demoUpdateFilterOptions();demoRenderView();});
-document.addEventListener('click',e=>{
- const dep=e.target.closest('[data-open-department]');
- if(dep){demoSetDepartment(dep.dataset.openDepartment);demoShowView('groups');}
- const group=e.target.closest('[data-open-group]');
- if(group){demoSetGroup(group.dataset.openGroup);demoShowView('passports');}
+function clearEventForm(){editingEventId=null;['event-title','event-date','event-time','event-place','event-goal','event-result','event-students'].forEach(id=>$(id).value='');$('event-kind').selectedIndex=0;$('event-format').selectedIndex=0;$('event-participants').value='leader';$('event-students-wrap').classList.add('hidden');$('save-event').textContent='Добавить мероприятие';}
+$('event-participants').addEventListener('change',()=>{$('event-students-wrap').classList.toggle('hidden',!['leader_selected','selected'].includes($('event-participants').value));});
+$('clear-event').addEventListener('click',clearEventForm);
+$('save-event').addEventListener('click',()=>{
+ if(!ensureGroup())return;
+ const title=$('event-title').value.trim(),date=$('event-date').value;
+ if(!title||!date){setStatus('event-status','Укажи название и дату мероприятия.','notice error');return;}
+ const part=$('event-participants').value;
+ const labels={leader:'Классный руководитель',leader_group:'Классный руководитель и вся учебная группа',leader_selected:'Классный руководитель и отдельные обучающиеся',selected:'Отдельные обучающиеся'};
+ const data={id:editingEventId||((crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())),kind:$('event-kind').value,title,date,time:$('event-time').value,place:$('event-place').value.trim(),format:$('event-format').value,participants:part,participantsLabel:labels[part],participantNames:$('event-students').value.trim(),goal:$('event-goal').value.trim(),result:$('event-result').value.trim(),groupCode:selectedGroup.code,department:selectedGroup.department_name,updatedAt:new Date().toISOString()};
+ const store=groupData();store.events=store.events||[];
+ if(editingEventId){const i=store.events.findIndex(x=>x.id===editingEventId);if(i>=0)store.events[i]=data;}else store.events.push(data);
+ persistWorkspace();clearEventForm();renderEvents();setStatus('event-status','Мероприятие сохранено в черновике браузера.','notice success');
 });
-$('demo-screen-chapter').innerHTML=chapters.map((c,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(c[0])+'</option>').join('');
-$('demo-screen-prev').addEventListener('click',()=>{demoChapterIndex=Math.max(0,demoChapterIndex-1);demoRenderPlan();});
-$('demo-screen-next').addEventListener('click',()=>{demoChapterIndex=Math.min(13,demoChapterIndex+1);demoRenderPlan();});
-$('demo-screen-chapter').addEventListener('change',e=>{demoChapterIndex=Number(e.target.value);demoRenderPlan();});
-el('demo-login').addEventListener('click',()=>{
- const login=el('demo-user').value.trim().toLowerCase(),pass=el('demo-password').value;
- if(pass==='12345'&&login==='admin'){msg('demo-login-msg','Демо-вход администратора выполнен.','notice ok');showDemoRole('admin');}
- else if(pass==='12345'&&login==='headteacher'){msg('demo-login-msg','Демо-вход классного руководителя выполнен.','notice ok');showDemoRole('class_leader');}
- else msg('demo-login-msg','Неверный демо-логин или пароль.','notice error');
+function editEvent(id){if(!ensureGroup())return;const e=groupData().events.find(x=>x.id===id);if(!e)return;editingEventId=id;$('event-kind').value=e.kind;$('event-title').value=e.title;$('event-date').value=e.date;$('event-time').value=e.time;$('event-place').value=e.place;$('event-format').value=e.format;$('event-participants').value=e.participants;$('event-students').value=e.participantNames||'';$('event-goal').value=e.goal||'';$('event-result').value=e.result||'';$('event-students-wrap').classList.toggle('hidden',!['leader_selected','selected'].includes(e.participants));$('save-event').textContent='Сохранить изменения';window.scrollTo({top:0,behavior:'smooth'});}
+function deleteEvent(id){if(!confirm('Удалить мероприятие из черновика?'))return;const d=groupData();d.events=d.events.filter(x=>x.id!==id);persistWorkspace();renderEvents();}
+function renderCalendar(){
+ const all=[];Object.entries(workspace).forEach(([code,data])=>(data.events||[]).forEach(e=>all.push(e)));
+ all.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ $('calendar-list').innerHTML=all.map(e=>eventHtml(e,false).replace('</article>','<small>Учебная группа: '+esc(e.groupCode)+'</small></article>')).join('')||'<div class="empty">В этом браузере пока нет добавленных мероприятий.</div>';
+}
+function chapterFields(i){
+ const g=selectedGroup||{};
+ const defs=[
+  [['goal','Цель воспитательной работы'],['tasks','Задачи воспитательной работы'],['priorities','Приоритетные направления']],
+  [['topics','Тематика и содержание классных часов'],['forms','Формы проведения и планируемые результаты']],
+  [['activities','Планируемые воспитательные мероприятия'],['outcomes','Ожидаемые результаты']],
+  [['partners','Организации и социальные партнёры'],['cooperation','Формы и направления взаимодействия']],
+  [['prevention','Профилактические направления и мероприятия'],['safety','Меры по обеспечению безопасности']],
+  [['individual','Обезличенный план индивидуального сопровождения'],['support','Меры поддержки и контроль результатов']],
+  [['parents','Работа с родителями и законными представителями'],['meetings','Родительские собрания и консультации']],
+  [['career','Профориентационные мероприятия и взаимодействие с работодателями']],
+  [['culture','Культурно-просветительские, спортивные и общественные мероприятия']],
+  [['asset','Состав и задачи актива группы, поручения и самоуправление']],
+  [],
+  [['achievements','Достижения и положительная динамика'],['difficulties','Затруднения и проблемные направления'],['nextSteps','Выводы и дальнейшие шаги']],
+  [['results','Итоги выполнения плана и результаты'],['needs','Что необходимо решить / какая помощь требуется']],
+  [['studentInfo','Дополнительные рабочие замечания без персональных чувствительных сведений']]
+ ];
+ return defs[i]||[];
+}
+function renderChapter(){
+ if(!ensureGroup()){$('chapter-content').innerHTML='<div class="empty">Выбери группу в фильтрах сверху.</div>';return;}
+ const g=selectedGroup, data=groupData(), saved=data.plan||{};
+ const c=chapters[chapterIndex];
+ $('chapter-select').value=String(chapterIndex);$('chapter-title').textContent=(chapterIndex+1)+'. '+c[0];$('chapter-step').textContent='Глава '+(chapterIndex+1)+' из 14';$('chapter-progress').style.width=((chapterIndex+1)/14*100)+'%';$('chapter-prev').disabled=chapterIndex===0;$('chapter-next').disabled=chapterIndex===13;
+ let html='<h3>'+(chapterIndex+1)+'. '+esc(c[0])+'</h3><p class="muted">'+esc(c[1])+'</p>';
+ if(chapterIndex===0)html+='<div class="notice">Отделение: <b>'+esc(g.department_name)+'</b> · группа: <b>'+esc(g.code)+'</b> · классный руководитель: <b>'+esc(g.class_leader_name||'не назначен')+'</b> · курс: '+esc(g.course||'—')+'</div>';
+ if(chapterIndex===1||chapterIndex===2)html+='<div class="notice">Мероприятий в черновике этой группы: <b>'+(data.events||[]).length+'</b>. Подробные записи добавляются в разделе «Мероприятия» и автоматически включаются в отчёт.</div>';
+ if(chapterIndex===10)html+=passportHtml(g,true);
+ if(chapterIndex===13)html+='<div class="notice warn">Поимённый список обучающихся не загружен в онлайн-базу. Не вноси реальные персональные сведения в публичный демонстрационный черновик. Используй обезличенные данные.</div>';
+ if(chapterIndex===12)html+='<div class="notice">Период отчёта можно настроить в разделе «Отчёт». В документ будут включены сохранённые мероприятия, участники, даты и заполненные разделы плана.</div>';
+ const defs=chapterFields(chapterIndex);
+ defs.forEach(d=>{const value=(saved[chapterIndex]||{})[d[0]]||'';html+='<div class="chapter-field"><label for="chapter-'+d[0]+'">'+esc(d[1])+'</label><textarea id="chapter-'+d[0]+'" data-plan-field="'+esc(d[0])+'" placeholder="Заполни раздел…">'+esc(value)+'</textarea></div>';});
+ if(chapterIndex===1||chapterIndex===2){const ev=(data.events||[]).filter(e=>chapterIndex===1?e.kind==='Классный час':e.kind!=='Классный час');html+='<div class="chapter-field"><label>Записи мероприятий</label>'+(ev.map(e=>'<div class="event-row"><b>'+esc(e.date)+' · '+esc(e.title)+'</b><div class="muted">'+esc(e.participantsLabel)+'</div></div>').join('')||'<div class="empty">Мероприятия этого направления пока не добавлены.</div>')+'</div>';}
+ if(chapterIndex===10)html+='<div class="notice">Показатели выше получены из Supabase. Индивидуальные значения от 1 до 4 в открытом демо скрыты.</div>';
+ $('chapter-content').innerHTML=html;
+ $('chapter-content').querySelectorAll('[data-plan-field]').forEach(el=>el.addEventListener('input',()=>{const field=el.dataset.planField;const d=groupData();d.plan=d.plan||{};d.plan[chapterIndex]=d.plan[chapterIndex]||{};d.plan[chapterIndex][field]=el.value;persistWorkspace();}));
+}
+function saveChapter(){if(!ensureGroup())return;persistWorkspace();setStatus('plan-save-status','Глава '+(chapterIndex+1)+' сохранена локально.','local-status');}
+function planDocumentHtml(g){
+ const data=groupData(),p=data.plan||{};
+ let body='<h1>План воспитательной работы</h1><h2>ОКПТ · 2026–2027 учебный год</h2><p><b>Отделение:</b> '+esc(g.department_name)+'<br><b>Группа:</b> '+esc(g.code)+'<br><b>Классный руководитель:</b> '+esc(g.class_leader_name||'—')+'<br><b>Курс:</b> '+esc(g.course||'—')+'</p>';
+ chapters.forEach((c,i)=>{body+='<h2>'+(i+1)+'. '+esc(c[0])+'</h2>';if(i===10){body+='<p>Социальный паспорт: '+(g.social_passport||[]).length+' показателей.</p>'+(g.social_passport||[]).map(x=>'<p>'+esc((metricLabels.find(y=>y[0]===x.metric_code)||[x.metric_code,x.metric_code])[1])+': '+esc(x.suppressed?'меньше 5 · скрыто':x.metric_value)+'</p>').join('');}else{const fields=p[i]||{};const defs=chapterFields(i);body+=defs.map(d=>'<p><b>'+esc(d[1])+'</b><br>'+esc(fields[d[0]]||'—').replace(/\n/g,'<br>')+'</p>').join('');if(i===1||i===2)body+=(data.events||[]).filter(e=>i===1?e.kind==='Классный час':e.kind!=='Классный час').map(e=>'<p><b>'+esc(e.date)+' · '+esc(e.title)+'</b><br>'+esc(e.participantsLabel)+'<br>'+esc(e.goal||'')+'</p>').join('');}});
+ return '<html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:12pt;line-height:1.45}h1,h2{text-align:center}h2{margin-top:24px;font-size:14pt}p{margin:8px 0}</style></head><body>'+body+'</body></html>';
+}
+function reportDocumentHtml(g){
+ const data=groupData(),from=$('report-from').value,to=$('report-to').value;
+ const events=(data.events||[]).filter(e=>(!from||e.date>=from)&&(!to||e.date<=to)).sort((a,b)=>a.date.localeCompare(b.date));
+ const fields=data.plan||{},goal=fields[0]?.goal||'не указана',tasks=fields[0]?.tasks||'не заполнены';
+ let rows=events.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(e.date)+'</td><td>'+esc(e.kind)+'</td><td>'+esc(e.title)+'</td><td>'+esc(e.participantsLabel)+(e.participantNames?'<br>'+esc(e.participantNames):'')+'</td><td>'+esc(e.result||'—')+'</td></tr>').join('');
+ return '<html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.45}h1,h2{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #888;padding:6px;vertical-align:top}h2{margin-top:22px}</style></head><body><h1>Отчёт о воспитательной работе</h1><h2>ОКПТ · 2026–2027 учебный год</h2><p><b>Отделение:</b> '+esc(g.department_name)+'<br><b>Группа:</b> '+esc(g.code)+'<br><b>Классный руководитель:</b> '+esc(g.class_leader_name||'—')+'<br><b>Отчётный период:</b> '+esc(from||'—')+' — '+esc(to||'—')+'</p><h2>Цель и задачи</h2><p><b>Цель:</b> '+esc(goal).replace(/\n/g,'<br>')+'</p><p><b>Задачи:</b> '+esc(tasks).replace(/\n/g,'<br>')+'</p><h2>Проведённые мероприятия</h2><p>Количество мероприятий: '+events.length+'</p><table><thead><tr><th>№</th><th>Дата</th><th>Направление</th><th>Название</th><th>Участники</th><th>Результат</th></tr></thead><tbody>'+rows+'</tbody></table><h2>Самоанализ</h2><p>'+esc($('report-analysis').value||fields[11]?.achievements||'Не заполнен').replace(/\n/g,'<br>')+'</p><h2>Основные показатели группы</h2><p>Численность по ведомости: '+nfmt(g.summary_total)+'; карточек исходного списка: '+nfmt(g.roster_total)+'. Социальный паспорт содержит '+(g.social_passport||[]).length+' агрегированных показателей.</p><p style="margin-top:40px">Классный руководитель ____________________</p></body></html>';
+}
+function downloadDocument(kind){if(!ensureGroup())return;const html=kind==='plan'?planDocumentHtml(selectedGroup):reportDocumentHtml(selectedGroup);const blob=new Blob(['\ufeff',html],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(kind==='plan'?'План':'Отчёт')+'_'+selectedGroup.code+'.doc';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
+function generateReport(){if(!ensureGroup())return;$('report-preview').innerHTML=reportDocumentHtml(selectedGroup).replace(/^<html><head>[\s\S]*?<body>/,'').replace('</body></html>','');}
+function printDocument(kind){if(!ensureGroup())return;const html=kind==='plan'?planDocumentHtml(selectedGroup):reportDocumentHtml(selectedGroup);const win=window.open('','_blank');if(!win){alert('Разреши всплывающие окна для печати документа.');return;}win.document.open();win.document.write(html);win.document.close();win.focus();win.print();}
+function filteredReportEvents(){return groupData().events||[];}
+function renderClassGroupSummary(){
+ if(!selectedGroup)return;
+ const g=selectedGroup;
+ $('my-group-summary').innerHTML=[card('Группа',g.code,g.department_name),card('По ведомости',g.summary_total,'численность'),card('Классный руководитель',1,g.class_leader_name||'не назначен'),card('Социальный паспорт',(g.social_passport||[]).length,'показателей')].join('');
+ $('my-group-card').innerHTML='<article class="card"><span class="tag">'+esc(g.department_name)+'</span><div class="card-title">Группа '+esc(g.code)+'</div><div class="leader"><b>Классный руководитель:</b><br>'+esc(g.class_leader_name||'—')+'</div><div class="meta-grid"><div><span>Специальность</span><strong>'+esc(g.specialty)+'</strong></div><div><span>Курс</span><strong>'+esc(g.course)+'</strong></div><div><span>По ведомости</span><strong>'+nfmt(g.summary_total)+'</strong></div><div><span>Карточки источника</span><strong>'+nfmt(g.roster_total)+'</strong></div></div>'+passportHtml(g)+'</article>';
+}
+function handleGroupSelection(){
+ const code=$('filter-group').value;
+ if(code)selectedGroup=getGroupByCode(code);
+ else if(role==='teacher')selectedGroup=selectedGroup||getGroupByCode(snapshot.groups[0]?.code);
+ if(view==='plan')renderChapter();
+ if(view==='events')renderEvents();
+ if(view==='my-group')renderMyGroup();
+ if(view==='passports')renderPassports();
+ if(view==='groups')renderGroups();
+ if(view==='calendar')renderCalendar();
+ if(view==='report')generateReport();
+ if(role==='teacher'&&view==='my-group')renderClassGroupSummary();
+}
+function switchRole(next){
+ role=next;
+ $('role-admin').classList.toggle('active',role==='admin');
+ $('role-teacher').classList.toggle('active',role==='teacher');
+ buildNav();
+ if(role==='admin'&&!['overview','departments','groups','teachers','passports','calendar'].includes(view))view='overview';
+ if(role==='teacher'&&!['my-group','plan','events','calendar','passports','report'].includes(view))view='my-group';
+ setView(view);
+ $('filter-group').disabled=false;
+}
+$('role-admin').addEventListener('click',()=>switchRole('admin'));
+$('role-teacher').addEventListener('click',()=>switchRole('teacher'));
+$('filter-department').addEventListener('change',()=>{refreshFilters();handleGroupSelection();renderView();});
+$('filter-leader').addEventListener('change',()=>{refreshFilters();handleGroupSelection();renderView();});
+$('filter-group').addEventListener('change',()=>{handleGroupSelection();renderView();});
+$('filter-search').addEventListener('input',()=>renderView());
+$('reset-filters').addEventListener('click',()=>{$('filter-department').value='';$('filter-leader').value='';$('filter-group').value='';$('filter-search').value='';refreshFilters();handleGroupSelection();renderView();});
+$('main-nav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(b)setView(b.dataset.view);});
+$('chapter-select').innerHTML=chapters.map((c,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(c[0])+'</option>').join('');
+$('chapter-prev').addEventListener('click',()=>{chapterIndex=Math.max(0,chapterIndex-1);renderChapter();});
+$('chapter-next').addEventListener('click',()=>{chapterIndex=Math.min(13,chapterIndex+1);renderChapter();});
+$('chapter-select').addEventListener('change',e=>{chapterIndex=Number(e.target.value);renderChapter();});
+$('save-plan').addEventListener('click',saveChapter);
+$('download-plan').addEventListener('click',()=>downloadDocument('plan'));
+$('download-plan-bottom').addEventListener('click',()=>downloadDocument('plan'));
+$('print-plan').addEventListener('click',()=>printDocument('plan'));
+$('generate-report').addEventListener('click',generateReport);
+$('download-report').addEventListener('click',()=>downloadDocument('report'));
+$('print-report').addEventListener('click',()=>printDocument('report'));
+$('calendar-add').addEventListener('click',()=>{switchRole('teacher');setView('events');});
+$('main').addEventListener('click',e=>{
+ const group=e.target.closest('[data-select-group],[data-select-plan]');
+ if(group){const code=group.dataset.selectGroup||group.dataset.selectPlan;const g=getGroupByCode(code);if(g){$('filter-department').value=g.department_code;refreshFilters();$('filter-group').value=g.code;selectedGroup=g;handleGroupSelection();if(group.dataset.selectPlan){switchRole('teacher');setView('plan');}else setView(role==='teacher'?'my-group':'groups');}}
+ const dept=e.target.closest('[data-select-department]');
+ if(dept){$('filter-department').value=dept.dataset.selectDepartment;$('filter-leader').value='';$('filter-group').value='';refreshFilters();selectedGroup=null;setView('groups');}
+ const edit=e.target.closest('[data-edit-event]');if(edit)editEvent(edit.dataset.editEvent);
+ const del=e.target.closest('[data-delete-event]');if(del)deleteEvent(del.dataset.deleteEvent);
+ const go=e.target.closest('[data-go]');if(go){switchRole('teacher');setView(go.dataset.go);}
 });
-el('demo-user').addEventListener('keydown',e=>{if(e.key==='Enter')el('demo-login').click();});
-el('demo-password').addEventListener('keydown',e=>{if(e.key==='Enter')el('demo-login').click();});
-el('demo-exit').addEventListener('click',()=>{el('demo-screen').classList.add('hidden');el('public').classList.remove('hidden');el('demo-password').value='';el('demo-login-msg').textContent='';});
-
-async function enter(userObj){
- user=userObj;
- const {data,error}=await sb.schema('okpt').from('profiles').select('id,full_name,role,department_id,is_active').eq('id',user.id).eq('is_active',true).maybeSingle();
- if(error)throw error;profile=data;
- if(!profile){el('public').classList.remove('hidden');el('staff').classList.add('hidden');msg('login-msg','Аккаунт вошёл, но профиль ОКПТ не назначен. Администратор должен создать профиль и роль.','notice warn');return;}
- el('public').classList.add('hidden');el('staff').classList.remove('hidden');el('staff-name').textContent=profile.full_name;el('staff-info').textContent='Рабочая область загружена из профиля ОКПТ';const rn={admin:'Администратор',class_leader:'Классный руководитель',department_head:'Заведующий отделением',department_curator:'Куратор отделения',social_pedagogue:'Социальный педагог',pedagogical_psychologist:'Педагог-психолог',pedagogical_organizer:'Педагог-организатор',deputy_director_education:'Советник директора'};el('role').textContent=rn[profile.role]||profile.role;
- el('employees-menu').classList.toggle('hidden',profile.role!=='admin');
- el('plan-menu').classList.toggle('hidden',profile.role!=='class_leader');
- el('passport-menu').classList.toggle('hidden',!['admin','social_pedagogue','class_leader'].includes(profile.role));
- el('admin-dashboard').classList.toggle('hidden',profile.role!=='admin');
- await staffDirectory();startRealtime();
+$('calendar-list').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-event]');if(edit){const event=edit.dataset.editEvent;const code=Object.keys(workspace).find(k=>(workspace[k].events||[]).some(x=>x.id===event));if(code){const g=getGroupByCode(code);if(g){$('filter-department').value=g.department_code;refreshFilters();$('filter-group').value=code;selectedGroup=g;switchRole('teacher');setView('events');editEvent(event);}}}});
+$('report-from').addEventListener('change',generateReport);$('report-to').addEventListener('change',generateReport);
+$('export-workspace').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(workspace,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='okpt-demo-workspace.json';a.click();URL.revokeObjectURL(url);});
+$('import-workspace').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Неверный формат файла');workspace={...workspace,...data};persistWorkspace();renderView();alert('Черновики импортированы.');}catch(err){alert('Не удалось импортировать файл: '+err.message);}e.target.value='';});
+$('clear-workspace').addEventListener('click',()=>{if(confirm('Очистить все планы и мероприятия, сохранённые в этом браузере?')){workspace={};persistWorkspace();renderView();}});
+$('event-status').textContent='';
+async function loadSnapshot(){
+ try{const {data,error}=await sb.schema('public').rpc('okpt_demo_snapshot');if(error)throw error;snapshot=data;
+  $('connection').textContent='Supabase подключён · '+(snapshot.groups||[]).length+' групп';
+  $('data-updated').textContent='Срез '+(snapshot.period_end||'');
+  refreshFilters();
+  if(snapshot.groups?.length){selectedGroup=getGroupByCode($('filter-group').value)||snapshot.groups[0];$('filter-group').value=selectedGroup.code;refreshFilters();}
+  buildNav();view=role==='admin'?'overview':'my-group';setView(view);
+ }catch(e){$('connection').textContent='Ошибка подключения';$('connection').style.color='#ffd7d7';$('overview-kpis').innerHTML='<div class="notice error">Не удалось загрузить базу: '+esc(e.message)+'</div>';}
 }
-async function staffDirectory(){
- const {data:d,error:de}=await sb.schema('okpt').from('departments').select('id,code,name').order('name');if(de)throw de;deps=d||[];
- const {data:g,error:ge}=await sb.schema('okpt').from('study_groups').select('id,code,department_id,class_leader_id,specialty,course,funding,class_leader_name,summary_total,roster_total,roster_gap,minors,adults,is_active').eq('is_active',true).order('code');if(ge)throw ge;groups=g||[];
- if(profile.role==='class_leader')groups=groups.filter(x=>x.class_leader_id===user.id);
- if(profile.department_id&&['department_head','department_curator','class_leader'].includes(profile.role))groups=groups.filter(x=>x.department_id===profile.department_id);
- const dlist=deps.filter(d=>groups.some(g=>g.department_id===d.id));el('staff-dep').innerHTML='<option value="">Все доступные отделения</option>'+dlist.map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('');
- if(profile.department_id)el('staff-dep').value=profile.department_id;
- renderGroupOptions();if(groups.length){el('staff-group').value=groups[0].id;await loadSelected();}
- if(profile.role==='admin')await loadAdminDashboard();
- el('staff-dep').addEventListener('change',()=>{renderGroupOptions();loadSelected();if(profile.role==='admin')loadAdminDashboard();});
- el('staff-group').addEventListener('change',loadSelected);
-}
-
-async function loadAdminDashboard(){
- if(profile.role!=='admin')return;
- const kpi=el('admin-kpis');
- kpi.innerHTML='<div class="notice">Загрузка сводных данных…</div>';
- const [passportResult,staffResult,assignmentResult] = await Promise.all([
-  sb.schema('okpt').from('group_social_passports').select('group_id,metric_code,metric_value,source_label,source_date').eq('period_start','2026-09-01'),
-  sb.schema('okpt').from('staff_directory').select('id,full_name,role').eq('is_active',true),
-  sb.schema('okpt').from('staff_group_assignments').select('group_id,staff_id')
- ]);
- const passportRows=passportResult.data||[];
- const metricNames=new Map(labels);
- const metrics=new Map();
- const passportByGroup=new Map();
- if(passportResult.error){
-  el('admin-social-metrics').innerHTML='<tr><td colspan="3">'+esc(passportResult.error.message)+'</td></tr>';
- }else{
-  passportRows.forEach(r=>{
-   const agg=metrics.get(r.metric_code)||{sum:0,groups:new Set()};
-   agg.sum+=Number(r.metric_value||0);agg.groups.add(r.group_id);metrics.set(r.metric_code,agg);
-   const arr=passportByGroup.get(r.group_id)||[];arr.push(r);passportByGroup.set(r.group_id,arr);
-  });
-  el('admin-social-metrics').innerHTML=Array.from(metrics.entries()).sort((a,b)=>(metricNames.get(a[0])||a[0]).localeCompare(metricNames.get(b[0])||b[0],'ru')).map(([code,x])=>'<tr><td>'+esc(metricNames.get(code)||code)+'</td><td><b>'+num(x.sum)+'</b></td><td>'+num(x.groups.size)+'</td></tr>').join('')||'<tr><td colspan="3">Нет показателей</td></tr>';
- }
- const staffById=new Map((staffResult.data||[]).map(s=>[s.id,s]));
- const staffByGroup=new Map();
- (assignmentResult.data||[]).forEach(a=>{
-  const staff=staffById.get(a.staff_id);
-  if(!staff)return;
-  const arr=staffByGroup.get(a.group_id)||[];
-  arr.push(staff.full_name);
-  staffByGroup.set(a.group_id,arr);
- });
- const totals=groups.reduce((a,g)=>{a.summary+=Number(g.summary_total||0);a.roster+=Number(g.roster_total||0);a.gap+=Number(g.roster_gap||0);a.minors+=Number(g.minors||0);a.adults+=Number(g.adults||0);return a;},{summary:0,roster:0,gap:0,minors:0,adults:0});
- kpi.innerHTML=[
-  card('Отделения',deps.length,'в структуре колледжа'),
-  card('Учебные группы',groups.length,'доступно администратору'),
-  card('По ведомости',totals.summary,'общая численность'),
-  card('Карточки источников',totals.roster,'поимённые документы-источники'),
-  card('Расхождение',totals.gap,'неподтверждённые записи не добавлены'),
-  card('Несовершеннолетние',totals.minors,'сводный возрастной срез'),
-  card('Совершеннолетние',totals.adults,'сводный возрастной срез'),
-  card('Карточки сотрудников',staffResult.data?staffResult.data.length:'—','закрытый справочник')
- ].join('');
- el('admin-departments').innerHTML=deps.map(d=>{
-  const arr=groups.filter(g=>g.department_id===d.id);
-  const sum=arr.reduce((a,g)=>{a.summary+=Number(g.summary_total||0);a.roster+=Number(g.roster_total||0);a.gap+=Number(g.roster_gap||0);a.minors+=Number(g.minors||0);a.adults+=Number(g.adults||0);return a;},{summary:0,roster:0,gap:0,minors:0,adults:0});
-  return '<tr><td><b>'+esc(d.name)+'</b></td><td>'+arr.length+'</td><td>'+num(sum.summary)+'</td><td>'+num(sum.roster)+'</td><td>'+num(sum.gap)+'</td><td>'+num(sum.minors)+'</td><td>'+num(sum.adults)+'</td></tr>';
- }).join('');
- el('admin-groups').innerHTML=groups.map(g=>{
-  const names=(staffByGroup.get(g.id)||[]).sort((a,b)=>a.localeCompare(b,'ru'));
-  const leaderLabel=names.length?names.join('; '):(g.class_leader_name||'Не назначен');
-  const passport=passportByGroup.get(g.id)||[];
-  const sorted=passport.slice().sort((a,b)=>(metricNames.get(a.metric_code)||a.metric_code).localeCompare(metricNames.get(b.metric_code)||b.metric_code,'ru'));
-  const passportHtml=sorted.length
-   ? '<details class="passport-details"><summary>Показать паспорт · '+sorted.length+' показателей</summary><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Показатель</th><th>Значение</th><th>Источник</th><th>Дата</th></tr></thead><tbody>'+sorted.map(p=>'<tr><td>'+esc(metricNames.get(p.metric_code)||p.metric_code)+'</td><td><b>'+num(p.metric_value)+'</b></td><td>'+esc(p.source_label||'—')+'</td><td>'+esc(p.source_date||'—')+'</td></tr>').join('')+'</tbody></table></div></details>'
-   : '<span class="muted">Нет данных</span>';
-  return '<tr><td><b>'+esc(g.code)+'</b></td><td>'+esc((deps.find(d=>d.id===g.department_id)||{}).name||'')+'</td><td><b>'+esc(leaderLabel)+'</b>'+(names.length?'<div class="muted">Назначение подтверждено</div>':'<div class="muted">Нужна проверка назначения</div>')+'</td><td>'+esc(g.specialty||'—')+'</td><td>'+esc(g.course||'—')+'</td><td>'+esc(g.funding==='budget'?'Бюджетная':'Внебюджетная')+'</td><td>'+num(g.summary_total)+'</td><td>'+num(g.roster_total)+'</td><td>'+num(g.minors)+'</td><td>'+num(g.adults)+'</td><td>'+passportHtml+'</td></tr>';
- }).join('');
- if(staffResult.error||assignmentResult.error){
-  el('admin-groups').insertAdjacentHTML('beforebegin','<tr><td colspan="11"><div class="notice error">Не удалось загрузить ФИО или назначения: '+esc((staffResult.error||assignmentResult.error).message)+'</div></td></tr>');
- }
- if(passportResult.error){
-  el('admin-social-metrics').insertAdjacentHTML('beforebegin','<div class="notice error">Социальный паспорт не загружен: '+esc(passportResult.error.message)+'</div>');
- }
-}
-el('admin-open-staff').addEventListener('click',()=>showView('employees'));
-function renderGroupOptions(){const dep=el('staff-dep').value,a=groups.filter(g=>!dep||g.department_id===dep);el('staff-group').innerHTML='<option value="">Выберите группу</option>'+a.map(g=>'<option value="'+g.id+'">'+esc(g.code)+' · '+esc(g.class_leader_name||'')+'</option>').join('');if(a.length)el('staff-group').value=a[0].id;else selected=null;}
-async function loadSelected(){selected=groups.find(g=>g.id===el('staff-group').value)||null;if(!selected){el('group-summary').innerHTML='<div class="notice">Нет групп в выбранном фильтре.</div>';return;}el('group-summary').innerHTML=[card('Группа',selected.code,''),card('По ведомости',selected.summary_total,''),card('Карточки источника',selected.roster_total,''),card('Несовершеннолетние',selected.minors,'')].join('');if(!el('plan').classList.contains('hidden'))await loadPlan();if(!el('passport').classList.contains('hidden'))await loadPassport();}
-function showView(v){['home','employees','plan','passport','calendar','notes','reminders'].forEach(x=>el(x).classList.toggle('hidden',x!==v));document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='employees')loadEmployees();if(v==='plan')loadPlan();if(v==='passport')loadPassport();if(v==='calendar')loadEvents();if(v==='notes')loadNotes();if(v==='reminders')loadReminders();}
-document.querySelectorAll('#menu button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
-async function loadEmployees(){
- if(profile.role!=='admin'){el('employee-list').innerHTML='<div class="notice">Недостаточно прав.</div>';return;}
- const box=el('employee-list');box.innerHTML='<div class="muted">Загрузка карточек сотрудников…</div>';
- const [{data:people,error:pe},{data:assign,error:ae},{data:depts,error:de}] = await Promise.all([
-  sb.schema('okpt').from('staff_directory').select('id,full_name,role,position_title,department_id,auth_user_id,profile_id,is_active').eq('is_active',true).order('full_name'),
-  sb.schema('okpt').from('staff_group_assignments').select('staff_id,group_id'),
-  sb.schema('okpt').from('departments').select('id,name')
- ]);
- if(pe||ae||de){box.innerHTML='<div class="notice error">'+esc((pe||ae||de).message)+'</div>';return;}
- const depMap=new Map((depts||[]).map(d=>[d.id,d.name]));
- const groupMap=new Map((groups||[]).map(g=>[g.id,g.code]));
- const assigned=new Map();
- (assign||[]).forEach(a=>{const arr=assigned.get(a.staff_id)||[];if(groupMap.has(a.group_id))arr.push(groupMap.get(a.group_id));assigned.set(a.staff_id,arr);});
- const roleNames={admin:'Администратор',class_leader:'Классный руководитель',department_head:'Заведующий отделением',department_curator:'Куратор отделения',social_pedagogue:'Социальный педагог',pedagogical_psychologist:'Педагог-психолог',pedagogical_organizer:'Педагог-организатор',deputy_director_education:'Советник директора'};
- const leaders=(people||[]).filter(p=>p.role==='class_leader').length, linked=(people||[]).filter(p=>!!p.profile_id).length;
- el('employees-metrics').innerHTML=[card('Всего карточек',people?.length||0,'в справочнике'),card('Классные руководители',leaders,'по назначениям'),card('Учётные записи связаны',linked,'Auth-профиль активирован'),card('Ожидают подключения',(people?.length||0)-linked,'нужно пригласить сотрудника')].join('');
- box.innerHTML=(people||[]).map(p=>{
-  const gs=(assigned.get(p.id)||[]).sort().join(', ');
-  const status=p.profile_id?'<span class="tag" style="background:#edf7f1;color:#287653">Вход подключён</span>':'<span class="tag">Ожидает подключения</span>';
-  const dept=p.department_id?depMap.get(p.department_id)||'Отделение не определено':'Несколько отделений / не закреплено';
-  return '<div class="event"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><b>'+esc(p.full_name)+'</b>'+status+'</div><p class="muted" style="margin:7px 0 3px">'+esc(p.position_title||roleNames[p.role]||p.role)+'</p><div class="muted">'+esc(roleNames[p.role]||p.role)+' · '+esc(dept)+'</div><div class="muted" style="margin-top:7px">Группы: '+esc(gs||'не назначены')+'</div></div>';
- }).join('')||'<div class="notice">Карточек сотрудников пока нет.</div>';
- el('new-employee-department').innerHTML='<option value="">Не закреплено</option>'+(depts||[]).map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('');
-}
-el('reload-employees').addEventListener('click',loadEmployees);
-el('create-employee').addEventListener('click',async()=>{
- if(profile.role!=='admin')return;
- const full_name=el('new-employee-name').value.trim(),role=el('new-employee-role').value,position_title=el('new-employee-title').value.trim()||'Сотрудник ОКПТ',department_id=el('new-employee-department').value||null;
- if(!full_name){msg('employee-form-msg','Укажи ФИО сотрудника.','notice error');return;}
- const {error}=await sb.schema('okpt').from('staff_directory').insert({full_name,role,position_title,department_id,source_label:'Добавлено администратором ОКПТ',is_active:true});
- if(error)msg('employee-form-msg',error.message,'notice error');
- else{el('new-employee-name').value='';el('new-employee-title').value='';msg('employee-form-msg','Карточка создана. Для входа сотруднику потребуется отдельное приглашение в Supabase Auth.','notice ok');await loadEmployees();}
-});
-
-function showChapter(i){if(i<0||i>13)return;chapter=i;el('chapter').value=String(i);el('ch-title').textContent=(i+1)+'. '+chapters[i][0];el('step').textContent='Глава '+(i+1)+' из 14';el('progress').style.width=((i+1)/14*100)+'%';el('prev').disabled=i===0;el('next').disabled=i===13;
- if(i===10){el('ch-content').innerHTML='<h2>11. Социальный паспорт</h2><p class="muted">Агрегированные показатели выбранной группы.</p><div id="passport-plan" class="scroll"></div>';loadPassportTable('passport-plan');}
- else if(i===13){el('ch-content').innerHTML='<h2>14. Карточки обучающихся</h2><div id="roster-info" class="notice">Персональный список пока не загружен.</div>';loadRoster();}
- else{el('ch-content').innerHTML='<h2>'+(i+1)+'. '+esc(chapters[i][0])+'</h2><p class="muted">'+esc(chapters[i][1])+'</p><label>Рабочие записи главы</label><textarea id="chapter-body" placeholder="Внесите планируемую работу, даты, формы и результаты…"></textarea>';el('chapter-body').value=(plan.chapters&&plan.chapters[String(i+1)]&&plan.chapters[String(i+1)].body)||'';}
-}
-el('chapter').innerHTML=chapters.map((c,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(c[0])+'</option>').join('');el('prev').addEventListener('click',()=>showChapter(chapter-1));el('next').addEventListener('click',()=>showChapter(chapter+1));el('chapter').addEventListener('change',e=>showChapter(Number(e.target.value)));
-async function loadPlan(){if(!selected)return;const {data,error}=await sb.schema('okpt').from('group_education_plans').select('plan_data').eq('group_id',selected.id).maybeSingle();if(error){msg('plan-msg',error.message,'notice error');return;}plan=data&&data.plan_data||{chapters:{}};showChapter(chapter);}
-async function savePlan(){if(!selected||profile.role!=='class_leader')return;const body=el('chapter-body');if(body){plan.chapters=plan.chapters||{};plan.chapters[String(chapter+1)]={body:body.value,updated_at:new Date().toISOString()};}el('save-plan').disabled=true;try{const {data:exist,error:r}=await sb.schema('okpt').from('group_education_plans').select('group_id').eq('group_id',selected.id).maybeSingle();if(r)throw r;let result;if(exist)result=await sb.schema('okpt').from('group_education_plans').update({plan_data:plan,updated_by:user.id}).eq('group_id',selected.id);else result=await sb.schema('okpt').from('group_education_plans').insert({group_id:selected.id,plan_data:plan,created_by:user.id,updated_by:user.id});if(result.error)throw result.error;msg('plan-msg','Глава сохранена в Supabase.','notice ok');}catch(e){msg('plan-msg',e.message,'notice error');}finally{el('save-plan').disabled=false;}}
-el('save-plan').addEventListener('click',savePlan);
-async function loadPassportTable(target){if(!selected)return;const box=el(target);if(!box)return;const {data,error}=await sb.schema('okpt').from('group_social_passports').select('metric_code,metric_value,source_label,source_date').eq('group_id',selected.id).eq('period_start','2026-09-01').order('metric_code');if(error){box.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return;}box.innerHTML='<table><thead><tr><th>Показатель</th><th>Значение</th><th>Источник</th><th>Дата</th></tr></thead><tbody>'+(data||[]).map(r=>'<tr><td>'+esc((labels.find(x=>x[0]===r.metric_code)||[r.metric_code,r.metric_code])[1])+'</td><td><b>'+num(r.metric_value)+'</b></td><td>'+esc(r.source_label||'—')+'</td><td>'+esc(r.source_date||'—')+'</td></tr>').join('')+'</tbody></table>';}
-async function loadPassport(){await loadPassportTable('passport-data');}
-async function loadRoster(){const box=el('roster-info');const {data,error}=await sb.schema('okpt').from('students').select('full_name,age_status').eq('group_id',selected.id).eq('is_active',true).order('full_name');if(error){box.className='notice error';box.textContent=error.message;}else if(!data||!data.length){box.textContent='Персональные карточки обучающихся ещё не загружены в онлайн-базу. Имена не вымышляются.';}else{box.className='scroll';box.innerHTML='<table><tr><th>ФИО</th><th>Возрастной статус</th></tr>'+data.map(s=>'<tr><td>'+esc(s.full_name)+'</td><td>'+esc(s.age_status)+'</td></tr>').join('')+'</table>';}}
-function canCoordinate(){return ['admin','social_pedagogue','pedagogical_psychologist','pedagogical_organizer','department_curator','department_head','class_leader'].includes(profile.role);}
-async function loadEvents(){const box=el('event-list');box.innerHTML='<div class="muted">Загрузка…</div>';const {data,error}=await sb.schema('okpt').from('calendar_events').select('id,title,description,starts_at,scope').order('starts_at').limit(100);if(error){box.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return;}box.innerHTML=(data||[]).map(e=>'<div class="event"><b>'+esc(e.title)+'</b><p class="muted">'+esc(e.description||'')+'</p><small>'+new Date(e.starts_at).toLocaleString('ru-RU')+' · '+esc(e.scope)+'</small></div>').join('')||'<div class="notice">Событий пока нет.</div>';el('event-form').classList.toggle('hidden',!canCoordinate());el('event-scope').querySelector('option[value="college"]').disabled=profile.role!=='admin';}
-el('reload-events').addEventListener('click',loadEvents);
-el('event-save').addEventListener('click',async()=>{const title=el('event-title').value.trim(),date=el('event-date').value,scope=el('event-scope').value;if(!title||!date){msg('event-msg','Укажите название и дату.','notice error');return;}const row={title,starts_at:new Date(date).toISOString(),scope,created_by:user.id};if(scope==='department')row.department_id=profile.department_id||selected&&selected.department_id;if(scope==='group')row.group_id=selected&&selected.id;const {error}=await sb.schema('okpt').from('calendar_events').insert(row);if(error)msg('event-msg',error.message,'notice error');else{msg('event-msg','Событие добавлено.','notice ok');await loadEvents();}});
-async function loadNotes(){const box=el('note-list');box.innerHTML='<div class="muted">Загрузка…</div>';const {data,error}=await sb.schema('okpt').from('workspace_notes').select('id,note_text,note_type,scope,created_at').order('created_at',{ascending:false}).limit(100);if(error){box.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return;}box.innerHTML=(data||[]).map(n=>'<div class="event"><b>'+esc(n.note_type)+'</b><p>'+esc(n.note_text)+'</p><small>'+new Date(n.created_at).toLocaleString('ru-RU')+' · '+esc(n.scope)+'</small></div>').join('')||'<div class="notice">Замечаний пока нет.</div>';el('note-form').classList.toggle('hidden',profile.role!=='admin'&&!['social_pedagogue','pedagogical_psychologist','pedagogical_organizer','department_curator','department_head'].includes(profile.role));el('note-scope').querySelector('option[value="college"]').disabled=profile.role!=='admin';}
-el('reload-notes').addEventListener('click',loadNotes);
-el('note-save').addEventListener('click',async()=>{const text=el('note-text').value.trim(),scope=el('note-scope').value;if(!text){msg('note-msg','Введите текст.','notice error');return;}const row={scope,note_text:text,note_type:'comment',created_by:user.id};if(scope==='department')row.department_id=profile.department_id||selected&&selected.department_id;if(scope==='group')row.group_id=selected&&selected.id;const {error}=await sb.schema('okpt').from('workspace_notes').insert(row);if(error)msg('note-msg',error.message,'notice error');else{el('note-text').value='';msg('note-msg','Замечание сохранено.','notice ok');await loadNotes();}});
-async function loadReminders(){const box=el('reminder-list');box.innerHTML='<div class="muted">Загрузка…</div>';const {data,error}=await sb.schema('okpt').from('reminders').select('id,title,body,due_at,scope').order('due_at').limit(100);if(error){box.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return;}box.innerHTML=(data||[]).map(n=>'<div class="event"><b>'+esc(n.title)+'</b><p class="muted">'+esc(n.body||'')+'</p><small>'+new Date(n.due_at).toLocaleString('ru-RU')+' · '+esc(n.scope)+'</small></div>').join('')||'<div class="notice">Напоминаний пока нет.</div>';el('reminder-form').classList.toggle('hidden',profile.role!=='admin'&&!['social_pedagogue','pedagogical_psychologist','pedagogical_organizer','department_curator','department_head'].includes(profile.role));el('reminder-scope').querySelector('option[value="college"]').disabled=profile.role!=='admin';}
-el('reload-reminders').addEventListener('click',loadReminders);
-el('reminder-save').addEventListener('click',async()=>{const title=el('reminder-title').value.trim(),date=el('reminder-date').value,scope=el('reminder-scope').value;if(!title||!date){msg('reminder-msg','Укажите заголовок и дату.','notice error');return;}const row={title,due_at:new Date(date).toISOString(),scope,created_by:user.id,body:''};if(scope==='department')row.department_id=profile.department_id||selected&&selected.department_id;if(scope==='group')row.group_id=selected&&selected.id;const {error}=await sb.schema('okpt').from('reminders').insert(row);if(error)msg('reminder-msg',error.message,'notice error');else{msg('reminder-msg','Напоминание создано.','notice ok');await loadReminders();}});
-function startRealtime(){if(liveChannel){sb.removeChannel(liveChannel);liveChannel=null;}liveChannel=sb.channel('okpt-collaboration-'+user.id).on('postgres_changes',{event:'*',schema:'okpt',table:'calendar_events'},()=>{if(!el('calendar').classList.contains('hidden'))loadEvents();}).on('postgres_changes',{event:'*',schema:'okpt',table:'workspace_notes'},()=>{if(!el('notes').classList.contains('hidden'))loadNotes();}).on('postgres_changes',{event:'*',schema:'okpt',table:'reminders'},()=>{if(!el('reminders').classList.contains('hidden'))loadReminders();}).subscribe();}
-el('logout').addEventListener('click',async()=>{if(liveChannel){await sb.removeChannel(liveChannel);liveChannel=null;}await sb.auth.signOut();});
-sb.auth.onAuthStateChange(async(_event,s)=>{session=s;user=s&&s.user||null;if(!user){el('public').classList.remove('hidden');el('staff').classList.add('hidden');el('demo-screen').classList.add('hidden');return;}try{await enter(user);}catch(e){el('public').classList.remove('hidden');el('staff').classList.add('hidden');msg('login-msg','Ошибка профиля: '+e.message,'notice error');}});
-sb.auth.getSession().then(async({data})=>{session=data.session;user=session&&session.user||null;if(user){try{await enter(user);}catch(e){msg('login-msg',e.message,'notice error');}}});
-await publicLoad();
+$('chapter-select').value='0';
+loadSnapshot();
 </script></body></html>
