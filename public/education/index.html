@@ -15,6 +15,9 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
 .group-detail-mode .filters{display:none}.group-detail-mode #main-nav{margin-top:0}.group-list-wrap{border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden}.group-list-head,.group-row{display:grid;grid-template-columns:100px 1.15fr 1.25fr 54px 90px 28px;gap:12px;align-items:center}.group-list-head{padding:9px 13px;background:#f4f7fa;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.3px}.group-list{display:grid}.group-row{width:100%;text-align:left;background:#fff;color:var(--ink);border:0;border-top:1px solid #edf1f5;border-radius:0;padding:10px 13px;font-weight:400;min-height:56px}.group-row:hover,.group-row:focus-visible{background:#f3f8fc;outline:none}.group-row-code{font-size:13px;font-weight:800;color:var(--navy)}.group-row-main{font-size:11px;line-height:1.35;min-width:0}.group-row-main strong{display:block;font-size:11px;color:var(--ink);overflow-wrap:anywhere}.group-row-main small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.group-row-number{font-weight:800;color:var(--navy);font-size:12px}.group-row-arrow{color:var(--blue);font-size:18px;text-align:right}.group-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.group-detail-title{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 17px;border-radius:13px;background:linear-gradient(110deg,#edf4fa,#fbfcfe);border:1px solid var(--line);margin-bottom:12px}.group-detail-title h2{font-size:23px;margin-top:5px}.group-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.group-detail-actions button{font-size:12px}.group-detail-panel{border:1px solid var(--line);background:#fff;border-radius:12px;padding:15px;margin-top:12px}
 @media(max-width:760px){.group-list-head{display:none}.group-row{grid-template-columns:72px minmax(0,1fr) 24px;gap:7px;padding:10px}.group-row-dept{display:none}.group-row-leader{grid-column:2;grid-row:2}.group-row-course,.group-row-count{display:none}.group-row-arrow{grid-column:3;grid-row:1/3}}
 .hidden{display:none!important}.bottom-note{margin-top:16px;font-size:10px;color:#8291a0;text-align:center}.local-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.local-status{font-size:11px;color:var(--green)}
+.help-open{background:#fff;color:var(--navy);border:1px solid #ffffff78;font-size:12px;padding:9px 13px}.help-overlay{position:fixed;inset:0;z-index:1000;background:#0b2038a8;display:flex;align-items:center;justify-content:center;padding:18px}.help-overlay.hidden{display:none!important}.help-dialog{width:min(920px,100%);max-height:min(90vh,900px);overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 24px 80px #06182d55}.help-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}.help-dialog-head h2{font-size:20px;margin:5px 0}.help-tabs{display:flex;gap:7px;flex-wrap:wrap;background:#edf2f6;border-radius:11px;padding:5px;margin:17px 0 12px}.help-tabs button{background:transparent;color:var(--navy);font-size:12px}.help-tabs button.active{background:var(--navy);color:#fff}.help-body{display:grid;gap:8px}.help-body.hidden{display:none}.help-intro{padding:13px;border-radius:10px;background:#edf4fa;border-left:3px solid var(--blue);font-size:12px;line-height:1.55}.help-body details{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}.help-body details[open]{background:#fbfdff}.help-body summary{font-weight:800;color:var(--navy);font-size:13px;cursor:pointer;list-style-position:outside}.help-body ol,.help-body ul{padding-left:22px;margin:12px 0;font-size:12px;line-height:1.6}.help-body li{margin:5px 0}.help-body button{margin:4px 0}.help-dialog-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);margin-top:16px;padding-top:13px}.help-dialog-foot .muted{max-width:640px}
+@media(max-width:650px){.help-overlay{padding:6px;align-items:flex-start}.help-dialog{max-height:96vh;padding:14px;border-radius:12px}.help-dialog-head h2{font-size:16px}.help-dialog-head{align-items:flex-start}.help-dialog-head>button{padding:8px;font-size:11px}.help-dialog-foot{align-items:flex-start;flex-direction:column}.help-open{padding:8px 10px}.top-actions{gap:7px}}
+
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .reset{grid-column:1/-1}.topbar{align-items:flex-start}.connection{display:none}}
 @media(max-width:560px){.wrap{padding:9px}.topbar{padding:14px;border-radius:13px;display:block}.brand h1{font-size:15px}.crest{width:42px;height:42px}.top-actions{justify-content:space-between;margin-top:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px}.stat strong{font-size:20px}.panel{padding:13px}.filters{grid-template-columns:1fr 1fr;padding:9px}.nav{gap:4px}.nav button{padding:9px 10px;font-size:11px}.cards{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.chapter-controls{grid-template-columns:1fr 1fr}.chapter-controls select{grid-column:1/-1;grid-row:1}.chapter-controls button{font-size:12px;padding:9px 5px}.report-paper{padding:13px}}
 @media print{body{background:#fff}.topbar,.filters,.nav,.no-print,.bottom-note{display:none!important}.wrap{max-width:none;padding:0}.panel{border:0;box-shadow:none;padding:0}.view{display:none!important}#view-report{display:block!important}.report-paper{border:0;padding:0}.report-paper table{page-break-inside:avoid}}
@@ -24,6 +27,7 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
  <div class="brand"><div class="crest">ОК</div><div><div class="eyebrow">Единая цифровая среда колледжа</div><h1>Кабинет воспитательной работы ОКПТ</h1><p>Планы групп · мероприятия · отчётность · социальные паспорта</p></div></div>
  <div class="top-actions">
   <div class="connection"><span id="connection">Подключение к Supabase…</span><br><span id="data-updated"></span></div>
+  <button id="open-help" class="help-open" aria-haspopup="dialog" aria-controls="help-modal">? Инструкция</button>
   <div class="role-switch" role="group" aria-label="Режим кабинета"><button id="role-admin" class="active">Администратор</button><button id="role-teacher">Классный руководитель</button></div>
  </div>
 </header>
@@ -107,6 +111,111 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
  </section>
  <section id="view-admin-data" class="view"><div class="notice">Выбери раздел в меню администратора.</div></section>
 </main>
+<div id="help-modal" class="help-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+ <div class="help-dialog">
+  <div class="help-dialog-head">
+   <div><div class="eyebrow" style="color:#6b8193">ОКПТ · руководство пользователя</div><h2 id="help-title">Инструкция по работе с кабинетом</h2><p class="muted">Выбери свою роль. Все разделы инструкции раскрываются нажатием.</p></div>
+   <button id="close-help" class="alt" aria-label="Закрыть инструкцию">Закрыть ✕</button>
+  </div>
+  <div class="help-tabs" role="tablist" aria-label="Инструкции по ролям">
+   <button id="help-tab-admin" class="active" role="tab" aria-selected="true" aria-controls="help-admin">Для администратора</button>
+   <button id="help-tab-teacher" role="tab" aria-selected="false" aria-controls="help-teacher">Для классного руководителя</button>
+  </div>
+  <div id="help-admin" class="help-body" role="tabpanel">
+   <div class="help-intro"><b>Задача администратора:</b> просматривать общую картину воспитательной работы, анализировать отделения и группы, проверять назначения классных руководителей и показатели социальных паспортов.</div>
+   <details open><summary>1. Начало работы и обзор колледжа</summary><ol>
+    <li>В шапке нажми <b>«Администратор»</b>. Это режим просмотра административной панели.</li>
+    <li>Открой раздел <b>«Обзор»</b>. Здесь собраны численность групп, показатели колледжа и сводка по четырём отделениям.</li>
+    <li>Нажми карточку нужного отделения или выбери его в фильтре сверху — откроется список соответствующих групп.</li>
+   </ol><button class="small" data-help-go="overview" data-help-role="admin">Открыть обзор</button></details>
+   <details><summary>2. Фильтры по отделению, классному руководителю и группе</summary><ol>
+    <li>Сначала выбери <b>отделение</b>. Список классных руководителей и групп сократится до выбранного отделения.</li>
+    <li>Затем выбери <b>классного руководителя</b> — останутся только закреплённые за ним группы.</li>
+    <li>При необходимости укажи конкретную <b>учебную группу</b> или воспользуйся поиском по номеру, специальности или ФИО.</li>
+    <li>Кнопка <b>«Сбросить фильтры»</b> возвращает полный список колледжа.</li>
+   </ol><div class="notice">Фильтры связаны между собой. Сначала выбирай более общий уровень — отделение, затем руководителя и группу.</div></details>
+   <details><summary>3. Реестр групп и экран выбранной группы</summary><ol>
+    <li>Открой раздел <b>«Группы»</b>. Группы представлены компактным реестром, а не большими карточками.</li>
+    <li>Нажми строку нужной группы. Откроется отдельный экран с отделением, специальностью, курсом, численностью и ФИО классного руководителя.</li>
+    <li>На экране группы доступны переходы к социальному паспорту, плану, мероприятиям и отчёту.</li>
+    <li>Кнопка <b>«К списку групп»</b> возвращает к реестру с прежними фильтрами.</li>
+   </ol><button class="small" data-help-go="groups" data-help-role="admin">Открыть реестр групп</button></details>
+   <details><summary>4. Классные руководители и закрепления</summary><ol>
+    <li>Открой <b>«Классные руководители»</b>.</li>
+    <li>Карточки формируются по утверждённым назначениям; в них показаны ФИО и закреплённые группы.</li>
+    <li>Чтобы посмотреть группу подробнее, нажми кнопку с её номером.</li>
+   </ol><button class="small" data-help-go="teachers" data-help-role="admin">Открыть классных руководителей</button></details>
+   <details><summary>5. Социальные паспорта</summary><ol>
+    <li>Открой <b>«Социальные паспорта»</b> и отфильтруй данные по отделению, руководителю или группе.</li>
+    <li>В карточке группы раскрой блок показателей, чтобы увидеть значения, доступные в демонстрационной сводке.</li>
+    <li>Значения от 1 до 4 скрыты для защиты малых групп. Поимённые карточки обучающихся и индивидуальные чувствительные категории в открытом кабинете не показываются.</li>
+   </ol><button class="small" data-help-go="passports" data-help-role="admin">Открыть социальные паспорта</button></details>
+   <details><summary>6. Календарь</summary><ol>
+    <li>Открой <b>«Календарь»</b>, чтобы просмотреть мероприятия, внесённые в этом браузере.</li>
+    <li>Администратор может перейти к форме добавления мероприятия через кнопку добавления в календаре, переключившись в режим классного руководителя.</li>
+    <li>В открытой демонстрации календарные записи не синхронизируются между компьютерами автоматически.</li>
+   </ol><button class="small" data-help-go="calendar" data-help-role="admin">Открыть календарь</button></details>
+   <details><summary>7. Что доступно в демонстрационной версии</summary><ul>
+    <li>Справочник 4 отделений и 59 групп, назначенные классные руководители, сводные показатели социальных паспортов.</li>
+    <li>Просмотр доступен всем посетителям; переключатель роли не является системой авторизации.</li>
+    <li>Администраторский режим в этой версии предназначен для просмотра и анализа. Плановые записи хранятся в черновике текущего браузера.</li>
+   </ul></details>
+  </div>
+  <div id="help-teacher" class="help-body hidden" role="tabpanel">
+   <div class="help-intro"><b>Задача классного руководителя:</b> выбрать свою группу, сформировать план воспитательной работы, внести датированные мероприятия с участниками, вести календарь и подготовить отчёт.</div>
+   <details open><summary>1. Выбор группы</summary><ol>
+    <li>В шапке нажми <b>«Классный руководитель»</b>.</li>
+    <li>В фильтрах выбери отделение, затем ФИО классного руководителя и свою группу. Можно воспользоваться поиском.</li>
+    <li>В разделе <b>«Моя группа»</b> проверь номер группы, отделение, специальность, курс и своё ФИО в строке классного руководителя.</li>
+    <li>Перед заполнением плана обязательно убедись, что выбрана нужная группа: черновики сохраняются отдельно по номеру группы.</li>
+   </ol><button class="small" data-help-go="my-group" data-help-role="teacher">Открыть мою группу</button></details>
+   <details><summary>2. Заполнение плана — 14 глав</summary><ol>
+    <li>Открой <b>«План · 14 глав»</b>.</li>
+    <li>Перемещайся кнопками <b>«Назад»</b> и <b>«Далее»</b> или выбери нужную главу из списка.</li>
+    <li>Заполняй текстовые поля. Черновик сохраняется автоматически при вводе; кнопка <b>«Сохранить главу»</b> фиксирует текущую главу дополнительно.</li>
+    <li>Глава 11 содержит агрегированные показатели социального паспорта группы. Глава 14 пока не содержит загруженного поимённого списка обучающихся.</li>
+   </ol><button class="small" data-help-go="plan" data-help-role="teacher">Открыть план</button></details>
+   <details><summary>3. Добавление записей и мероприятий прямо в главу плана</summary><ol>
+    <li>Открой нужную главу. В главах для планирования мероприятий и работы доступны блок <b>«Записи и мероприятия этой главы»</b> и кнопка <b>«Добавить запись / мероприятие»</b>.</li>
+    <li>Выбери тип: мероприятие, рабочая запись или контрольная точка; укажи направление и название.</li>
+    <li>Заполни дату, время, место и форму проведения. Дата обязательна.</li>
+    <li>В поле <b>«Кто участвует»</b> выбери классного руководителя, всю группу, классного руководителя с отдельными обучающимися или только отдельных обучающихся.</li>
+    <li>При выборе отдельных обучающихся появится поле для ручного ввода списка участников. В открытом демо поимённый список студентов не подключён — не вводи чувствительные персональные сведения.</li>
+    <li>Добавь цель / содержание и ожидаемый или фактический результат, затем нажми <b>«Добавить в план»</b>.</li>
+    <li>Существующую запись можно изменить или удалить кнопками в её карточке.</li>
+   </ol><div class="notice">Одна запись связана с конкретной группой и главой. Она включается в экспорт плана, календарь и отчёт — повторно создавать её в другом разделе не нужно.</div><button class="small" data-help-go="plan" data-help-role="teacher">Перейти к записям плана</button></details>
+   <details><summary>4. Отдельный раздел «Мероприятия»</summary><ol>
+    <li>Открой раздел <b>«Мероприятия»</b>, если удобнее вносить события через общую форму, а не из главы плана.</li>
+    <li>Заполни название, направление, дату, время, место, формат, состав участников, цель и результат.</li>
+    <li>Сохрани запись. Она появится в списке мероприятий выбранной группы и попадёт в календарь и отчёт.</li>
+   </ol><button class="small" data-help-go="events" data-help-role="teacher">Открыть мероприятия</button></details>
+   <details><summary>5. Календарь группы</summary><ol>
+    <li>Открой <b>«Календарь»</b> — записи сортируются по датам.</li>
+    <li>В мероприятии отображаются группа, направление, дата, участники и результат.</li>
+    <li>Записи, созданные в главе плана или в разделе мероприятий, используют общий список событий группы.</li>
+   </ol><button class="small" data-help-go="calendar" data-help-role="teacher">Открыть календарь</button></details>
+   <details><summary>6. Формирование отчёта</summary><ol>
+    <li>Открой раздел <b>«Отчёт»</b>.</li>
+    <li>Установи даты начала и окончания отчётного периода.</li>
+    <li>Внеси самоанализ: достижения, затруднения, выводы и дальнейшие задачи.</li>
+    <li>Нажми <b>«Обновить отчёт»</b>. В документ попадут цель и задачи плана, мероприятия выбранного периода, даты, участники, результаты и сводные показатели группы.</li>
+    <li>Нажми <b>«Скачать Word»</b> или <b>«Печать / PDF»</b>.</li>
+   </ol><button class="small" data-help-go="report" data-help-role="teacher">Открыть отчёт</button></details>
+   <details><summary>7. Сохранение и перенос черновиков</summary><ol>
+    <li>Текущий открытый кабинет сохраняет черновики в хранилище браузера на этом устройстве.</li>
+    <li>Для переноса нажми <b>«Экспортировать черновики JSON»</b> и сохрани файл.</li>
+    <li>На другом компьютере открой портал и выбери <b>«Импортировать JSON»</b>.</li>
+    <li>После импорта выбери ту же учебную группу — её план и мероприятия появятся из файла.</li>
+   </ol><div class="notice warn">Черновики не записываются в общую базу Supabase и не синхронизируются автоматически между пользователями. Не очищай данные браузера до экспорта нужных записей.</div><button class="small" data-help-go="plan" data-help-role="teacher">Вернуться к плану</button></details>
+   <details><summary>8. Важные ограничения открытой демонстрации</summary><ul>
+    <li>Переключение ролей доступно всем посетителям и не подтверждает личность сотрудника.</li>
+    <li>Планы и мероприятия — локальные демо-черновики этого браузера.</li>
+    <li>Список студентов с ФИО пока не подключён. Не заноси в открытое демо персональные и чувствительные сведения.</li>
+   </ul></details>
+  </div>
+  <div class="help-dialog-foot"><span class="muted">Подсказка: инструкцию можно открыть в любой момент кнопкой «? Инструкция» в шапке кабинета.</span><button id="close-help-bottom" class="alt">Понятно, закрыть</button></div>
+ </div>
+</div>
 <div class="panel no-print">
  <div class="section-head"><div><h3>Черновики и перенос между компьютерами</h3><p class="muted">Планы и новые мероприятия хранятся локально в браузере. Экспортируй JSON, чтобы перенести их на другой компьютер.</p></div><span id="local-status" class="local-status"></span></div>
  <div class="local-tools"><button id="export-workspace" class="alt">Экспортировать черновики JSON</button><label class="ghost" style="margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer">Импортировать JSON<input id="import-workspace" type="file" accept=".json,application/json" style="display:none"></label><button id="clear-workspace" class="ghost">Очистить черновики этого браузера</button></div>
@@ -513,6 +622,43 @@ $('export-workspace').addEventListener('click',()=>{const blob=new Blob([JSON.st
 $('import-workspace').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Неверный формат файла');workspace={...workspace,...data};persistWorkspace();renderView();alert('Черновики импортированы.');}catch(err){alert('Не удалось импортировать файл: '+err.message);}e.target.value='';});
 $('clear-workspace').addEventListener('click',()=>{if(confirm('Очистить все планы и мероприятия, сохранённые в этом браузере?')){workspace={};persistWorkspace();renderView();}});
 $('event-status').textContent='';
+let helpReturnView='overview';
+function openHelp(){
+ helpReturnView=view==='help'?helpReturnView:view;
+ $('help-modal').classList.remove('hidden');
+ setHelpTab(role==='admin'?'admin':'teacher');
+ $('close-help').focus();
+}
+function closeHelp(){
+ $('help-modal').classList.add('hidden');
+ const target=helpReturnView|| (role==='admin'?'overview':'my-group');
+ setView(target);
+ $('open-help').focus();
+}
+function setHelpTab(which){
+ const admin=which==='admin';
+ $('help-admin').classList.toggle('hidden',!admin);
+ $('help-teacher').classList.toggle('hidden',admin);
+ $('help-tab-admin').classList.toggle('active',admin);
+ $('help-tab-teacher').classList.toggle('active',!admin);
+ $('help-tab-admin').setAttribute('aria-selected',String(admin));
+ $('help-tab-teacher').setAttribute('aria-selected',String(!admin));
+}
+$('open-help').addEventListener('click',openHelp);
+$('close-help').addEventListener('click',closeHelp);
+$('close-help-bottom').addEventListener('click',closeHelp);
+$('help-tab-admin').addEventListener('click',()=>setHelpTab('admin'));
+$('help-tab-teacher').addEventListener('click',()=>setHelpTab('teacher'));
+$('help-modal').addEventListener('click',e=>{if(e.target===$('help-modal'))closeHelp();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('help-modal').classList.contains('hidden'))closeHelp();});
+$('help-modal').addEventListener('click',e=>{
+ const go=e.target.closest('[data-help-go]');
+ if(!go)return;
+ const targetRole=go.dataset.helpRole||role;
+ $('help-modal').classList.add('hidden');
+ if(targetRole!==role)switchRole(targetRole);
+ setView(go.dataset.helpGo);
+});
 async function loadSnapshot(){
  try{const {data,error}=await sb.schema('public').rpc('okpt_demo_snapshot');if(error)throw error;snapshot=data;
   $('connection').textContent='Supabase подключён · '+(snapshot.groups||[]).length+' групп';
