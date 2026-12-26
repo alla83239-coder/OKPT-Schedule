@@ -185,7 +185,7 @@ function renderView(){
 function renderMyGroup(){
  if(!selectedGroup){$('my-group-summary').innerHTML='<div class="empty">Сначала выбери группу в фильтрах.</div>';return;}
  const g=selectedGroup;
- $('my-group-summary').innerHTML=[card('Группа',g.code,g.department_name),card('По ведомости',g.summary_total,'обучающихся'),card('Классный руководитель',g.class_leader_name||'—','по приказу'),card('Показателей паспорта',(g.social_passport||[]).length,'в источниках')].join('');
+ $('my-group-summary').innerHTML=[card('Группа',g.code,g.department_name),card('По ведомости',g.summary_total,'обучающихся'),'<div class="stat"><span>Классный руководитель</span><strong style="font-size:13px;line-height:1.35">'+esc(g.class_leader_name||'—')+'</strong><small>по приказу</small></div>',card('Показателей паспорта',(g.social_passport||[]).length,'в источниках')].join('');
  $('my-group-card').innerHTML='<div class="panel">'+groupCard(g,false)+'</div>';
 }
 function ensureGroup(){if(!selectedGroup){alert('Выбери учебную группу в фильтрах вверху.');return false;}return true;}
