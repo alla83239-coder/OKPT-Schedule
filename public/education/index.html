@@ -229,7 +229,7 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
  <div class="section-head"><div><h3>Черновики и перенос между компьютерами</h3><p class="muted">Планы и новые мероприятия хранятся локально в браузере. Экспортируй JSON, чтобы перенести их на другой компьютер.</p></div><span id="local-status" class="local-status"></span></div>
  <div class="local-tools"><button id="export-workspace" class="alt">Экспортировать черновики JSON</button><label class="ghost" style="margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer">Импортировать JSON<input id="import-workspace" type="file" accept=".json,application/json" style="display:none"></label><button id="clear-workspace" class="ghost">Очистить черновики этого браузера</button></div>
 </div>
-<div class="bottom-note">ОКПТ · открытая демонстрация · сводные данные из Supabase · планирование и отчётность в локальном демо-черновике</div>
+<div class="bottom-note">ОКПТ · открытая демонстрация · сводные данные и обезличенные демо-планы хранятся в отдельной схеме okpt проекта Supabase · не вноси персональные сведения обучающихся</div>
 </div>
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.121.0';
@@ -801,8 +801,8 @@ $('help-modal').addEventListener('click',e=>{
  setView(go.dataset.helpGo);
 });
 async function loadSnapshot(){
- try{const {data,error}=await sb.schema('public').rpc('okpt_demo_snapshot');if(error)throw error;snapshot=data;
-  $('connection').textContent='Supabase подключён · '+(snapshot.groups||[]).length+' групп';
+ try{const {data,error}=await sb.schema('public').rpc('okpt_demo_snapshot');if(error)throw error;snapshot=data;await loadRemoteWorkspaces();
+  $('connection').textContent='Supabase подключён · '+(snapshot.groups||[]).length+' групп · общие демо-планы';
   $('data-updated').textContent='Срез '+(snapshot.period_end||'');
   refreshFilters();
   if(snapshot.groups?.length){selectedGroup=getGroupByCode($('filter-group').value)||snapshot.groups[0];$('filter-group').value='';refreshFilters();}
