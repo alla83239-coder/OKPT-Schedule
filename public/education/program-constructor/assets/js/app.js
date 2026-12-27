@@ -44,7 +44,63 @@ async function applyParentContext(c){
  try{const {data,error}=await sb.schema('public').rpc('okpt_rpv_get_program',{p_department_code:c.department_code,p_specialty_name:c.specialty_name,p_academic_year:c.academic_year||'2026-2027'});if(error)throw error;if(data?.program_data){next=Object.assign(defaultState(),data.program_data);programSync.revision=Number(data.revision)||0;syncBadge('Загружена общая программа · версия '+programSync.revision,'ok');}else{programSync.revision=0;syncBadge('Новая общая программа · ещё не сохранена','pending');}}catch(e){syncBadge('Общая база недоступна · локальный черновик','error');toast('Не удалось загрузить РПВ из Supabase: '+(e.message||'ошибка'),'err');}
  S=next;S.passport=S.passport||defaultState().passport;S.passport.org=ORG_FULL;S.passport.departmentCode=c.department_code;S.passport.departmentName=c.department_name||'';S.passport.specialtyName=c.specialty_name;S.passport.spec=activeSpecIndex(c.specialty_name);if(c.group_code)S.passport.groupCode=c.group_code;if(c.class_leader_name)S.passport.classLeaderName=c.class_leader_name;programSync.ready=true;writeLocal();renderSteps();renderStep();updateTitlePreview();updateFoot();
 }
-if(programSync.embedded){window.addEventListener('message',e=>{if(e.origin!==window.location.origin)return;if(e.data?.type==='OKPT_RPV_CONTEXT')applyParentContext(e.data.context);});window.parent.postMessage({type:'OKPT_RPV_REQUEST_CONTEXT'},window.location.origin);}
+function buildRpvBasisSnapshot(){
+ const context=programSync.context;
+ const moduleList=MODULES.map(m=>({
+  code:m.k,title:m.n,base:Array.isArray(m.base)?m.base:[],
+  additional:(S.mods?.[m.k]||[]).filter(x=>String(x||'').trim())
+ }));
+ const extraList=EXTRA_MODS.filter(m=>S.extras?.[m.k]?.on).map(m=>({
+  code:m.k,title:m.n,goal:S.extras?.[m.k]?.goal||m.goal||'',
+  content:S.extras?.[m.k]?.content||m.content||''
+ }));
+ const orientations=[
+  ...INV_CO.map(x=>({direction:(DIRS.find(d=>d.k===x[0])||{}).n||x[0],text:x[1],invariant:true,competencies:x[2]||[]})),
+  ...(S.vco||[]).filter(x=>String(x.t||'').trim()).map(x=>({
+   direction:(DIRS.find(d=>d.k===x.d)||{}).n||x.d||'',
+   text:x.t,invariant:false,competencies:x.oks||[]
+  }))
+ ];
+ const moduleNames=new Map(MODULES.concat(EXTRA_MODS).map(m=>[m.k,m.n]));
+ const calendarPlan=(S.plan||[]).filter(x=>String(x.n||'').trim()).map(x=>({
+  module:x.m||'',moduleName:moduleNames.get(x.m)||x.m||'',
+  title:String(x.n||'').trim(),course:x.c||'',timing:x.t||'',
+  responsible:x.r||'',
+  directions:(x.d||[]).map(k=>(DIRS.find(d=>d.k===k)||{}).n||k)
+ }));
+ const u=S.uklad||{};
+ return {
+  programTitle:'Рабочая программа воспитания ОКПТ',
+  departmentCode:context.department_code,departmentName:context.department_name||'',
+  specialtyName:context.specialty_name,groupCode:context.group_code||'',
+  academicYear:context.academic_year||'2026-2027',
+  status:S.status||'draft',revision:programSync.revision||0,
+  updatedAt:S.updatedAt||null,
+  goal:GOAL,tasks:[...TASKS],
+  directions:DIRS.map(d=>({code:d.k,name:d.n,description:d.d})),
+  targetOrientations:orientations,modules:moduleList,extraModules:extraList,
+  uklad:{
+   description1:u.h1||'',description2:u.h2||'',description3:u.h3||'',
+   traditions:u.trads||[],units:u.units||[],collectives:u.colls||[],
+   sports:u.sports||[],partners:u.partners||[]
+  },
+  calendarPlan
+ };
+}
+if(programSync.embedded){
+ window.addEventListener('message',e=>{
+  if(e.origin!==window.location.origin||e.source!==window.parent)return;
+  if(e.data?.type==='OKPT_RPV_CONTEXT')applyParentContext(e.data.context);
+  if(e.data?.type==='OKPT_RPV_GET_BASIS'){
+   if(!programSync.ready||!programSync.context){
+    window.parent.postMessage({type:'OKPT_RPV_BASIS_NOT_READY',message:'Выбери отделение и профессию/специальность, затем дождись загрузки общей программы.'},window.location.origin);
+    return;
+   }
+   window.parent.postMessage({type:'OKPT_RPV_BASIS',basis:buildRpvBasisSnapshot()},window.location.origin);
+  }
+ });
+ window.parent.postMessage({type:'OKPT_RPV_REQUEST_CONTEXT'},window.location.origin);
+}
 
 /* ================= УТИЛИТЫ UI ================= */
 const I={
