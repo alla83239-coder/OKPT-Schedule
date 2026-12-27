@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конструктор РПВ · БПОУ ОО «ОКПТ»</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213a'/%3E%3Cpath d='M16 7c-3-2-7-2-9-1v17c2-1 6-1 9 1 3-2 7-2 9-1V6c-2-1-6-1-9 1v17' fill='none' stroke='%23c99a3c' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/css/rpv-constructor.css">
+</head>
+<body>
+
+<header class="appbar">
+  <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
+    <rect x="4" y="4" width="56" height="56" rx="13" fill="#0f1830"/>
+    <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#c99a3c" stroke-width="2"/>
+    <g fill="none" stroke="#e9edf4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M32 15c-5-3.4-12-3.4-15.5-1.7v28c3.5-1.7 10.5-1.7 15.5 1.7 5-3.4 12-3.4 15.5-1.7v-28C44 11.6 37 11.6 32 15v28"/>
+    </g>
+    <path d="M32 15v28" stroke="#c99a3c" stroke-width="1.4"/>
+    <circle cx="32" cy="52" r="3" fill="#c99a3c"/>
+  </svg>
+  <div class="brand">
+    <h1>Конструктор рабочих программ воспитания</h1>
+    <p id="orgLine">БПОУ ОО «Омский колледж профессиональных технологий» · структура по Примерной РПВ (ФГБНУ ИИДСВ)</p>
+  </div>
+  <span class="spacer"></span>
+  <div class="hstatus">
+    <span class="badge dark" id="statusBadge">Черновик</span>
+    <span class="saved"><i></i>Сохранено</span>
+    <span class="uchip"><span class="av">АП</span><span><b>А. Петрова</b><small>методист</small></span></span>
+  </div>
+</header>
+
+<nav class="stepbar"><div class="steps" id="steps"></div></nav>
+
+<main class="wrap"><div id="stepBody"></div></main>
+
+<footer class="footbar">
+  <button class="btn ghost" id="btnBack">← Назад</button>
+  <div class="fb-mid"><span class="readybar"><i id="readyFill" style="width:0%"></i></span><span id="readyTxt">Готовность 0%</span> · <span id="stepInfo">Шаг 1 из 8</span></div>
+  <button class="btn pri" id="btnNext">Далее →</button>
+</footer>
+
+<div id="modalWrap" hidden></div>
+<div id="toast"></div>
+<div id="printHost"></div>
+
+<script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>

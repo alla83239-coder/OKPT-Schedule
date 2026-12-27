@@ -1,0 +1,8 @@
+{
+  "name": "okpt-rpv-constructor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check assets/js/app.js && node --check assets/js/state.js && node --check assets/js/document.js && node --check assets/js/data/core.js && node --check assets/js/data/okpt.js && node --check assets/js/data/plans.js"
+  }
+}
