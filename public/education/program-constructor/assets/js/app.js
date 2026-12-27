@@ -31,7 +31,7 @@ function writeLocal(){try{localStorage.setItem(programSync.storageKey,JSON.strin
 function save(){clearTimeout(saveT);saveT=setTimeout(writeLocal,250);if(programSync.ready)queueRemoteProgramSave();}
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 const spec=()=>activeSpecialties[clampN(S.passport.spec,0,activeSpecialties.length-1)];
-const specRef=()=>spec().type==='направления'?'по направлению «'+spec().name+'»':(spec().type==='специальности'?'специальности':'профессии')+' '+(spec().code||'')+' '+spec().name;
+const specRef=()=>spec().type==='направления'?'по профессии/специальности «'+spec().name+'»':(spec().type==='специальности'?'специальности':'профессии')+' '+(spec().code||'')+' '+spec().name;
 const substSpec=t=>t.replace(/\{СПЕЦ\}/g,specRef());
 function queueRemoteProgramSave(){if(!programSync.ready||!programSync.context)return;clearTimeout(programSync.saveTimer);syncBadge('Изменения ожидают сохранения в общей базе','pending');programSync.saveTimer=setTimeout(saveRemoteProgram,1100);}
 async function saveRemoteProgram(){if(!programSync.ready||!programSync.context)return;if(programSync.saving){programSync.queued=true;return;}programSync.saving=true;const c=programSync.context;const payload=JSON.parse(JSON.stringify(S));try{const {data,error}=await sb.schema('public').rpc('okpt_rpv_save_program',{p_department_code:c.department_code,p_specialty_name:c.specialty_name,p_academic_year:c.academic_year||'2026-2027',p_program_data:payload,p_expected_revision:programSync.revision||0});if(error)throw error;programSync.revision=data?.revision??programSync.revision;writeLocal();syncBadge('Синхронизировано с Supabase · версия '+programSync.revision,'ok');}catch(e){syncBadge('Ошибка общей синхронизации','error');toast('Не удалось сохранить общую программу: '+(e.message||'ошибка Supabase'),'err');}finally{programSync.saving=false;if(programSync.queued){programSync.queued=false;queueRemoteProgramSave();}}}
@@ -109,7 +109,7 @@ function renderStep(){
 function updateTitlePreview(){
  const el=$('.titleprev'); if(!el)return;
  const p=S.passport, sp=spec();
- const spTitle=sp.type==='направления'?'ПО НАПРАВЛЕНИЮ «'+sp.name.toUpperCase()+'»':'ПО '+(sp.type==='специальности'?'СПЕЦИАЛЬНОСТИ':'ПРОФЕССИИ')+' '+(sp.code?sp.code+' ':'')+sp.name.toUpperCase();
+ const spTitle=sp.type==='направления'?'ПО ПРОФЕССИИ / СПЕЦИАЛЬНОСТИ «'+sp.name.toUpperCase()+'»':'ПО '+(sp.type==='специальности'?'СПЕЦИАЛЬНОСТИ':'ПРОФЕССИИ')+' '+(sp.code?sp.code+' ':'')+sp.name.toUpperCase();
  el.innerHTML=`<div class="org">${esc(p.org.toUpperCase())}</div>
   <div class="tp-main">РАБОЧАЯ ПРОГРАММА ВОСПИТАНИЯ</div>
   <div class="tp-spec">${spTitle}<br>НА ${p.y1} – ${p.y2} УЧЕБНЫЕ ГОДЫ</div>
