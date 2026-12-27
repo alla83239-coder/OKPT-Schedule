@@ -258,28 +258,31 @@ let snapshot=null, role='admin', view='overview', selectedGroup=null, chapterInd
 const STORAGE_KEY='okpt_open_demo_workspace_v3';
 function loadWorkspace(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');}catch(e){return {};}}
 let workspace=loadWorkspace();
-let remoteWorkspaceSaveTimer=0,remoteWorkspaceSaving=false,remoteWorkspaceQueued=false;
+const remoteWorkspaceTimers=new Map(),remoteWorkspaceQueuedCodes=new Set();
+let remoteWorkspaceSaving=false;
 function persistWorkspace(){
- const stamp=new Date().toISOString();
- if(selectedGroup){
-  const current=workspace[selectedGroup.code]||(workspace[selectedGroup.code]={plan:{},events:[]});
+ const stamp=new Date().toISOString(),code=selectedGroup?.code;
+ if(code){
+  const current=workspace[code]||(workspace[code]={plan:{},events:[]});
   current._updatedAt=stamp;
  }
  localStorage.setItem(STORAGE_KEY,JSON.stringify(workspace));
- $('local-status').textContent='Локально сохранено · синхронизация с общей базой…';
+ $('local-status').textContent='Сохранено локально · синхронизация с общей базой…';
  $('plan-save-status').textContent='Сохранено · '+new Date().toLocaleTimeString('ru-RU');
- if(selectedGroup)queueRemoteWorkspaceSave();
+ if(code)queueRemoteWorkspaceSave(code);
 }
-function queueRemoteWorkspaceSave(){
- clearTimeout(remoteWorkspaceSaveTimer);
- remoteWorkspaceSaveTimer=setTimeout(saveRemoteWorkspace,900);
+function queueRemoteWorkspaceSave(code=selectedGroup?.code){
+ if(!code)return;
+ clearTimeout(remoteWorkspaceTimers.get(code));
+ const timer=setTimeout(()=>saveRemoteWorkspace(code),900);
+ remoteWorkspaceTimers.set(code,timer);
 }
-async function saveRemoteWorkspace(){
- if(!selectedGroup)return;
- if(remoteWorkspaceSaving){remoteWorkspaceQueued=true;return;}
+async function saveRemoteWorkspace(code){
+ if(!code||!workspace[code])return;
+ remoteWorkspaceTimers.delete(code);
+ if(remoteWorkspaceSaving){remoteWorkspaceQueuedCodes.add(code);return;}
  remoteWorkspaceSaving=true;
- const code=selectedGroup.code;
- const payload=JSON.parse(JSON.stringify(workspace[code]||{plan:{},events:[]}));
+ const payload=JSON.parse(JSON.stringify(workspace[code]));
  try{
   const {data,error}=await sb.schema('public').rpc('okpt_demo_save_group_workspace',{p_group_code:code,p_plan_data:payload});
   if(error)throw error;
@@ -289,11 +292,12 @@ async function saveRemoteWorkspace(){
   $('local-status').textContent='Общий демо-план сохранён в Supabase · '+code;
   $('plan-save-status').textContent='Общая база · '+new Date(stamp).toLocaleTimeString('ru-RU');
  }catch(e){
-  $('local-status').textContent='Не удалось синхронизировать общий план: '+(e.message||'ошибка Supabase');
+  $('local-status').textContent='Не удалось синхронизировать общий план '+code+': '+(e.message||'ошибка Supabase');
  }
  finally{
   remoteWorkspaceSaving=false;
-  if(remoteWorkspaceQueued){remoteWorkspaceQueued=false;queueRemoteWorkspaceSave();}
+  const next=remoteWorkspaceQueuedCodes.values().next().value;
+  if(next){remoteWorkspaceQueuedCodes.delete(next);queueRemoteWorkspaceSave(next);}
  }
 }
 async function loadRemoteWorkspaces(){
@@ -413,6 +417,7 @@ window.addEventListener('message',e=>{
  if(e.data?.type==='OKPT_RPV_ADD_PLAN_ENTRY')importRpvPlanEntry(e.data.entry||{});
 });
 window.addEventListener('focus',()=>{if(snapshot)loadRemoteWorkspaces();});
+setInterval(()=>{if(document.visibilityState==='visible'&&snapshot)loadRemoteWorkspaces();},30000);
 function passportHtml(g,open=false){
  const rows=g.social_passport||[];
  if(!rows.length)return '<div class="empty">Показатели социального паспорта не загружены.</div>';
