@@ -548,6 +548,10 @@ function buildGroupReport() {
     passport.map((p)=>"<tr><td>"+esc(metricLabels[p.metric_code]||p.metric_code)+"</td><td>"+fmt(p.metric_value)+"</td></tr>").join("")+"</tbody></table>");
   body.push("<h2>Поимённые приложения к социальному паспорту</h2>"+namedAppendixHtml(students,categories));
   body.push("<h2>Список обучающихся группы</h2><ol>"+students.map((s)=>"<li>"+esc(s.full_name)+"</li>").join("")+"</ol>");
+  const activeCases=preventionCases.filter((c)=>c.status==="active").length;
+  const monitoringCases=preventionCases.filter((c)=>c.status==="monitoring").length;
+  const completedCases=preventionCases.filter((c)=>c.status==="completed").length;
+  body.push("<h2>Профилактическая работа — свод по группе</h2><p>Активных записей: "+activeCases+"; на контроле: "+monitoringCases+"; завершено: "+completedCases+"; выполнено действий сопровождения: "+preventionActions.length+". Индивидуальные записи и заметки доступны в отдельном защищённом модуле.</p>");
   body.push("<h2>Самоанализ</h2><p>"+esc(workspacePlan[11]?.achievements||"Не заполнен")+"</p><p><b>Затруднения:</b> "+esc(workspacePlan[11]?.difficulties||"—")+"</p><p><b>Дальнейшие шаги:</b> "+esc(workspacePlan[11]?.nextSteps||"—")+"</p>");
   reportHtml = wrapDocument(body.join(""));
   $("group-report-preview").innerHTML = body.join("");
@@ -705,7 +709,7 @@ $("group-select").disabled=false;
 const {data:authState}=db.auth.onAuthStateChange((event,newSession)=>{
   session=newSession;
   if (event==="SIGNED_OUT") {
-    show("app-view",false);show("auth-view",true);show("logout",false);
+    show("app-view",false);show("access-view",false);show("auth-view",true);show("logout",false);
     $("session-name").textContent="";
   } else if (newSession && (event==="SIGNED_IN"||event==="INITIAL_SESSION"||event==="TOKEN_REFRESHED")) {
     queueMicrotask(()=>loadProfile().catch((e)=>setMessage("app-message",e.message,true)));
