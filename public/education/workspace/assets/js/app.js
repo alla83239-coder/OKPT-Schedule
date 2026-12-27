@@ -536,7 +536,8 @@ function buildGroupReport() {
   body.push("<table><thead><tr><th>№</th><th>Дата</th><th>Направление</th><th>Наименование</th><th>Участники</th><th>Результат</th></tr></thead><tbody>"+
     visibleEvents.map((e,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(e.date||"—")+"</td><td>"+esc(e.kind||"—")+"</td><td>"+esc(e.title||"—")+"</td><td>"+esc((e.participantIds||[]).map(fullStudentName).join(", ")||e.participantsLabel||"Группа")+"</td><td>"+esc(e.result||"—")+"</td></tr>").join("")+
     "</tbody></table>");
-  body.push("<h2>Содержание рабочего плана по 14 главам</h2>"+chapters.map((chapter,index)=>{const vals=(chapter[1]||[]).map(([key,label])=>workspacePlan[index]?.[key]?"<p><b>"+esc(label)+":</b> "+esc(workspacePlan[index][key]).replace(/\\n/g,"<br>")+"</p>":"").join("");return "<h3>"+(index+1)+". "+esc(chapter[0])+"</h3>"+vals+(index===10?passportAppendixHtml()+rosterAppendixHtml():"");}).join(""));\n  body.push("<h2>Социальный паспорт группы</h2><table><thead><tr><th>Показатель</th><th>Количество</th></tr></thead><tbody>"+
+  body.push("<h2>Содержание рабочего плана по 14 главам</h2>"+chapters.map((chapter,index)=>{const vals=(chapter[1]||[]).map(([key,label])=>workspacePlan[index]?.[key]?"<p><b>"+esc(label)+":</b> "+esc(workspacePlan[index][key]).replace(/\\n/g,"<br>")+"</p>":"").join("");return "<h3>"+(index+1)+". "+esc(chapter[0])+"</h3>"+vals+(index===10?passportAppendixHtml()+rosterAppendixHtml():"");}).join(""));
+  body.push("<h2>Социальный паспорт группы</h2><table><thead><tr><th>Показатель</th><th>Количество</th></tr></thead><tbody>"+
     passport.map((p)=>"<tr><td>"+esc(metricLabels[p.metric_code]||p.metric_code)+"</td><td>"+fmt(p.metric_value)+"</td></tr>").join("")+"</tbody></table>");
   body.push("<h2>Поимённые приложения к социальному паспорту</h2>"+namedAppendixHtml(students,categories));
   body.push("<h2>Список обучающихся группы</h2><ol>"+students.map((s)=>"<li>"+esc(s.full_name)+"</li>").join("")+"</ol>");
@@ -629,7 +630,9 @@ function buildAdminReport() {
     const cats=d.categories.filter((c)=>roster.some((s)=>s.id===c.student_id));
     body.push("<h3>"+esc(g.code)+" · "+esc(groupDepartment(g))+"</h3>");
     body.push("<p><b>Обучающиеся:</b> "+esc(roster.map((s)=>s.full_name).join("; ")||"Список не загружен")+"</p>");
-    const groupMetrics=d.passport.filter((p)=>p.group_id===g.id);\n    if(groupMetrics.length){body.push("<p><b>Агрегированные показатели социального паспорта:</b></p><table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody>"+groupMetrics.map((p)=>"<tr><td>"+esc(metricLabels[p.metric_code]||p.metric_code)+"</td><td>"+fmt(p.metric_value)+"</td></tr>").join("")+"</tbody></table>");}\n    body.push(namedAppendixHtml(roster,cats));
+    const groupMetrics=d.passport.filter((p)=>p.group_id===g.id);
+    if(groupMetrics.length){body.push("<p><b>Агрегированные показатели социального паспорта:</b></p><table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody>"+groupMetrics.map((p)=>"<tr><td>"+esc(metricLabels[p.metric_code]||p.metric_code)+"</td><td>"+fmt(p.metric_value)+"</td></tr>").join("")+"</tbody></table>");}
+    body.push(namedAppendixHtml(roster,cats));
   });
   return wrapDocument(body.join(""));
 }
