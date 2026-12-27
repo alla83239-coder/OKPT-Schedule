@@ -395,7 +395,7 @@ document.addEventListener('click',e=>{
   if(a==='modalClose')closeModal();
   if(a==='export')exportDoc();
   if(a==='print'){$('#printHost').innerHTML=`<div class="docsheet"><div class="doc">${docBody()}</div></div>`;window.print();}
-  if(a==='loadDemo'){ if(confirm('Заполнить все разделы примерным содержанием? Текущие данные будут заменены.')){S=demoState();save();gotoStep(1);toast('Демо-наполнение загружено — замените его реальными данными ОКПТ','ok');} }
+  if(a==='loadDemo'){ if(confirm('Заполнить все разделы примерным содержанием? Текущие данные будут заменены.')){S=demoState(spec());S.passport.departmentCode=programSync.context?.department_code||S.passport.departmentCode;S.passport.departmentName=programSync.context?.department_name||S.passport.departmentName;S.passport.specialtyName=spec().name;S.passport.spec=activeSpecIndex(spec().name);save();gotoStep(1);toast('Демо-наполнение загружено для выбранной профессии/специальности — замените его реальными данными ОКПТ','ok');} }
   if(a==='blank'){ if(confirm('Убрать всё вариативное содержание? В документе останется только инвариант Примерной программы.')){const keepOrg=S.passport.org, keepSpec=S.passport.spec; S=defaultState(); S.passport.org=keepOrg; S.passport.spec=keepSpec; save();gotoStep(1);toast('Вариативное содержание очищено','ok');} }
   if(a==='clearUklad'){ S.uklad.h1='';S.uklad.h2='';S.uklad.h3='';S.uklad.trads=[];S.uklad.units=[];S.uklad.colls=[];S.uklad.sports=[];S.uklad.partners=[]; save(); renderStep(); toast('Раздел «Уклад» очищен','ok'); }
   return;
