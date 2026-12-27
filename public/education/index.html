@@ -240,7 +240,7 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
 </div>
 <div class="panel no-print">
  <div class="section-head"><div><h3>Общая база и резервное копирование</h3><p class="muted">Планы и мероприятия групп синхронизируются через Supabase. JSON-файл позволяет сделать отдельную резервную копию или перенести черновики вручную.</p></div><span id="local-status" class="local-status"></span></div>
- <div class="local-tools"><button id="export-workspace" class="alt">Экспортировать черновики JSON</button><label class="ghost" style="margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer">Импортировать JSON<input id="import-workspace" type="file" accept=".json,application/json" style="display:none"></label><button id="clear-workspace" class="ghost">Очистить черновики этого браузера</button></div>
+ <div class="local-tools"><button id="export-workspace" class="alt">Экспортировать черновики JSON</button><label class="ghost" style="margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer">Импортировать JSON<input id="import-workspace" type="file" accept=".json,application/json" style="display:none"></label><button id="clear-workspace" class="ghost">Очистить локальный кеш</button></div>
 </div>
 <div class="bottom-note">ОКПТ · открытая демонстрация · сводные данные и обезличенные демо-планы хранятся в отдельной схеме okpt проекта Supabase · не вноси персональные сведения обучающихся</div>
 </div>
@@ -786,8 +786,33 @@ $('main').addEventListener('click',e=>{
 $('calendar-list').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-event]');if(edit){const event=edit.dataset.editEvent;const code=Object.keys(workspace).find(k=>(workspace[k].events||[]).some(x=>x.id===event));if(code){const g=getGroupByCode(code);if(g){$('filter-department').value=g.department_code;refreshFilters();$('filter-group').value=code;selectedGroup=g;switchRole('teacher');setView('events');editEvent(event);}}}});
 $('report-from').addEventListener('change',generateReport);$('report-to').addEventListener('change',generateReport);
 $('export-workspace').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(workspace,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='okpt-demo-workspace.json';a.click();URL.revokeObjectURL(url);});
-$('import-workspace').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Неверный формат файла');workspace={...workspace,...data};persistWorkspace();renderView();alert('Черновики импортированы.');}catch(err){alert('Не удалось импортировать файл: '+err.message);}e.target.value='';});
-$('clear-workspace').addEventListener('click',()=>{if(confirm('Очистить все планы и мероприятия, сохранённые в этом браузере?')){workspace={};persistWorkspace();renderView();}});
+$('import-workspace').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Неверный формат файла');
+  let imported=0;const stamp=new Date().toISOString();
+  Object.entries(data).forEach(([code,item])=>{
+   if(!getGroupByCode(code)||!item||typeof item!=='object')return;
+   workspace[code]={
+    plan:item.plan&&typeof item.plan==='object'&&!Array.isArray(item.plan)?item.plan:{},
+    events:Array.isArray(item.events)?item.events:[],
+    _updatedAt:stamp
+   };
+   queueRemoteWorkspaceSave(code);imported++;
+  });
+  if(!imported)throw new Error('В файле нет групп, соответствующих справочнику ОКПТ.');
+  persistWorkspace();renderView();
+  alert('Импортировано групп: '+imported+'. Изменения отправляются в общую базу Supabase.');
+ }catch(err){alert('Не удалось импортировать файл: '+err.message);}
+ e.target.value='';
+});
+$('clear-workspace').addEventListener('click',()=>{
+ if(!confirm('Очистить только локальную копию в этом браузере? Общие демо-планы в Supabase останутся нетронутыми.'))return;
+ workspace={};localStorage.removeItem(STORAGE_KEY);
+ $('local-status').textContent='Локальный кеш очищен · загружаю общие планы…';
+ loadRemoteWorkspaces().then(()=>renderView());
+});
 $('event-status').textContent='';
 let helpReturnView='overview';
 function openHelp(){
