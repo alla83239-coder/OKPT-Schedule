@@ -285,7 +285,7 @@ function step6(){
      <input class="inp" style="padding:6px 7px;font-size:11.5px" value="${esc(r.c)}" data-pl data-f="c" data-i="${i}">
      <input class="inp" style="padding:6px 7px;font-size:11.5px" value="${esc(r.t)}" data-pl data-f="t" data-i="${i}">
      <input class="inp" style="padding:6px 7px;font-size:11.5px" value="${esc(r.r)}" data-pl data-f="r" data-i="${i}">
-     ${programSync.embedded?'<button class="btn ghost sm" data-plToGroup="${i}" title="Передать мероприятие в план выбранной группы">В план группы</button>':''}
+     ${programSync.embedded&&programSync.context?.group_code?'<button class="btn ghost sm" data-plToGroup="${i}" title="Передать мероприятие в план выбранной группы">В план группы</button>':''}
      <button class="ibtn sm" data-plDel="${i}" title="Удалить строку">${ic('x')}</button>
     </div>`).join(''):'<div style="padding:10px 16px;font-size:12px;color:var(--mut);font-style:italic">Мероприятий нет</div>'}
   </div>`;}).join('')}`;
