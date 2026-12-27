@@ -134,6 +134,15 @@
         <div id="admin-kpis" class="stats-grid"></div>
         <div id="admin-prevention" class="panel"></div>
         <div id="admin-groups" class="panel"></div>
+        <div class="panel">
+          <div class="section-title"><div><h3>Доступ сотрудников</h3><p class="muted">Приглашения отправляются на рабочую почту. Права берутся из утверждённой карточки сотрудника.</p></div></div>
+          <div id="staff-invite-list" class="table-wrap"></div>
+          <form id="staff-invite-form" class="form-grid">
+            <div><label for="staff-select">Сотрудник из реестра</label><select id="staff-select" required></select></div>
+            <div><label for="staff-email">Рабочая электронная почта</label><input id="staff-email" type="email" required></div>
+            <div class="full"><button type="submit" class="btn primary">Отправить приглашение</button><span id="staff-invite-status" class="muted"></span></div>
+          </form>
+        </div>
       </section>
       <div id="app-message" class="notice hidden" role="status"></div>
       <p class="footnote">Закрытый контур ОКПТ. Не размещай сведения, не относящиеся к воспитательному сопровождению. Доступ и действия журналируются.</p>
