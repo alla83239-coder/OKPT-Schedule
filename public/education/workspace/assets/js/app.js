@@ -569,7 +569,7 @@ function buildGroupReport() {
   body.push("<table><thead><tr><th>№</th><th>Дата</th><th>Направление</th><th>Наименование</th><th>Участники</th><th>Результат</th></tr></thead><tbody>"+
     visibleEvents.map((e,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(e.date||"—")+"</td><td>"+esc(e.kind||"—")+"</td><td>"+esc(e.title||"—")+"</td><td>"+esc((e.participantIds||[]).map(fullStudentName).join(", ")||e.participantsLabel||"Группа")+"</td><td>"+esc(e.result||"—")+"</td></tr>").join("")+
     "</tbody></table>");
-  body.push("<h2>Содержание рабочего плана по 14 главам</h2>"+chapters.map((chapter,index)=>{const vals=(chapter[1]||[]).map(([key,label])=>workspacePlan[index]?.[key]?"<p><b>"+esc(label)+":</b> "+esc(workspacePlan[index][key]).replace(/\\n/g,"<br>")+"</p>":"").join("");return "<h3>"+(index+1)+". "+esc(chapter[0])+"</h3>"+vals+(index===10?passportAppendixHtml()+rosterAppendixHtml():"");}).join(""));
+  body.push("<h2>Содержание рабочего плана по 14 главам</h2>"+chapters.map((chapter,index)=>{const vals=(chapter[1]||[]).map(([key,label])=>workspacePlan[index]?.[key]?"<p><b>"+esc(label)+":</b> "+esc(workspacePlan[index][key]).replace(/\\n/g,"<br>")+"</p>":"").join("");return "<h3>"+(index+1)+". "+esc(chapter[0])+"</h3>"+vals+(index===10?passportAppendixHtml():"");}).join(""));
   body.push("<h2>Социальный паспорт группы</h2><table><thead><tr><th>Показатель</th><th>Количество</th></tr></thead><tbody>"+
     passport.map((p)=>"<tr><td>"+esc(metricLabels[p.metric_code]||p.metric_code)+"</td><td>"+fmt(p.metric_value)+"</td></tr>").join("")+"</tbody></table>");
   body.push("<h2>Поимённые приложения к социальному паспорту</h2>"+namedAppendixHtml(students,categories));
