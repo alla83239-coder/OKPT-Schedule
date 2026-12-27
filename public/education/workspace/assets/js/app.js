@@ -308,13 +308,27 @@ function renderPassport() {
   $("passport-named").innerHTML = '<h4>Поимённые приложения социального паспорта</h4>' +
     Object.entries(groups).sort((a,b) => (categoryLabels[a[0]]||a[0]).localeCompare(categoryLabels[b[0]]||b[0],"ru")).map(([code,items]) =>
       '<div class="category-group"><h4>'+esc(categoryLabels[code]||code)+' · '+items.length+'</h4><div class="name-list">'+
-      items.map((c) => '<span class="name-chip">'+esc(fullStudentName(c.student_id))+(c.is_verified ? " ✓" : "")+'</span>').join("")+
+      items.map((c) => '<span class="name-chip-wrap"><span class="name-chip">'+esc(fullStudentName(c.student_id))+(c.is_verified ? " · подтверждено" : " · требует проверки")+'</span>'+(canEditRoster(profileRole())?'<button type="button" class="mini-button" data-verify-category="'+c.id+'" data-verified="'+c.is_verified+'">'+(c.is_verified?"Снять подтверждение":"Подтвердить")+'</button>':"")+'</span>').join("")+
       '</div></div>'
     ).join("");
 }
 function groupBy(array, keyFn) {
   return array.reduce((obj,item) => {const k=keyFn(item);(obj[k] ||= []).push(item);return obj;},{});
 }
+
+$("passport-named").addEventListener("click",async (e)=>{
+  const button=e.target.closest("[data-verify-category]");
+  if(!button||!canEditRoster(profileRole()))return;
+  const verified=button.dataset.verified==="true";
+  try{
+    const {error}=await db.schema("okpt").from("student_categories").update({
+      is_verified:!verified,verified_by:!verified?profile.id:null,updated_at:new Date().toISOString()
+    }).eq("id",button.dataset.verifyCategory);
+    if(error)throw error;
+    await loadSelectedGroup();
+    setMessage("app-message",!verified?"Категория подтверждена.":"Подтверждение снято.");
+  }catch(error){setMessage("app-message",error.message||"Не удалось изменить подтверждение.",true);}
+});
 
 function renderPlan() {
   const editable = canEditPlan(profileRole());
