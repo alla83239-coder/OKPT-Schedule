@@ -245,12 +245,76 @@ let snapshot=null, role='admin', view='overview', selectedGroup=null, chapterInd
 const STORAGE_KEY='okpt_open_demo_workspace_v3';
 function loadWorkspace(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');}catch(e){return {};}}
 let workspace=loadWorkspace();
-function persistWorkspace(){localStorage.setItem(STORAGE_KEY,JSON.stringify(workspace));$('local-status').textContent='Черновики сохранены в этом браузере';$('plan-save-status').textContent='Сохранено локально · '+new Date().toLocaleTimeString('ru-RU');}
+let remoteWorkspaceSaveTimer=0,remoteWorkspaceSaving=false,remoteWorkspaceQueued=false;
+function persistWorkspace(){
+ const stamp=new Date().toISOString();
+ if(selectedGroup){
+  const current=workspace[selectedGroup.code]||(workspace[selectedGroup.code]={plan:{},events:[]});
+  current._updatedAt=stamp;
+ }
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(workspace));
+ $('local-status').textContent='Локально сохранено · синхронизация с общей базой…';
+ $('plan-save-status').textContent='Сохранено · '+new Date().toLocaleTimeString('ru-RU');
+ if(selectedGroup)queueRemoteWorkspaceSave();
+}
+function queueRemoteWorkspaceSave(){
+ clearTimeout(remoteWorkspaceSaveTimer);
+ remoteWorkspaceSaveTimer=setTimeout(saveRemoteWorkspace,900);
+}
+async function saveRemoteWorkspace(){
+ if(!selectedGroup)return;
+ if(remoteWorkspaceSaving){remoteWorkspaceQueued=true;return;}
+ remoteWorkspaceSaving=true;
+ const code=selectedGroup.code;
+ const payload=JSON.parse(JSON.stringify(workspace[code]||{plan:{},events:[]}));
+ try{
+  const {data,error}=await sb.schema('public').rpc('okpt_demo_save_group_workspace',{p_group_code:code,p_plan_data:payload});
+  if(error)throw error;
+  const stamp=data?.updated_at||new Date().toISOString();
+  if(workspace[code])workspace[code]._updatedAt=stamp;
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(workspace));
+  $('local-status').textContent='Общий демо-план сохранён в Supabase · '+code;
+  $('plan-save-status').textContent='Общая база · '+new Date(stamp).toLocaleTimeString('ru-RU');
+ }catch(e){
+  $('local-status').textContent='Не удалось синхронизировать общий план: '+(e.message||'ошибка Supabase');
+ }
+ finally{
+  remoteWorkspaceSaving=false;
+  if(remoteWorkspaceQueued){remoteWorkspaceQueued=false;queueRemoteWorkspaceSave();}
+ }
+}
+async function loadRemoteWorkspaces(){
+ try{
+  const {data,error}=await sb.schema('public').rpc('okpt_demo_get_group_workspaces');
+  if(error)throw error;
+  let changed=false,needsUpload=[];
+  (data||[]).forEach(item=>{
+   if(!item?.group_code||!item.plan_data)return;
+   const code=item.group_code, remoteTime=new Date(item.updated_at||item.plan_data.updatedAt||0).getTime();
+   const local=workspace[code],localTime=local?new Date(local._updatedAt||0).getTime():0;
+   if(!local||remoteTime>localTime){
+    workspace[code]={plan:item.plan_data.plan||{},events:item.plan_data.events||[],_updatedAt:item.updated_at||item.plan_data.updatedAt||new Date().toISOString()};
+    changed=true;
+   }else if(localTime>remoteTime){needsUpload.push(code);}
+  });
+  if(changed)localStorage.setItem(STORAGE_KEY,JSON.stringify(workspace));
+  if(needsUpload.includes(selectedGroup?.code))queueRemoteWorkspaceSave();
+  if(selectedGroup && workspace[selectedGroup.code]){
+   $('local-status').textContent='Общие демо-планы загружены из Supabase';
+  }
+ }catch(e){
+  $('local-status').textContent='Общая база планов временно недоступна · '+(e.message||'');
+ }
+}
 function emptyGroupData(){return {plan:{},events:[]};}
 function groupData(){if(!selectedGroup)return emptyGroupData();if(!workspace[selectedGroup.code])workspace[selectedGroup.code]=emptyGroupData();return workspace[selectedGroup.code];}
 function card(label,value,note){return '<div class="stat"><span>'+esc(label)+'</span><strong>'+esc(nfmt(value))+'</strong><small>'+esc(note||'')+'</small></div>';}
 function setStatus(id,text,cls='local-status'){const e=$(id);if(e){e.textContent=text;e.className=cls;}}
-function selectedGroups(){if(!snapshot)return [];const dep=$('filter-department').value,leader=$('filter-leader').value,specialty=$('filter-specialty').value,code=$('filter-group').value,q=$('filter-search').value.trim().toLocaleLowerCase('ru');return snapshot.groups.filter(g=>(!dep||g.department_code===dep)&&(!leader||g.class_leader_name===leader)&&(!specialty||g.specialty===specialty)&&(!code||g.code===code)&&(!q||(g.code+' '+g.specialty+' '+g.department_name+' '+(g.class_leader_name||'')).toLocaleLowerCase('ru').includes(q)));}
+function selectedGroups(){
+ if(!snapshot)return [];
+ const dep=$('filter-department').value,leader=$('filter-leader').value,specialty=$('filter-specialty').value,code=$('filter-group').value,q=$('filter-search').value.trim().toLocaleLowerCase('ru');
+ return snapshot.groups.filter(g=>(!dep||g.department_code===dep)&&(!leader||g.class_leader_name===leader)&&(!specialty||g.specialty===specialty)&&(!code||g.code===code)&&(!q||(g.code+' '+g.specialty+' '+g.department_name+' '+(g.class_leader_name||'')).toLocaleLowerCase('ru').includes(q)));
+}
 function getGroupByCode(code){return (snapshot&&snapshot.groups||[]).find(g=>g.code===code)||null;}
 function refreshFilters(){
  const dep=$('filter-department'),leader=$('filter-leader'),specialty=$('filter-specialty'),group=$('filter-group');
@@ -273,6 +337,69 @@ function refreshFilters(){
  else if(role==='teacher'){selectedGroup=groupScope[0]||null;if(selectedGroup)group.value=selectedGroup.code;}
  else if(selectedGroup&&!groupScope.some(g=>g.code===selectedGroup.code)){selectedGroup=null;}
 }
+function currentRpvContext(){
+ const groupCode=$('filter-group').value;
+ const group=groupCode?getGroupByCode(groupCode):null;
+ const departmentCode=group?.department_code||$('filter-department').value;
+ const specialtyName=group?.specialty||$('filter-specialty').value;
+ if(!departmentCode||!specialtyName)return null;
+ const department=(snapshot.departments||[]).find(d=>d.code===departmentCode);
+ const specialties=Array.from(new Set((snapshot.groups||[]).filter(g=>g.department_code===departmentCode).map(g=>g.specialty).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'ru')).map(name=>({name}));
+ return {
+  department_code:departmentCode,department_name:group?.department_name||department?.name||'',
+  specialty_name:specialtyName,specialties,group_code:group?.code||'',
+  class_leader_name:group?.class_leader_name||'',academic_year:'2026-2027'
+ };
+}
+let rpvFrameLoaded=false;
+function sendRpvContext(){
+ const frame=$('rpv-frame');if(!frame||!frame.contentWindow||!rpvFrameLoaded)return;
+ const context=currentRpvContext();
+ if(!context){
+  $('rpv-context-label').textContent='Для открытия программы выбери отделение и профессию/специальность в фильтрах сверху.';
+  $('rpv-sync-tag').textContent='Нужны фильтры';return;
+ }
+ $('rpv-context-label').textContent=context.department_name+' · '+context.specialty_name+(context.group_code?' · группа '+context.group_code:' · общая программа отделения');
+ $('rpv-sync-tag').textContent='Контекст передан';
+ frame.contentWindow.postMessage({type:'OKPT_RPV_CONTEXT',context},location.origin);
+}
+function renderRpv(){sendRpvContext();}
+function importRpvPlanEntry(entry){
+ const code=entry?.groupCode||$('filter-group').value;
+ const g=getGroupByCode(code);
+ if(!g){alert('Для передачи мероприятия сначала выбери конкретную учебную группу в фильтре «Учебная группа».');return;}
+ selectedGroup=g;
+ $('filter-department').value=g.department_code;
+ $('filter-specialty').value=g.specialty;
+ refreshFilters();
+ $('filter-group').value=g.code;
+ const data=groupData();data.events=data.events||[];
+ const id=(crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now());
+ data.events.push({
+  id,recordType:'Мероприятие из РПВ',kind:'Воспитательное мероприятие',
+  title:entry.title||'Мероприятие из рабочей программы',date:'',
+  time:'',place:'',format:'Очная',
+  participants:'leader_group',participantsLabel:'Классный руководитель и вся учебная группа',
+  participantNames:'',
+  timing:entry.timing||'',responsible:entry.responsible||'',
+  goal:'Мероприятие перенесено из общей РПВ. Плановый срок: '+(entry.timing||'уточнить')+'. Ответственные: '+(entry.responsible||'уточнить')+'.',
+  result:'',groupCode:g.code,department:g.department_name,chapterIndex:2,source:'rpv',
+  updatedAt:new Date().toISOString()
+ });
+ chapterIndex=2;
+ if(role!=='teacher')switchRole('teacher');
+ persistWorkspace();setView('plan');
+ $('chapter-select').value='2';renderChapter();
+ alert('Мероприятие добавлено в план группы '+g.code+'. Укажи точную дату проведения и при необходимости уточни состав участников.');
+}
+const rpvFrame=$('rpv-frame');
+if(rpvFrame)rpvFrame.addEventListener('load',()=>{rpvFrameLoaded=true;sendRpvContext();});
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==rpvFrame?.contentWindow)return;
+ if(e.data?.type==='OKPT_RPV_REQUEST_CONTEXT')sendRpvContext();
+ if(e.data?.type==='OKPT_RPV_ADD_PLAN_ENTRY')importRpvPlanEntry(e.data.entry||{});
+});
+window.addEventListener('focus',()=>{if(snapshot)loadRemoteWorkspaces();});
 function passportHtml(g,open=false){
  const rows=g.social_passport||[];
  if(!rows.length)return '<div class="empty">Показатели социального паспорта не загружены.</div>';
