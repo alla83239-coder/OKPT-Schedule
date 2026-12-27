@@ -122,6 +122,13 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
   </div>
   <div class="rpv-frame-wrap"><iframe id="rpv-frame" title="Конструктор рабочей программы воспитания" src="./program-constructor/?embedded=1" loading="lazy" referrerpolicy="same-origin"></iframe></div>
  </section>
+ <section id="view-workspace" class="view">
+  <div class="section-head"><div><h2>Закрытый рабочий кабинет</h2><p class="muted">Поимённые социальные паспорта, список группы, защищённый план, профилактическая работа и отчёты сотрудников.</p></div><span class="tag">Требуется персональный вход</span></div>
+  <div class="notice">Публичная демонстрация и закрытая рабочая база разделены. Для просмотра ФИО и индивидуальных записей войди в кабинет по учётной записи, выданной администратором. Переключатель ролей на этой странице не предоставляет доступ к персональным данным.</div>
+  <div style="width:100%;height:min(1100px,calc(100vh - 210px));min-height:720px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff">
+   <iframe src="./workspace/" title="Защищённый кабинет сотрудников ОКПТ" loading="lazy" referrerpolicy="same-origin" style="width:100%;height:100%;border:0"></iframe>
+  </div>
+ </section>
  <section id="view-admin-data" class="view"><div class="notice">Выбери раздел в меню администратора.</div></section>
 </main>
 <div id="help-modal" class="help-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
@@ -658,8 +665,8 @@ function setView(next){
  renderView();
 }
 function buildNav(){
- const admin=[['overview','Обзор'],['departments','Отделения'],['groups','Группы'],['teachers','Классные руководители'],['passports','Социальные паспорта'],['calendar','Календарь'],['rpv','Конструктор РПВ']];
- const teacher=[['my-group','Моя группа'],['plan','План · 14 глав'],['events','Мероприятия'],['calendar','Календарь'],['passports','Социальный паспорт'],['report','Отчёт'],['rpv','Конструктор РПВ']];
+ const admin=[['overview','Обзор'],['departments','Отделения'],['groups','Группы'],['teachers','Классные руководители'],['passports','Социальные паспорта'],['calendar','Календарь'],['workspace','Закрытый кабинет'],['rpv','Конструктор РПВ']];
+ const teacher=[['my-group','Моя группа'],['plan','План · 14 глав'],['events','Мероприятия'],['calendar','Календарь'],['passports','Социальный паспорт'],['report','Отчёт'],['workspace','Закрытый кабинет'],['rpv','Конструктор РПВ']];
  const items=role==='admin'?admin:teacher;
  $('main-nav').innerHTML=items.map(x=>'<button data-view="'+x[0]+'">'+x[1]+'</button>').join('');
  $('main-nav').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
