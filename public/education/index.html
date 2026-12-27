@@ -177,7 +177,9 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
     <li>В фильтрах выбери отделение и профессию/специальность. Список формируется по активным учебным группам колледжа.</li>
     <li>Открой <b>«Конструктор РПВ»</b>. Восемь экранных шагов и банки мероприятий будут работать в контексте выбранного отделения и специальности.</li>
     <li>Программа сохраняется в общей базе Supabase. Статус и номер версии отображаются в верхней части конструктора. При изменении программы в другом окне появится предупреждение о конфликте версий.</li>
-    <li>В календарном плане нажми <b>«В план группы»</b> напротив мероприятия — для этого должна быть выбрана конкретная учебная группа. Переданное мероприятие появится в главе 3 плана группы; классный руководитель уточнит точную дату.</li>
+    <li>Для отдельного события можно нажать <b>«В план группы»</b> напротив строки календаря — оно попадёт в главу 3.</li>
+    <li>Чтобы связать всю методическую основу, выбери конкретную группу того же отделения и специальности и нажми <b>«Применить основу РПВ к плану группы»</b>. В групповой план перейдут цель, задачи, направления, целевые ориентиры, содержание модулей, уклад, партнёры и календарные записи.</li>
+    <li>Уже заполненные куратором поля не перезаписываются. После переноса открой план группы, проверь разделы и уточни даты, формат, место и состав участников календарных записей.</li>
    </ol><button class="small" data-help-go="rpv" data-help-role="admin">Открыть конструктор РПВ</button></details>
   </div>
   <div id="help-teacher" class="help-body hidden" role="tabpanel">
@@ -229,8 +231,9 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
    <details><summary>7. Конструктор РПВ и мероприятия из общей программы</summary><ol>
     <li>Выбери своё отделение, специальность и конкретную группу в фильтрах сверху.</li>
     <li>Перейди на экран <b>«Конструктор РПВ»</b>. Он уже откроется с выбранным отделением и специальностью; выбрать другое направление можно через фильтры основного кабинета.</li>
-    <li>Просматривай общую рабочую программу и её календарный план. Кнопка <b>«В план группы»</b> переносит подходящее мероприятие в главу 3 плана выбранной группы.</li>
-    <li>После переноса вернись в <b>«План · 14 глав»</b>, открой главу 3 и укажи точную дату, время, место и состав участников. При необходимости измени содержание и результат.</li>
+    <li>Просматривай общую рабочую программу и её календарный план. Для одного мероприятия можешь использовать <b>«В план группы»</b>.</li>
+    <li>Чтобы связать программу целиком, нажми <b>«Применить основу РПВ к плану группы»</b>. Цель, задачи, направления, ориентиры, модули, уклад и календарный план будут связаны с 14-главным планом твоей группы.</li>
+    <li>Перенесённые календарные записи появятся в главе 3. Уточни дату, время, место, формат, участников и результат. Вручную заполненные поля не заменяются данными РПВ.</li>
     <li>Общая программа сохраняется отдельно по отделению и специальности; план и мероприятия группы — отдельно по учебной группе. Поэтому изменение общей РПВ само по себе не перезаписывает уже сформированные планы групп.</li>
    </ol><button class="small" data-help-go="rpv" data-help-role="teacher">Открыть конструктор РПВ</button></details>
    <details><summary>8. Важные ограничения открытой демонстрации</summary><ul>
@@ -471,6 +474,14 @@ function importRpvBasis(basis){
  data.plan[3]=data.plan[3]||{};
  const partners=(basis.uklad?.partners||[]).filter(Boolean);
  if(!String(data.plan[3].partners||'').trim())data.plan[3].partners=partners.map(x=>'• '+x).join('\n');
+ const ukladLines=[
+  (basis.uklad?.traditions||[]).length?'Традиции колледжа:\n'+basis.uklad.traditions.map(x=>'• '+x).join('\n'):'',
+  (basis.uklad?.units||[]).length?'Подразделения и пространства:\n'+basis.uklad.units.map(x=>'• '+x).join('\n'):'',
+  (basis.uklad?.collectives||[]).length?'Творческие коллективы и объединения:\n'+basis.uklad.collectives.map(x=>'• '+x).join('\n'):'',
+  (basis.uklad?.sports||[]).length?'Спортивные секции и пространства:\n'+basis.uklad.sports.map(x=>'• '+x).join('\n'):''
+ ].filter(Boolean);
+ data.plan[8]=data.plan[8]||{};
+ if(!String(data.plan[8].culture||'').trim()&&ukladLines.length)data.plan[8].culture=ukladLines.join('\n\n');
  const moduleLines=(basis.modules||[]).map(m=>{
   const parts=['Модуль: '+(m.title||m.code||'')];
   if((m.base||[]).length)parts.push('Базовое содержание:\n'+m.base.map(x=>'• '+x).join('\n'));
@@ -818,6 +829,10 @@ function renderChapter(){
    '<p><b>Направления воспитания:</b><br>'+esc((basis.directions||[]).map(x=>x.name).join('; '))+'</p>'+
    '<p><b>Целевые ориентиры (инвариантные и вариативные):</b><br>'+esc((basis.targetOrientations||[]).map(x=>(x.direction?x.direction+': ':'')+x.text+(x.invariant?' [инвариант]':' [вариативный]')).join('\n')||'Не добавлены')+'</p>'+
    '<p><b>Организационный уклад:</b><br>'+esc([basis.uklad?.description1,basis.uklad?.description2,basis.uklad?.description3].filter(Boolean).join('\n\n')||'Не заполнен')+'</p>'+
+   '<p><b>Традиции колледжа:</b><br>'+esc((basis.uklad?.traditions||[]).join('\n')||'Не указаны')+'</p>'+
+   '<p><b>Подразделения и пространства:</b><br>'+esc((basis.uklad?.units||[]).join('\n')||'Не указаны')+'</p>'+
+   '<p><b>Творческие коллективы:</b><br>'+esc((basis.uklad?.collectives||[]).join('\n')||'Не указаны')+'</p>'+
+   '<p><b>Спортивные секции:</b><br>'+esc((basis.uklad?.sports||[]).join('\n')||'Не указаны')+'</p>'+
    '<p><b>Социальные партнёры:</b><br>'+esc((basis.uklad?.partners||[]).join('\n')||'Не указаны')+'</p>'+
    '<p><b>Основные модули:</b></p>'+
    (basis.modules||[]).map(x=>'<details><summary>'+esc(x.title||x.code)+' · базовых: '+(x.base||[]).length+' · дополнительных: '+(x.additional||[]).length+'</summary>'+
@@ -861,6 +876,10 @@ function planDocumentHtml(g){
   body+='<p><b>Направления воспитания:</b><br>'+esc((linkedBasis.directions||[]).map(x=>x.name).join('; ')).replace(/\n/g,'<br>')+'</p>';
   body+='<p><b>Целевые ориентиры:</b><br>'+esc((linkedBasis.targetOrientations||[]).map(x=>(x.direction?x.direction+': ':'')+x.text+(x.invariant?' [инвариант]':' [вариативный]')).join('\n')||'Не добавлены').replace(/\n/g,'<br>')+'</p>';
   body+='<h3>Уклад организации</h3><p>'+esc([linkedBasis.uklad?.description1,linkedBasis.uklad?.description2,linkedBasis.uklad?.description3].filter(Boolean).join('\n\n')||'Не заполнен').replace(/\n/g,'<br>')+'</p>';
+  body+='<p><b>Традиции колледжа:</b><br>'+esc((linkedBasis.uklad?.traditions||[]).join('\n')||'Не указаны').replace(/\n/g,'<br>')+'</p>';
+  body+='<p><b>Подразделения и пространства:</b><br>'+esc((linkedBasis.uklad?.units||[]).join('\n')||'Не указаны').replace(/\n/g,'<br>')+'</p>';
+  body+='<p><b>Творческие коллективы:</b><br>'+esc((linkedBasis.uklad?.collectives||[]).join('\n')||'Не указаны').replace(/\n/g,'<br>')+'</p>';
+  body+='<p><b>Спортивные секции:</b><br>'+esc((linkedBasis.uklad?.sports||[]).join('\n')||'Не указаны').replace(/\n/g,'<br>')+'</p>';
   body+='<p><b>Социальные партнёры:</b><br>'+esc((linkedBasis.uklad?.partners||[]).join('\n')||'Не указаны').replace(/\n/g,'<br>')+'</p>';
   body+='<h3>Содержание воспитательных модулей</h3>';
   body+=(linkedBasis.modules||[]).map(x=>'<h4>'+esc(x.title||x.code)+'</h4><p><b>Инвариантное содержание:</b><br>'+esc((x.base||[]).join('\n')||'—').replace(/\n/g,'<br>')+'</p><p><b>Дополнительное содержание:</b><br>'+esc((x.additional||[]).join('\n')||'Не добавлено').replace(/\n/g,'<br>')+'</p>').join('');
