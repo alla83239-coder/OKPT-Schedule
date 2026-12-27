@@ -145,26 +145,3 @@ function step2(){
  ${chipBlock('Физкультурно-оздоровительная деятельность',SPORTS_BANK,u.sports,'sports','Название спортивного объединения')}
  ${chipBlock('Социальные партнёры',PARTNERS_BANK,u.partners,'partners','Название партнёра')}`;
 }
-/* ---------- Шаг 3 ---------- */
-function step3(){
- const groups=DIRS.map(d=>({d,items:VARCO_BANK.filter(x=>x[0]===d.k)}));
- return secHead('Шаг 3 · Раздел 1','Целевой раздел','Инвариантные цель, задачи и направления включаются в программу автоматически. Вариативные целевые ориентиры вы выбираете из банка или формулируете самостоятельно, привязывая к общим компетенциям.')+`
- <div class="card"><header><h4>Цель и задачи воспитания</h4><span class="tag">Инвариант Примерной РПВ</span></header><div class="pad"><p>${GOAL}</p><ol>${TASKS.map(t=>`<li>${t}</li>`).join('')}</ol></div></div>
- <div class="card"><header><h4>Направления воспитания</h4><span class="tag">8 направлений</span></header><div class="pad">${DIRS.map(d=>`<div class="direction"><b>${d.n}</b><p>${d.d}</p></div>`).join('')}</div></div>
- <div class="card"><header><h4>Вариативные целевые ориентиры</h4><button class="btn gold" data-vcoAdd="civil">${ic('plus')} Добавить ориентир</button></header><div class="pad">
-  <p class="hint">Выберите ориентиры из банка по направлениям или сформулируйте собственные. В документ попадут только добавленные и отмеченные ориентиры.</p>
-  ${S.vco.map((v,i)=>`<div class="vco-row"><div class="vco-head"><b>ЦО(В) ${i+1}</b><button class="ibtn" data-vcoDel="${i}" title="Удалить">${ic('trash')}</button></div><textarea class="area" data-vco="1" data-i="${i}" rows="2">${esc(substSpec(v.t))}</textarea><div class="vco-actions"><button class="btn ghost" data-vcoOK="${i}">Общие компетенции (${v.oks.length})</button></div></div>`).join('')}
-  <div class="bank-head"><b>Банк целевых ориентиров</b><span class="muted">нажмите «Добавить» в нужном направлении</span></div>
-  ${groups.map(g=>`<div class="bank-group"><div class="bank-name">${g.d.n}</div><div class="bank-list">${g.items.map((it,j)=>`<button class="bank-item" data-vcobank="${VARCO_BANK.indexOf(it)}">${ic('plus')} ${esc(substSpec(it[1]))}</button>`).join('')||'<span class="muted">Нет примеров для направления</span>'}</div></div>`).join('')}
- </div></div>`;
-}
-
-/* ---------- Шаг 4 ---------- */
-function step4(){
- return secHead('Шаг 4 · Раздел 2.2','Воспитательные модули','В каждом инвариантном модуле уже включён обязательный потенциал. Дополнительное содержание можно выбрать из банка или добавить самостоятельно. Отметьте только то, что реально реализуется в колледже.')+MODULES.map((m,i)=>`<div class="card"><header><h4>Модуль ${i+1}. ${m.n}</h4><span class="cnt">${S.mods[m.k].length} добавлено</span></header><div class="pad"><p class="muted">${m.desc}</p><div class="base-list">${m.base.map(x=>`<div class="base-item">${ic('check')} ${x}</div>`).join('')}</div>
-  <div class="subh">Дополнительное содержание ОКПТ</div>
-  ${S.mods[m.k].map((x,j)=>`<div class="edit-row"><textarea class="area" data-mx="1" data-m="${m.k}" data-i="${j}" rows="2">${esc(x)}</textarea><button class="ibtn" data-mDel="${j}" data-m="${m.k}">${ic('trash')}</button></div>`).join('')}
-  <div class="bank-list">${m.bank.map((x,j)=>`<button class="bank-item" data-mBank="1" data-m="${m.k}" data-b="${j}">${ic('plus')} ${esc(substSpec(x))}</button>`).join('')}</div>
-  <button class="btn ghost" data-mAdd="${m.k}">${ic('plus')} Свой пункт</button></div></div>`).join('')+
- EXTRA_MODS.map(m=>`<div class="card"><header><h4>${m.n}</h4><label class="switch"><input type="checkbox" data-extraOn="1" data-extraon="${m.k}" ${S.extras[m.k].on?'checked':''}><span></span></label></header><div class="pad"><label class="field"><span class="lbl">Цель</span><textarea class="area" data-extraF="1" data-k="${m.k}" data-extraf="goal" rows="2">${esc(S.extras[m.k].goal)}</textarea></label><label class="field"><span class="lbl">Содержание</span><textarea class="area" data-extraF="1" data-k="${m.k}" data-extraf="content" rows="3">${esc(S.extras[m.k].content)}</textarea></label></div></div>`).join('');
-}
