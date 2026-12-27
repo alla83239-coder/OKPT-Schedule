@@ -414,3 +414,116 @@ function step8(){
 
 /* ================= ДОКУМЕНТ ================= */
 function docBody(){ return buildDocumentBody(S,{esc,fmtDate,spec,specRef,substSpec}); }
+function exportDoc(){
+ const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Рабочая программа воспитания</title><style>
+ body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.45}
+ .org{text-align:center;font-weight:bold;margin-bottom:26px}.title{text-align:center;font-weight:bold;font-size:1.15em;margin:26px 0 6px;text-transform:uppercase}
+ .subtitle{text-align:center;margin-bottom:26px}h2{font-size:1em;font-weight:bold;margin:20px 0 8px;text-transform:uppercase}
+ h3{font-size:1em;font-weight:bold;margin:16px 0 6px}h4{font-size:1em;font-weight:bold;margin:12px 0 4px}
+ p{text-align:justify;text-indent:1.1cm;margin-bottom:6px}ul,ol{margin:6px 0 8px 1.5cm}li{margin-bottom:3px}
+ table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.95em}th,td{border:1px solid #000;padding:4px 8px;vertical-align:top}th{background:#eee;font-weight:bold;text-align:center}
+ .sig{margin-top:28px;line-height:2}.small{font-size:.75em;color:#555;text-align:center;margin-top:26px}
+ .toc div{display:flex;gap:8px}.toc .dots{flex:1;border-bottom:1px dotted #000}
+ </style></head><body>${docBody()}</body></html>`;
+ const blob=new Blob(['\ufeff'+html],{type:'application/msword'});
+ const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+ a.download=`РПВ_${spec().code.replace(/\./g,'_')}_${S.passport.y1}-${S.passport.y2}.doc`; a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ toast(`Документ собран из ${S.vco.length} ЦО(В) и ${S.plan.length} мероприятий плана`,'ok');
+}
+
+/* ================= ОБРАБОТЧИКИ ================= */
+document.addEventListener('click',e=>{
+ const go=e.target.closest('[data-goto]'); if(go){gotoStep(+go.dataset.goto);return;}
+ const g=e.target.closest('[data-gact]');
+ if(g){ const a=g.dataset.gact;
+  if(a==='modalClose')closeModal();
+  if(a==='export')exportDoc();
+  if(a==='print'){$('#printHost').innerHTML=`<div class="docsheet"><div class="doc">${docBody()}</div></div>`;window.print();}
+  if(a==='loadDemo'){ if(confirm('Заполнить все разделы примерным содержанием? Текущие данные будут заменены.')){S=demoState();save();gotoStep(1);toast('Демо-наполнение загружено — замените его реальными данными ОКПТ','ok');} }
+  if(a==='blank'){ if(confirm('Убрать всё вариативное содержание? В документе останется только инвариант Примерной программы.')){const keepOrg=S.passport.org, keepSpec=S.passport.spec; S=defaultState(); S.passport.org=keepOrg; S.passport.spec=keepSpec; save();gotoStep(1);toast('Вариативное содержание очищено','ok');} }
+  if(a==='clearUklad'){ S.uklad.h1='';S.uklad.h2='';S.uklad.h3='';S.uklad.trads=[];S.uklad.units=[];S.uklad.colls=[];S.uklad.sports=[];S.uklad.partners=[]; save(); renderStep(); toast('Раздел «Уклад» очищен','ok'); }
+  return;
+ }
+ const chip=e.target.closest('[data-chip]');
+ if(chip){ const k=chip.dataset.chip, v=chip.dataset.v, arr=S.uklad[k];
+  const i=arr.indexOf(v); i<0?arr.push(v):arr.splice(i,1); chip.classList.toggle('on'); save(); return; }
+ const chipAdd=e.target.closest('[data-chipAdd]');
+ if(chipAdd){ const v=prompt(chipAdd.dataset.ph); if(v&&v.trim()){S.uklad[chipAdd.dataset.chipadd].push(v.trim());save();renderStep();} return; }
+ const vcoAdd=e.target.closest('[data-vcoAdd]');
+ if(vcoAdd){ S.vco.push({d:vcoAdd.dataset.vcoadd,t:'',oks:[]}); save(); renderStep(); return; }
+ const vcoDel=e.target.closest('[data-vcoDel]');
+ if(vcoDel){ S.vco.splice(+vcoDel.dataset.vcodel,1); save(); renderStep(); updateFoot(); toast('Ориентир удалён — пример вернулся в банк'); return; }
+ const vcoOK=e.target.closest('[data-vcoOK]');
+ if(vcoOK){ const i=+vcoOK.dataset.vcook, c=S.vco[i];
+  openModal(`<header><h4>Общие компетенции — ЦО(В) ${i+1}</h4><button class="ibtn" style="margin-left:auto;border-color:rgba(255,255,255,.3);color:#fff;background:transparent" data-gact="modalClose">${ic('x')}</button></header>
+   <div class="body"><div class="chips">${OKS.map((o,oi)=>{const n=oi+1;return `<button class="chip ${c.oks.includes(n)?'on':''}" data-okT="${i}" data-n="${n}" style="max-width:100%"><b>ОК ${String(n).padStart(2,'0')}</b>&nbsp;${o}</button>`;}).join('')}</div>
+   <div style="text-align:right;margin-top:14px"><button class="btn pri" data-gact="modalClose">Готово</button></div></div>`);
+  return; }
+ const okT=e.target.closest('[data-okT]');
+ if(okT){ const i=+okT.dataset.okt, n=+okT.dataset.n, c=S.vco[i];
+  const j=c.oks.indexOf(n); j<0?c.oks.push(n):c.oks.splice(j,1); okT.classList.toggle('on'); save(); return; }
+ const vcoB=e.target.closest('[data-vcobank]');
+ if(vcoB){ const b=VARCO_BANK[+vcoB.dataset.vcobank]; S.vco.push({d:b[0],t:substSpec(b[1]),oks:[...b[2]]}); save(); renderStep(); updateFoot(); toast('Вариативный ЦО добавлен, пример скрыт из банка','ok'); return; }
+ const mAdd=e.target.closest('[data-mAdd]'); if(mAdd){S.mods[mAdd.dataset.madd].push('');save();renderStep();return;}
+ const mDel=e.target.closest('[data-mDel]'); if(mDel){S.mods[mDel.dataset.m].splice(+mDel.dataset.i,1);save();renderStep();return;}
+ const mBank=e.target.closest('[data-mBank]'); if(mBank){S.mods[mBank.dataset.m].push(substSpec(MODULES.find(m=>m.k===mBank.dataset.m).bank[+mBank.dataset.b]));save();renderStep();toast('Пункт добавлен, пример скрыт из банка','ok');return;}
+ const exOn=e.target.closest('[data-extraOn]'); if(exOn){S.extras[exOn.dataset.extraon].on=exOn.checked;save();renderStep();return;}
+ const la=e.target.closest('[data-la]'); if(la){const i=+la.dataset.la;S.org3.la[i]=!S.org3.la[i];la.classList.toggle('on');save();return;}
+ const inc=e.target.closest('[data-inc]'); if(inc){const i=+inc.dataset.inc;S.org3.inc[i]=!S.org3.inc[i];inc.classList.toggle('on');save();return;}
+ const plAdd=e.target.closest('[data-plAdd]'); if(plAdd){S.plan.push({m:plAdd.dataset.pladd,n:'',c:'1–4 курс',t:'',r:'',d:[]});save();renderStep();return;}
+ const plBank=e.target.closest('[data-plBank]'); if(plBank){openPlanBank(plBank.dataset.plbank);return;}
+.push(v):arr.splice(i,1); chip.classList.toggle('on'); save(); return; }
+ const chipAdd=e.target.closest('[data-chipAdd]');
+ if(chipAdd){ const v=prompt(chipAdd.dataset.ph); if(v&&v.trim()){S.uklad[chipAdd.dataset.chipadd].push(v.trim());save();renderStep();} return; }
+ const vcoAdd=e.target.closest('[data-vcoAdd]');
+ if(vcoAdd){ S.vco.push({d:vcoAdd.dataset.vcoadd,t:'',oks:[]}); save(); renderStep(); return; }
+ const vcoDel=e.target.closest('[data-vcoDel]');
+ if(vcoDel){ S.vco.splice(+vcoDel.dataset.vcodel,1); save(); renderStep(); updateFoot(); toast('Ориентир удалён — пример вернулся в банк'); return; }
+ const vcoOK=e.target.closest('[data-vcoOK]');
+ if(vcoOK){ const i=+vcoOK.dataset.vcook, c=S.vco[i];
+  openModal(`<header><h4>Общие компетенции — ЦО(В) ${i+1}</h4><button class="ibtn" style="margin-left:auto;border-color:rgba(255,255,255,.3);color:#fff;background:transparent" data-gact="modalClose">${ic('x')}</button></header>
+   <div class="body"><div class="chips">${OKS.map((o,oi)=>{const n=oi+1;return `<button class="chip ${c.oks.includes(n)?'on':''}" data-okT="${i}" data-n="${n}" style="max-width:100%"><b>ОК ${String(n).padStart(2,'0')}</b>&nbsp;${o}</button>`;}).join('')}</div>
+   <div style="text-align:right;margin-top:14px"><button class="btn pri" data-gact="modalClose">Готово</button></div></div>`);
+  return; }
+ const okT=e.target.closest('[data-okT]');
+ if(okT){ const i=+okT.dataset.okt, n=+okT.dataset.n, c=S.vco[i];
+  const j=c.oks.indexOf(n); j<0?c.oks.push(n):c.oks.splice(j,1); okT.classList.toggle('on'); save(); return; }
+ const vcoB=e.target.closest('[data-vcobank]');
+ if(vcoB){ const b=VARCO_BANK[+vcoB.dataset.vcobank]; S.vco.push({d:b[0],t:substSpec(b[1]),oks:[...b[2]]}); save(); renderStep(); updateFoot(); toast('Вариативный ЦО добавлен, пример скрыт из банка','ok'); return; }
+ const mAdd=e.target.closest('[data-mAdd]'); if(mAdd){S.mods[mAdd.dataset.madd].push('');save();renderStep();return;}
+ const mDel=e.target.closest('[data-mDel]'); if(mDel){S.mods[mDel.dataset.m].splice(+mDel.dataset.i,1);save();renderStep();return;}
+ const mBank=e.target.closest('[data-mBank]'); if(mBank){S.mods[mBank.dataset.m].push(substSpec(MODULES.find(m=>m.k===mBank.dataset.m).bank[+mBank.dataset.b]));save();renderStep();toast('Пункт добавлен, пример скрыт из банка','ok');return;}
+ const exOn=e.target.closest('[data-extraOn]'); if(exOn){S.extras[e.target.dataset.extraon].on=e.target.checked;save();renderStep();return;}
+ const la=e.target.closest('[data-la]'); if(la){const i=+la.dataset.la;S.org3.la[i]=!S.org3.la[i];la.classList.toggle('on');save();return;}
+ const inc=e.target.closest('[data-inc]'); if(inc){const i=+inc.dataset.inc;S.org3.inc[i]=!S.org3.inc[i];inc.classList.toggle('on');save();return;}
+ const plAdd=e.target.closest('[data-plAdd]'); if(plAdd){S.plan.push({m:plAdd.dataset.pladd,n:'',c:'1–4 курс',t:'',r:'',d:[]});save();renderStep();return;}
+ const plBank=e.target.closest('[data-plBank]'); if(plBank){openPlanBank(plBank.dataset.plbank);return;}
+ const plDel=e.target.closest('[data-plDel]'); if(plDel){S.plan.splice(+plDel.dataset.pldel,1);save();renderStep();updateFoot();toast('Строка плана удалена');return;}
+ const st=e.target.closest('[data-stStatus]');
+ if(st){ S.status=st.dataset.ststatus; save(); renderStep(); updateFoot();
+  toast(S.status==='approved'?'Программа утверждена':S.status==='review'?'Программа отправлена на экспертизу':'Программа возвращена в работу', S.status==='draft'?'':'ok'); return; }
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.p!=null){
+  setPath(t.dataset.p,t.value); save();
+  if(S.step===1&&t.dataset.p.startsWith('passport')) updateTitlePreview();
+  return;
+ }
+ if(t.dataset.vco!=null){ S.vco[+t.dataset.i].t=t.value; save(); return; }
+ if(t.dataset.mx!=null){ S.mods[t.dataset.m][+t.dataset.i]=t.value; save(); return; }
+ if(t.dataset.extraF!=null){ S.extras[t.dataset.k][t.dataset.extraf]=t.value; save(); return; }
+ if(t.dataset.st!=null){ S.org3.staff[+t.dataset.i].name=t.value; save(); return; }
+ if(t.dataset.pl!=null){ S.plan[+t.dataset.i][t.dataset.f]=t.value; save(); return; }
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.spec!=null){ S.passport.spec=+t.dataset.spec; save(); renderStep(); updateTitlePreview(); $('#orgLine').textContent=ORG_SHORT+' · '+spec().code+' '+spec().name; toast('Специальность: '+spec().code+' '+spec().name); return; }
+});
+$('#btnBack').addEventListener('click',()=>gotoStep(S.step-1));
+$('#btnNext').addEventListener('click',()=>{ if(S.step===8){exportDoc();return;} gotoStep(S.step+1); });
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-goto]'); if(b)gotoStep(+b.dataset.goto);});
+window.addEventListener('beforeunload',()=>{try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}});
+
+renderSteps(); renderStep(); if(S.step===1)updateTitlePreview(); updateFoot();
