@@ -37,8 +37,8 @@ function queueRemoteProgramSave(){if(!programSync.ready||!programSync.context)re
 async function saveRemoteProgram(){if(!programSync.ready||!programSync.context)return;if(programSync.saving){programSync.queued=true;return;}programSync.saving=true;const c=programSync.context;const payload=JSON.parse(JSON.stringify(S));try{const {data,error}=await sb.schema('public').rpc('okpt_rpv_save_program',{p_department_code:c.department_code,p_specialty_name:c.specialty_name,p_academic_year:c.academic_year||'2026-2027',p_program_data:payload,p_expected_revision:programSync.revision||0});if(error)throw error;programSync.revision=data?.revision??programSync.revision;writeLocal();syncBadge('Синхронизировано с Supabase · версия '+programSync.revision,'ok');}catch(e){syncBadge('Ошибка общей синхронизации','error');toast('Не удалось сохранить общую программу: '+(e.message||'ошибка Supabase'),'err');}finally{programSync.saving=false;if(programSync.queued){programSync.queued=false;queueRemoteProgramSave();}}}
 async function applyParentContext(c){
  if(!c||!c.department_code||!c.specialty_name){programSync.context=c||null;programSync.ready=false;syncBadge('Выбери отделение и профессию/специальность в фильтрах кабинета','pending');return;}
- const list=(c.specialties||[]).map(x=>{const name=typeof x==='string'?x:x.name;const code=typeof x==='string'?'':(x.code||'');const found=SPECS.find(y=>(code&&y.code===code)||y.name===name);return found||{code:code,name:name,type:'направления',short:'ОКПТ'};}).filter(x=>x.name);
- if(!list.some(x=>x.name===c.specialty_name)){const found=SPECS.find(x=>x.name===c.specialty_name);list.push(found||{code:c.specialty_code||'',name:c.specialty_name,type:'направления',short:'ОКПТ'});}
+ const list=(c.specialties||[]).map(x=>{const name=typeof x==='string'?x:x.name;return {code:'',name,type:'направления',short:'ОКПТ'};}).filter(x=>x.name);
+ if(!list.some(x=>x.name===c.specialty_name))list.push({code:'',name:c.specialty_name,type:'направления',short:'ОКПТ'});
  activeSpecialties=list;programSync.context=c;programSync.ready=false;programSync.revision=0;programSync.storageKey=LSKEY+':'+encodeURIComponent(c.department_code)+':'+encodeURIComponent(c.specialty_name);syncBadge('Загружаю программу из общей базы…','pending');
  let next=defaultState();try{const local=JSON.parse(localStorage.getItem(programSync.storageKey)||'null');if(local&&local.passport)next=Object.assign(defaultState(),local);}catch(e){}
  try{const {data,error}=await sb.schema('public').rpc('okpt_rpv_get_program',{p_department_code:c.department_code,p_specialty_name:c.specialty_name,p_academic_year:c.academic_year||'2026-2027'});if(error)throw error;if(data?.program_data){next=Object.assign(defaultState(),data.program_data);programSync.revision=Number(data.revision)||0;syncBadge('Загружена общая программа · версия '+programSync.revision,'ok');}else{programSync.revision=0;syncBadge('Новая общая программа · ещё не сохранена','pending');}}catch(e){syncBadge('Общая база недоступна · локальный черновик','error');toast('Не удалось загрузить РПВ из Supabase: '+(e.message||'ошибка'),'err');}
@@ -120,7 +120,7 @@ function updateTitlePreview(){
 function step1(){
  const p=S.passport;
  return secHead('Шаг 1 · Паспорт программы','Реквизиты программы','Организация, профессия/специальность, учебные годы и реквизиты утверждения. Даты протоколов выбираются кликом по календарю.')+`
- <div class="card"><header><h4>Основные сведения</h4><span class="cnt">${spec().code}</span></header><div class="pad">
+ <div class="card"><header><h4>Основные сведения</h4><span class="cnt">${spec().code||"справочник ОКПТ"}</span></header><div class="pad">
   <div class="fgrid">
    <label class="field w2"><span class="lbl">Полное наименование образовательной организации</span><input class="inp" data-p="passport.org" value="${esc(p.org)}"></label>
    <label class="field"><span class="lbl">Профессия / специальность СПО</span>
