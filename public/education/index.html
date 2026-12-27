@@ -115,7 +115,11 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
    <div><h2>Конструктор рабочей программы воспитания</h2><p class="muted" id="rpv-context-label">Выбери отделение и профессию/специальность в фильтрах выше. Программа сохраняется в общей базе колледжа.</p></div>
    <span class="tag" id="rpv-sync-tag">Ожидание контекста</span>
   </div>
-  <div class="notice">Общая рабочая программа формируется на уровне отделения и профессии/специальности. Выбранные в ней календарные мероприятия можно передавать в план конкретной учебной группы. Здесь используется открытый демонстрационный доступ: не вноси персональные сведения обучающихся.</div>
+  <div class="notice">Общая РПВ формируется на уровне отделения и профессии/специальности. Её цель, задачи, целевые ориентиры, воспитательные модули и календарный план можно перенести в рабочий план выбранной учебной группы. Даты и состав участников уточняются куратором. Не вноси в общую РПВ персональные сведения обучающихся.</div>
+  <div class="toolbar no-print" style="margin:12px 0 14px">
+   <button id="rpv-apply-basis" class="alt" type="button">Применить основу РПВ к плану группы</button>
+   <span id="rpv-apply-status" class="muted">Сначала выбери конкретную группу в фильтре выше.</span>
+  </div>
   <div class="rpv-frame-wrap"><iframe id="rpv-frame" title="Конструктор рабочей программы воспитания" src="./program-constructor/?embedded=1" loading="lazy" referrerpolicy="same-origin"></iframe></div>
  </section>
  <section id="view-admin-data" class="view"><div class="notice">Выбери раздел в меню администратора.</div></section>
@@ -428,12 +432,108 @@ function importRpvPlanEntry(entry){
  $('chapter-select').value='2';renderChapter();
  alert('Мероприятие добавлено в план группы '+g.code+'. Укажи точную дату проведения и при необходимости уточни состав участников.');
 }
+function importRpvBasis(basis){
+ const status=$('rpv-apply-status');
+ const context=currentRpvContext();
+ const code=context?.group_code||'';
+ const g=code?getGroupByCode(code):null;
+ if(!g){if(status)status.textContent='Выбери конкретную группу в фильтре «Учебная группа».';alert('Для переноса основы РПВ сначала выбери конкретную учебную группу.');return;}
+ if(!basis||basis.departmentCode!==g.department_code||basis.specialtyName!==g.specialty){
+  if(status)status.textContent='РПВ и выбранная группа относятся к разным направлениям.';
+  alert('Нельзя перенести программу другого отделения или специальности в план этой группы. Проверь фильтры.');
+  return;
+ }
+ selectedGroup=g;
+ $('filter-department').value=g.department_code;
+ $('filter-specialty').value=g.specialty;
+ refreshFilters();
+ $('filter-group').value=g.code;
+ const data=groupData();
+ data.plan=data.plan||{};
+ const old=data.plan[0]||{};
+ const targets=(basis.targetOrientations||[]).map(x=>'• '+(x.direction||'')+': '+(x.text||'')).filter(x=>x!=='• : ');
+ const directions=(basis.directions||[]).map(x=>x.name).filter(Boolean);
+ const priorityText=directions.join('\n')+(targets.length?'\n\nВариативные целевые ориентиры:\n'+targets.join('\n'):'');
+ if(!String(old.goal||'').trim())old.goal=basis.goal||'';
+ if(!String(old.tasks||'').trim())old.tasks=(basis.tasks||[]).join('\n');
+ if(!String(old.priorities||'').trim())old.priorities=priorityText;
+ data.plan[0]=old;
+ const activityPlan=(basis.calendarPlan||[]).map(x=>[
+  x.title,
+  x.timing?'Срок: '+x.timing:'',
+  x.course?'Курс: '+x.course:'',
+  x.responsible?'Ответственные: '+x.responsible:'',
+  x.moduleName?'Модуль: '+x.moduleName:''
+ ].filter(Boolean).join(' — ')).filter(Boolean);
+ data.plan[2]=data.plan[2]||{};
+ if(!String(data.plan[2].activities||'').trim())data.plan[2].activities=activityPlan.map(x=>'• '+x).join('\n');
+ if(!String(data.plan[2].outcomes||'').trim())data.plan[2].outcomes=targets.map(x=>'• '+x.slice(2)).join('\n');
+ data.plan[3]=data.plan[3]||{};
+ const partners=(basis.uklad?.partners||[]).filter(Boolean);
+ if(!String(data.plan[3].partners||'').trim())data.plan[3].partners=partners.map(x=>'• '+x).join('\n');
+ data.plan.rpvBasis={
+  programTitle:basis.programTitle||'Рабочая программа воспитания',
+  departmentCode:basis.departmentCode,departmentName:basis.departmentName,
+  specialtyName:basis.specialtyName,academicYear:basis.academicYear,
+  status:basis.status,revision:basis.revision,updatedAt:basis.updatedAt,
+  directions:basis.directions||[],targetOrientations:basis.targetOrientations||[],
+  modules:basis.modules||[],extraModules:basis.extraModules||[],
+  uklad:basis.uklad||{},calendarCount:(basis.calendarPlan||[]).length,
+  linkedAt:new Date().toISOString()
+ };
+ data.events=data.events||[];
+ let added=0,existing=0;
+ const norm=x=>String(x||'').trim().toLocaleLowerCase('ru').replace(/\s+/g,' ');
+ (basis.calendarPlan||[]).forEach(entry=>{
+  const title=String(entry.title||'').trim();if(!title)return;
+  const sourceKey=[g.department_code,g.specialty,norm(entry.module),norm(title),norm(entry.course)].join('|');
+  const duplicate=data.events.find(x=>x.source==='rpv'&&x.rpvSource?.key===sourceKey);
+  if(duplicate){existing++;return;}
+  const id=(crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+'-'+String(added);
+  data.events.push({
+   id,recordType:'Мероприятие из РПВ',kind:'Воспитательное мероприятие',
+   title,date:'',time:'',place:'',format:'Очная',
+   participants:'leader_group',participantsLabel:'Классный руководитель и вся учебная группа',
+   participantNames:'',timing:entry.timing||'',responsible:entry.responsible||'',
+   goal:'Плановое мероприятие из общей РПВ. Срок: '+(entry.timing||'уточнить')+'. Ответственные: '+(entry.responsible||'уточнить')+'. Направления: '+(entry.directions||[]).join(', ')+'.',
+   result:'',groupCode:g.code,department:g.department_name,chapterIndex:2,source:'rpv',
+   rpvSource:{key:sourceKey,departmentCode:g.department_code,specialtyName:g.specialty,module:entry.module||'',moduleName:entry.moduleName||'',direction:entry.directions||[],course:entry.course||''},
+   updatedAt:new Date().toISOString()
+  });
+  added++;
+ });
+ if(role!=='teacher')switchRole('teacher');
+ selectedGroup=g;
+ $('filter-department').value=g.department_code;
+ $('filter-specialty').value=g.specialty;
+ refreshFilters();
+ $('filter-group').value=g.code;
+ chapterIndex=0;
+ persistWorkspace();
+ setView('plan');
+ $('chapter-select').value='0';renderChapter();
+ if(status)status.textContent='Основа РПВ связана с планом '+g.code+'. Новых мероприятий: '+added+'; уже были в плане: '+existing+'.';
+}
+
+const rpvApplyButton=$('rpv-apply-basis');
+if(rpvApplyButton)rpvApplyButton.addEventListener('click',()=>{
+ const context=currentRpvContext();
+ if(!context?.group_code){alert('Сначала выбери конкретную учебную группу в фильтре «Учебная группа».');return;}
+ if(!rpvFrame?.contentWindow){alert('Конструктор РПВ ещё не загрузился. Повтори действие после загрузки страницы.');return;}
+ $('rpv-apply-status').textContent='Получаю цель, задачи, ориентиры, модули и календарный план…';
+ rpvFrame.contentWindow.postMessage({type:'OKPT_RPV_GET_BASIS'},location.origin);
+});
+
 const rpvFrame=$('rpv-frame');
 if(rpvFrame)rpvFrame.addEventListener('load',()=>{rpvFrameLoaded=true;sendRpvContext();});
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==rpvFrame?.contentWindow)return;
  if(e.data?.type==='OKPT_RPV_REQUEST_CONTEXT')sendRpvContext();
  if(e.data?.type==='OKPT_RPV_ADD_PLAN_ENTRY')importRpvPlanEntry(e.data.entry||{});
+ if(e.data?.type==='OKPT_RPV_BASIS')importRpvBasis(e.data.basis||{});
+ if(e.data?.type==='OKPT_RPV_BASIS_NOT_READY'){
+  const status=$('rpv-apply-status');if(status)status.textContent=e.data.message||'Программа ещё загружается. Повтори действие.';
+ }
 });
 window.addEventListener('focus',()=>{if(snapshot)loadRemoteWorkspaces();});
 setInterval(()=>{if(document.visibilityState==='visible'&&snapshot)loadRemoteWorkspaces();},30000);
@@ -679,7 +779,18 @@ function renderChapter(){
  const c=chapters[chapterIndex];
  $('chapter-select').value=String(chapterIndex);$('chapter-title').textContent=(chapterIndex+1)+'. '+c[0];$('chapter-step').textContent='Глава '+(chapterIndex+1)+' из 14';$('chapter-progress').style.width=((chapterIndex+1)/14*100)+'%';$('chapter-prev').disabled=chapterIndex===0;$('chapter-next').disabled=chapterIndex===13;
  let html='<h3>'+(chapterIndex+1)+'. '+esc(c[0])+'</h3><p class="muted">'+esc(c[1])+'</p>';
- if(chapterIndex===0)html+='<div class="notice">Отделение: <b>'+esc(g.department_name)+'</b> · группа: <b>'+esc(g.code)+'</b> · классный руководитель: <b>'+esc(g.class_leader_name||'не назначен')+'</b> · курс: '+esc(g.course||'—')+'</div>';
+ if(chapterIndex===0){
+  html+='<div class="notice">Отделение: <b>'+esc(g.department_name)+'</b> · группа: <b>'+esc(g.code)+'</b> · классный руководитель: <b>'+esc(g.class_leader_name||'не назначен')+'</b> · курс: '+esc(g.course||'—')+'</div>';
+  const basis=saved.rpvBasis;
+  if(basis){
+   html+='<div class="notice success"><b>Методическая основа связана с общей РПВ</b><br>'+esc(basis.departmentName||'')+' · '+esc(basis.specialtyName||'')+' · '+esc(basis.academicYear||'2026–2027')+'<br>Статус программы: '+esc(({approved:'Утверждена',review:'На экспертизе',draft:'Черновик'})[basis.status]||basis.status||'не указан')+' · версия '+esc(basis.revision||'—')+'<br>Целевые ориентиры: '+(basis.targetOrientations||[]).length+' · воспитательные модули: '+(basis.modules||[]).length+' · календарные позиции: '+(basis.calendarCount||0)+
+   '<details style="margin-top:8px"><summary>Показать структуру и целевые ориентиры РПВ</summary>'+
+   '<p><b>Направления воспитания:</b><br>'+esc((basis.directions||[]).map(x=>x.name).join('; '))+'</p>'+
+   '<p><b>Вариативные целевые ориентиры:</b><br>'+esc((basis.targetOrientations||[]).map(x=>(x.direction?x.direction+': ':'')+x.text).join('\n')||'Не добавлены')+'</p>'+
+   '<p><b>Основные модули:</b><br>'+esc((basis.modules||[]).map(x=>x.title+' — базовых элементов: '+x.baseCount+', дополнительных: '+(x.additional||[]).length).join('\n'))+'</p>'+
+   '<p><b>Дополнительные модули:</b><br>'+esc((basis.extraModules||[]).map(x=>x.title+': '+(x.goal||'')+' '+(x.content||'')).join('\n')||'Не включены')+'</p></details></div>';
+  }
+ }
  if(chapterIndex===9)html+='<div class="notice warn">В открытой базе нет поимённого реестра обучающихся, поэтому старосту и актив пока нельзя выбрать из списка группы. Здесь фиксируй только роли и поручения без ФИО. Подключение персонального списка возможно после настройки закрытого доступа для сотрудников.</div>';
  if(chapterIndex===10)html+=passportHtml(g,true)+'<div class="notice warn">В открытой демо-базе доступны агрегированные показатели. Фамилии по особым категориям студентов и индивидуальные карточки не загружены; публичный экран не раскрывает такие сведения.</div>';
  if(chapterIndex===13)html+='<div class="notice warn">Поимённый список обучающихся не загружен в онлайн-базу. Не вноси реальные персональные сведения в открытый демонстрационный черновик. Используй обезличенные данные.</div>';
@@ -706,6 +817,13 @@ function saveChapter(){if(!ensureGroup())return;persistWorkspace();setStatus('pl
 function planDocumentHtml(g){
  const data=groupData(),p=data.plan||{};
  let body='<h1>План воспитательной работы</h1><h2>ОКПТ · 2026–2027 учебный год</h2><p><b>Отделение:</b> '+esc(g.department_name)+'<br><b>Группа:</b> '+esc(g.code)+'<br><b>Классный руководитель:</b> '+esc(g.class_leader_name||'—')+'<br><b>Курс:</b> '+esc(g.course||'—')+'</p>';
+ const linkedBasis=p.rpvBasis;
+ if(linkedBasis){
+  body+='<h2>Методическая основа: общая рабочая программа воспитания</h2><p>'+esc(linkedBasis.departmentName||'')+' · '+esc(linkedBasis.specialtyName||'')+' · '+esc(linkedBasis.academicYear||'2026–2027')+'<br>Статус: '+esc(linkedBasis.status||'не указан')+' · версия: '+esc(linkedBasis.revision||'—')+'</p>';
+  body+='<p><b>Направления воспитания:</b><br>'+esc((linkedBasis.directions||[]).map(x=>x.name).join('; ')).replace(/\n/g,'<br>')+'</p>';
+  body+='<p><b>Целевые ориентиры:</b><br>'+esc((linkedBasis.targetOrientations||[]).map(x=>(x.direction?x.direction+': ':'')+x.text).join('\n')||'Не добавлены').replace(/\n/g,'<br>')+'</p>';
+  body+='<p><b>Воспитательные модули:</b><br>'+esc((linkedBasis.modules||[]).map(x=>x.title+' — дополнительных элементов: '+(x.additional||[]).length).join('\n')).replace(/\n/g,'<br>')+'</p>';
+ }
  chapters.forEach((c,i)=>{
   body+='<h2>'+(i+1)+'. '+esc(c[0])+'</h2>';
   if(i===10){
