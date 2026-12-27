@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Защищённый кабинет ОКПТ</title>
+  <link rel="stylesheet" href="./assets/css/workspace.css">
+  <script type="module" src="./assets/js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="crest">ОК</div><div><span class="eyebrow">Омский колледж профессиональных технологий</span><h1>Защищённый кабинет сотрудников</h1><p>Социальные паспорта · планы групп · профилактическая работа · отчётность</p></div></div>
+    <div class="session-area"><span id="session-name" class="muted"></span><button id="logout" class="btn ghost hidden">Выйти</button></div>
+  </header>
+
+  <main class="shell">
+    <section id="auth-view" class="auth-card">
+      <div class="auth-icon">ОК</div>
+      <h2>Вход для сотрудников</h2>
+      <p class="muted">Используй персональную учётную запись, выданную администрацией колледжа.</p>
+      <form id="login-form">
+        <label for="email">Рабочая электронная почта</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Пароль</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button class="btn primary full" type="submit">Войти в кабинет</button>
+      </form>
+      <div id="auth-message" class="notice hidden" role="status"></div>
+      <p class="footnote">Доступ к сведениям определяется назначенной ролью и группами сотрудника. Персональные данные не передаются в открытую демонстрацию.</p>
+    </section>
+
+    <section id="access-view" class="panel hidden">
+      <h2>Доступ не настроен</h2>
+      <p id="access-message" class="muted"></p>
+      <p class="muted">Обратись к администратору системы для создания профиля и назначения полномочий.</p>
+      <button id="access-signout" class="btn ghost">Выйти</button>
+    </section>
+
+    <section id="app-view" class="hidden">
+      <div class="welcome-row">
+        <div><span class="eyebrow dark">Рабочее пространство</span><h2 id="welcome-title">Группа</h2><p id="role-caption" class="muted"></p></div>
+        <div class="group-picker"><label for="group-select">Учебная группа</label><select id="group-select"></select></div>
+      </div>
+      <nav class="tabs" id="workspace-tabs">
+        <button data-tab="overview" class="active">Обзор</button>
+        <button data-tab="students">Список обучающихся</button>
+        <button data-tab="passport">Социальный паспорт</button>
+        <button data-tab="plan">План группы</button>
+        <button data-tab="prevention">Профилактическая работа</button>
+        <button data-tab="reports">Отчёты</button>
+        <button data-tab="admin" id="admin-tab" class="hidden">Своды администратора</button>
+      </nav>
+
+      <section id="tab-overview" class="tab-panel active">
+        <div id="overview-kpis" class="stats-grid"></div>
+        <div class="two-col">
+          <article class="panel"><h3>Работа с группой</h3><div id="overview-group" class="detail-list"></div></article>
+          <article class="panel"><h3>Состояние данных</h3><div id="overview-health" class="detail-list"></div></article>
+        </div>
+      </section>
+
+      <section id="tab-students" class="tab-panel">
+        <div class="section-title"><div><h3>Поимённый список обучающихся</h3><p class="muted">Реестр группы. Фамилии отображаются в закрытом кабинете в пределах прав доступа.</p></div><span id="student-count" class="pill"></span></div>
+        <div id="student-import-panel" class="panel hidden">
+          <h4>Загрузка списка группы</h4>
+          <p class="muted">Вставь ФИО — по одному человеку в строке. Можно указать возраст через табуляцию: ФИО, затем <code>minor</code>, <code>adult</code> или <code>unknown</code>. Дубликаты внутри группы не создаются.</p>
+          <textarea id="roster-input" rows="5" placeholder="Иванов Иван Иванович&#10;Петрова Анна Сергеевна&#9;minor"></textarea>
+          <div class="toolbar"><button id="import-roster" class="btn primary">Загрузить список</button><span id="roster-status" class="muted"></span></div>
+        </div>
+        <div id="student-list" class="table-wrap"></div>
+      </section>
+
+      <section id="tab-passport" class="tab-panel">
+        <div class="section-title"><div><h3>Социальный паспорт группы</h3><p class="muted">Сводные показатели и поимённые приложения по категориям.</p></div><span id="passport-period" class="pill"></span></div>
+        <div id="passport-metrics" class="stats-grid"></div>
+        <div id="passport-named" class="panel"></div>
+      </section>
+
+      <section id="tab-plan" class="tab-panel">
+        <div class="section-title"><div><h3>План воспитательной работы — 14 глав</h3><p class="muted">ФИО обучающихся подтягиваются из закрытого реестра группы. Изменения сохраняются в защищённом хранилище.</p></div><button id="save-plan" class="btn primary">Сохранить план</button></div>
+        <div id="plan-permission" class="notice hidden"></div>
+        <div id="plan-editor" class="chapter-stack"></div>
+        <div class="panel">
+          <div class="section-title"><div><h4>Календарные записи и мероприятия</h4><p class="muted">Они включаются в план и отчёт классного руководителя.</p></div><button id="add-plan-event" class="btn secondary">Добавить запись</button></div>
+          <div id="plan-events"></div>
+          <form id="plan-event-form" class="event-form hidden">
+            <div class="form-grid">
+              <div><label for="entry-title">Тема / мероприятие</label><input id="entry-title" required></div>
+              <div><label for="entry-date">Дата</label><input id="entry-date" type="date" required></div>
+              <div><label for="entry-kind">Направление</label><select id="entry-kind"><option>Классный час</option><option>Воспитательное мероприятие</option><option>Профилактическое мероприятие</option><option>Родительское собрание</option><option>Профориентация</option><option>Культурно-просветительское мероприятие</option><option>Другое</option></select></div>
+              <div><label for="entry-participants">Участники</label><select id="entry-participants"><option value="all">Вся учебная группа</option><option value="selected">Выбранные обучающиеся</option><option value="staff">Классный руководитель / сотрудники</option></select></div>
+              <div class="full"><label for="entry-students">Выбрать обучающихся</label><select id="entry-students" multiple size="5"></select></div>
+              <div class="full"><label for="entry-result">Результат / примечание</label><textarea id="entry-result" rows="2"></textarea></div>
+            </div>
+            <div class="toolbar"><button class="btn primary" type="submit">Сохранить запись</button><button id="cancel-plan-event" class="btn ghost" type="button">Отмена</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-prevention" class="tab-panel">
+        <div class="section-title"><div><h3>Модуль профилактической работы</h3><p class="muted">Индивидуальное сопровождение, профилактические случаи, мероприятия, контрольные даты и результаты.</p></div><span id="prevention-access" class="pill"></span></div>
+        <div id="prevention-summary" class="stats-grid"></div>
+        <div id="prevention-form-wrap" class="panel hidden">
+          <h4>Открыть запись сопровождения</h4>
+          <form id="prevention-form">
+            <div class="form-grid">
+              <div><label for="prevention-student">Обучающийся</label><select id="prevention-student" required></select></div>
+              <div><label for="prevention-category">Направление сопровождения</label><select id="prevention-category"><option value="attendance">Посещаемость</option><option value="academic">Учебная адаптация / успеваемость</option><option value="adaptation">Адаптация</option><option value="communication">Коммуникация / отношения</option><option value="legal_awareness">Правовая грамотность</option><option value="safe_behavior">Безопасное поведение</option><option value="family_support">Взаимодействие с семьёй</option><option value="other">Иное направление</option></select></div>
+              <div><label for="prevention-due">Дата повторного рассмотрения</label><input id="prevention-due" type="date"></div>
+              <div><label for="prevention-goal">Цель сопровождения</label><input id="prevention-goal" required></div>
+              <div class="full"><label for="prevention-plan">План поддержки / профилактических действий</label><textarea id="prevention-plan" rows="3"></textarea></div>
+            </div>
+            <button class="btn primary" type="submit">Открыть запись</button>
+          </form>
+        </div>
+        <div id="prevention-cases" class="case-list"></div>
+      </section>
+
+      <section id="tab-reports" class="tab-panel">
+        <div class="section-title"><div><h3>Отчётность классного руководителя</h3><p class="muted">Отчёт формируется на основе плана, мероприятий, списка группы и социального паспорта.</p></div></div>
+        <div class="panel report-options">
+          <div class="form-grid">
+            <div><label for="report-from">Период с</label><input id="report-from" type="date"></div>
+            <div><label for="report-to">Период по</label><input id="report-to" type="date"></div>
+          </div>
+          <div class="toolbar"><button id="make-report" class="btn primary">Сформировать отчёт группы</button><button id="download-group-report" class="btn secondary">Скачать Word</button><button id="print-group-report" class="btn ghost">Печать / PDF</button></div>
+        </div>
+        <div id="group-report-preview" class="report-paper"></div>
+      </section>
+
+      <section id="tab-admin" class="tab-panel">
+        <div class="section-title"><div><h3>Сводные отчёты администратора</h3><p class="muted">Показатели колледжа и отделений, поимённые приложения к социальным паспортам, агрегированная профилактическая статистика.</p></div><button id="download-admin-report" class="btn primary">Скачать сводный Word</button></div>
+        <div id="admin-kpis" class="stats-grid"></div>
+        <div id="admin-prevention" class="panel"></div>
+        <div id="admin-groups" class="panel"></div>
+      </section>
+      <div id="app-message" class="notice hidden" role="status"></div>
+      <p class="footnote">Закрытый контур ОКПТ. Не размещай сведения, не относящиеся к воспитательному сопровождению. Доступ и действия журналируются.</p>
+    </section>
+  </main>
+</body>
+</html>
