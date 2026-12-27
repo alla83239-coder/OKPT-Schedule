@@ -503,14 +503,25 @@ function importRpvBasis(basis){
   mentor:[[7,'career']],career:[[7,'career']],partner:[[3,'cooperation']],
   env:[[8,'culture']],selfgov:[[9,'asset']]
  };
+ const mappedModuleFields=new Map();
+ function queueModuleText(chapter,field,heading,items){
+  if(!items.length)return;
+  const key=chapter+'|'+field;
+  if(!mappedModuleFields.has(key))mappedModuleFields.set(key,[]);
+  mappedModuleFields.get(key).push(heading+':\n'+items.map(x=>'• '+x).join('\n'));
+ }
  (basis.modules||[]).forEach(m=>{
   const targets=moduleMap[m.code]||[];
-  const items=[...(m.base||[]),...(m.additional||[])].filter(Boolean).map(x=>'• '+x);
-  targets.forEach(pair=>fillFromModule(pair[0],pair[1],[items.length?'Модуль «'+m.title+'»:\n'+items.join('\n'):''].filter(Boolean)));
+  const items=[...(m.base||[]),...(m.additional||[])].filter(Boolean);
+  targets.forEach(pair=>queueModuleText(pair[0],pair[1],'Модуль «'+m.title+'»',items));
  });
  (basis.extraModules||[]).forEach(m=>{
   const items=[m.goal?'Цель: '+m.goal:'',m.content?'Содержание: '+m.content:''].filter(Boolean);
-  fillFromModule(8,'culture',items.length?['Дополнительный модуль «'+m.title+'»:\n'+items.join('\n')]:[]);
+  queueModuleText(8,'culture','Дополнительный модуль «'+m.title+'»',items);
+ });
+ mappedModuleFields.forEach((items,key)=>{
+  const parts=key.split('|');
+  fillFromModule(Number(parts[0]),parts[1],items);
  });
  data.plan.rpvBasis={
   programTitle:basis.programTitle||'Рабочая программа воспитания',
