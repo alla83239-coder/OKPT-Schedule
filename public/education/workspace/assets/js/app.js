@@ -59,13 +59,20 @@ const metricLabels = {
   externalPreventiveRegister:"Внешний профилактический учёт — список"
 };
 const categoryLabels = {
-  orphansList:"Сироты / оставшиеся без попечения",externalPreventiveRegister:"Внешний профилактический учёт",
-  internalRegister:"Внутренний профилактический учёт",kdn:"Учёт КДН",police:"Учёт ОВД / УВД",
-  conviction:"Сведения о судимости",narcologist:"Наблюдение врача-нарколога",suspected:"Подозреваемые / обвиняемые",
+  orphansList:"Сироты / оставшиеся без попечения",orphansGuardians:"Сироты и опекаемые",
+  externalPreventiveRegister:"Внешний профилактический учёт",internalRegister:"Внутренний профилактический учёт",
+  kdn:"Учёт КДН",police:"Учёт ОВД / УВД",conviction:"Сведения о судимости",
+  narcologist:"Наблюдение врача-нарколога",suspected:"Подозреваемые / обвиняемые",
   invalid:"Статус «инвалид»",ovz:"Статус «ОВЗ»",invalidOvz:"Статус «инвалид + ОВЗ»",
   largeFamily:"Многодетная семья",lowIncome:"Малообеспеченная семья",singleParent:"Неполная семья",
-  socialStipend:"Социальная стипендия",svoFamilies:"Семья участника СВО",guardians:"Опека / попечительство",
-  rent:"Съёмное жильё",relatives:"Проживание у родственников",dormOct:"Общежитие",
+  socialStipend:"Социальная стипендия",socialStipendJan:"Социальная стипендия с 1 января",
+  svoFamilies:"Семья участника СВО",svoMealCompStudent:"Компенсация питания по СВО — обучающемуся",
+  svoMealCompParent:"Компенсация питания по СВО — родителю",
+  ovzMealCompStudent:"Компенсация питания по ОВЗ — обучающемуся",
+  ovzMealCompParent:"Компенсация питания по ОВЗ — родителю",
+  guardians:"Опека / попечительство",rent:"Съёмное жильё",relatives:"Проживание у родственников",
+  dormOct:"Общежитие",dormBoys:"Общежитие — юноши",dormGirls:"Общежитие — девушки",
+  withParents:"Проживание с родителями",fullFamily:"Полная семья",
   clubsAdults:"Кружки и секции — совершеннолетние",clubsMinors:"Кружки и секции — несовершеннолетние"
 };
 const preventionLabels = {
@@ -605,8 +612,12 @@ function renderAdmin() {
     '<p class="muted">Административная панель не раскрывает содержание индивидуальных профилактических случаев.</p>';
   const byGroup=new Map();
   d.students.forEach((s)=>byGroup.set(s.group_id,(byGroup.get(s.group_id)||0)+1));
-  $("admin-groups").innerHTML = "<h4>Групповые сведения</h4><div class='table-wrap'><table class='data-table'><thead><tr><th>Группа</th><th>Отделение</th><th>Руководитель</th><th>Фактический список</th><th>Категорийные отметки</th></tr></thead><tbody>"+
-    groups.map((g)=>"<tr><td><b>"+esc(g.code)+"</b></td><td>"+esc(groupDepartment(g))+"</td><td>"+esc(g.class_leader_name)+"</td><td>"+fmt(byGroup.get(g.id)||0)+" / "+fmt(g.summary_total)+"</td><td>"+fmt(d.categories.filter((c)=>d.students.some((s)=>s.id===c.student_id&&s.group_id===g.id)).length)+"</td></tr>").join("")+
+  $("admin-groups").innerHTML = "<h4>Групповые сведения и поимённые приложения</h4><div class='table-wrap'><table class='data-table'><thead><tr><th>Группа</th><th>Отделение</th><th>Руководитель</th><th>Фактический список</th><th>Категории / фамилии</th></tr></thead><tbody>"+
+    groups.map((g)=>{
+      const roster=d.students.filter((s)=>s.group_id===g.id);
+      const groupCats=d.categories.filter((c)=>roster.some((s)=>s.id===c.student_id));
+      return "<tr><td><b>"+esc(g.code)+"</b></td><td>"+esc(groupDepartment(g))+"</td><td>"+esc(g.class_leader_name)+"</td><td>"+fmt(roster.length)+" / "+fmt(g.summary_total)+"</td><td><details><summary>"+groupCats.length+" отметок · открыть</summary><p><b>Обучающиеся:</b> "+esc(roster.map((s)=>s.full_name).join("; ")||"Список не загружен")+"</p>"+namedAppendixHtml(roster,groupCats)+"</details></td></tr>";
+    }).join("")+
     "</tbody></table></div>";
 }
 function buildAdminReport() {
