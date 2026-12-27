@@ -3,6 +3,7 @@ import { ORG_FULL, ORG_SHORT, SPECS, TRADS_BANK, UNITS_BANK, COLLS_BANK, SPORTS_
 import { VARCO_BANK, PLAN_BANK } from './data/plans.js';
 import { LSKEY, STEPS, defaultState, demoState, substSpecIn } from './state.js';
 import { buildDocumentBody } from './document.js';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.121.0';
 
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -16,13 +17,34 @@ function fmtDate(s){
 }
 
 
+const SUPABASE_URL='https://myasyolkvsiskbpjfkjl.supabase.co';
+const SUPABASE_KEY='sb_publishable_nqw-KD7Osx065qZGzusVBw_V5iTr6ov';
+const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
 let S=defaultState();
 try{ const d=JSON.parse(localStorage.getItem(LSKEY)); if(d&&d.passport)S=Object.assign(defaultState(),d); }catch(e){}
-let saveT=0; function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}},250); }
-const spec=()=>SPECS[clampN(S.passport.spec,0,SPECS.length-1)];
+const programSync={embedded:new URLSearchParams(location.search).get('embedded')==='1',context:null,ready:false,revision:0,saving:false,queued:false,saveTimer:0,storageKey:LSKEY};
+let activeSpecialties=SPECS.slice();
+let saveT=0;
+function syncBadge(message,kind=''){const el=document.getElementById('remoteSyncStatus');if(el){el.textContent=message;el.dataset.state=kind;}}
+function activeSpecIndex(name){const i=activeSpecialties.findIndex(x=>x.name===name);return i>=0?i:0;}
+function writeLocal(){try{localStorage.setItem(programSync.storageKey,JSON.stringify(S));}catch(e){}}
+function save(){clearTimeout(saveT);saveT=setTimeout(writeLocal,250);if(programSync.ready)queueRemoteProgramSave();}
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
-const specRef=()=>`${spec().type==='специальности'?'специальности':'профессии'} ${spec().code} ${spec().name}`;
-const substSpec=t=>t.replace(/\{СПЕЦ\}/g, specRef());
+const spec=()=>activeSpecialties[clampN(S.passport.spec,0,activeSpecialties.length-1)];
+const specRef=()=>spec().type==='направления'?'по направлению «'+spec().name+'»':(spec().type==='специальности'?'специальности':'профессии')+' '+(spec().code||'')+' '+spec().name;
+const substSpec=t=>t.replace(/\{СПЕЦ\}/g,specRef());
+function queueRemoteProgramSave(){if(!programSync.ready||!programSync.context)return;clearTimeout(programSync.saveTimer);syncBadge('Изменения ожидают сохранения в общей базе','pending');programSync.saveTimer=setTimeout(saveRemoteProgram,1100);}
+async function saveRemoteProgram(){if(!programSync.ready||!programSync.context)return;if(programSync.saving){programSync.queued=true;return;}programSync.saving=true;const c=programSync.context;const payload=JSON.parse(JSON.stringify(S));try{const {data,error}=await sb.schema('public').rpc('okpt_rpv_save_program',{p_department_code:c.department_code,p_specialty_name:spec().name,p_academic_year:c.academic_year||'2026-2027',p_program_data:payload,p_expected_revision:programSync.revision||0});if(error)throw error;programSync.revision=data?.revision??programSync.revision;writeLocal();syncBadge('Синхронизировано с Supabase · версия '+programSync.revision,'ok');}catch(e){syncBadge('Ошибка общей синхронизации','error');toast('Не удалось сохранить общую программу: '+(e.message||'ошибка Supabase'),'err');}finally{programSync.saving=false;if(programSync.queued){programSync.queued=false;queueRemoteProgramSave();}}}
+async function applyParentContext(c){
+ if(!c||!c.department_code||!c.specialty_name){programSync.context=c||null;programSync.ready=false;syncBadge('Выбери отделение и профессию/специальность в фильтрах кабинета','pending');return;}
+ const list=(c.specialties||[]).map(x=>{const name=typeof x==='string'?x:x.name;const code=typeof x==='string'?'':(x.code||'');const found=SPECS.find(y=>(code&&y.code===code)||y.name===name);return found||{code:code,name:name,type:'направления',short:'ОКПТ'};}).filter(x=>x.name);
+ if(!list.some(x=>x.name===c.specialty_name)){const found=SPECS.find(x=>x.name===c.specialty_name);list.push(found||{code:c.specialty_code||'',name:c.specialty_name,type:'направления',short:'ОКПТ'});}
+ activeSpecialties=list;programSync.context=c;programSync.ready=false;programSync.revision=0;programSync.storageKey=LSKEY+':'+encodeURIComponent(c.department_code)+':'+encodeURIComponent(c.specialty_name);syncBadge('Загружаю программу из общей базы…','pending');
+ let next=defaultState();try{const local=JSON.parse(localStorage.getItem(programSync.storageKey)||'null');if(local&&local.passport)next=Object.assign(defaultState(),local);}catch(e){}
+ try{const {data,error}=await sb.schema('public').rpc('okpt_rpv_get_program',{p_department_code:c.department_code,p_specialty_name:c.specialty_name,p_academic_year:c.academic_year||'2026-2027'});if(error)throw error;if(data?.program_data){next=Object.assign(defaultState(),data.program_data);programSync.revision=Number(data.revision)||0;syncBadge('Загружена общая программа · версия '+programSync.revision,'ok');}else{programSync.revision=0;syncBadge('Новая общая программа · ещё не сохранена','pending');}}catch(e){syncBadge('Общая база недоступна · локальный черновик','error');toast('Не удалось загрузить РПВ из Supabase: '+(e.message||'ошибка'),'err');}
+ S=next;S.passport=S.passport||defaultState().passport;S.passport.org=ORG_FULL;S.passport.departmentCode=c.department_code;S.passport.departmentName=c.department_name||'';S.passport.specialtyName=c.specialty_name;S.passport.spec=activeSpecIndex(c.specialty_name);if(c.group_code)S.passport.groupCode=c.group_code;if(c.class_leader_name)S.passport.classLeaderName=c.class_leader_name;programSync.ready=true;writeLocal();renderSteps();renderStep();updateTitlePreview();updateFoot();
+}
+if(programSync.embedded){window.addEventListener('message',e=>{if(e.origin!==window.location.origin)return;if(e.data?.type==='OKPT_RPV_CONTEXT')applyParentContext(e.data.context);});window.parent.postMessage({type:'OKPT_RPV_REQUEST_CONTEXT'},window.location.origin);}
 
 /* ================= УТИЛИТЫ UI ================= */
 const I={
