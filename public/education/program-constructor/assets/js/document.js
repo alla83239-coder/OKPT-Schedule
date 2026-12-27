@@ -12,7 +12,7 @@ function buildDocumentBody(S,{esc,fmtDate,spec,specRef,substSpec}){
  return `
  <div class="org">${esc(org.toUpperCase())}</div>
  <div class="title">РАБОЧАЯ ПРОГРАММА ВОСПИТАНИЯ</div>
- <div class="subtitle">ПО ${sp.type==='специальности'?'СПЕЦИАЛЬНОСТИ':'ПРОФЕССИИ'} ${sp.code} ${sp.name.toUpperCase()}<br>НА ${p.y1} – ${p.y2} УЧЕБНЫЕ ГОДЫ</div>
+ <div class="subtitle">${sp.type==='направления'?'ПО ПРОФЕССИИ / СПЕЦИАЛЬНОСТИ «'+sp.name.toUpperCase()+'»':'ПО '+(sp.type==='специальности'?'СПЕЦИАЛЬНОСТИ':'ПРОФЕССИИ')+' '+(sp.code?sp.code+' ':'')+sp.name.toUpperCase()}<br>НА ${p.y1} – ${p.y2} УЧЕБНЫЕ ГОДЫ</div>
  <div style="text-align:center;margin-top:60px">${esc(p.city)}, ${esc(p.pub)}</div>
  <div class="pagebreak"></div>
  <h2>СОДЕРЖАНИЕ</h2>
