@@ -489,7 +489,8 @@ function importRpvBasis(basis){
  }
  const moduleMap={
   curator:[[1,'topics']],edu:[[1,'forms']],prev:[[4,'prevention']],family:[[6,'parents']],
-  mentor:[[7,'career']],career:[[7,'career']],env:[[8,'culture']],selfgov:[[9,'asset']]
+  mentor:[[7,'career']],career:[[7,'career']],partner:[[3,'cooperation']],
+  env:[[8,'culture']],selfgov:[[9,'asset']]
  };
  (basis.modules||[]).forEach(m=>{
   const targets=moduleMap[m.code]||[];
