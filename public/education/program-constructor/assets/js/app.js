@@ -68,6 +68,17 @@ function buildRpvBasisSnapshot(){
   responsible:x.r||'',
   directions:(x.d||[]).map(k=>(DIRS.find(d=>d.k===k)||{}).n||k)
  }));
+ const competencyCatalog=OKS.map((title,index)=>({
+  code:'ОК '+String(index+1).padStart(2,'0'),title
+ }));
+ const competencyMatrix=orientations.map(item=>({
+  direction:item.direction||'',
+  target:item.text||'',
+  invariant:!!item.invariant,
+  competencyCodes:(item.competencies||[])
+   .map(n=>'ОК '+String(n).padStart(2,'0'))
+   .filter(code=>competencyCatalog.some(c=>c.code===code))
+ }));
  const u=S.uklad||{};
  return {
   programTitle:'Рабочая программа воспитания ОКПТ',
@@ -78,7 +89,8 @@ function buildRpvBasisSnapshot(){
   updatedAt:S.updatedAt||null,
   goal:GOAL,tasks:[...TASKS],
   directions:DIRS.map(d=>({code:d.k,name:d.n,description:d.d})),
-  targetOrientations:orientations,modules:moduleList,extraModules:extraList,
+  targetOrientations:orientations,competencyCatalog,competencyMatrix,
+  modules:moduleList,extraModules:extraList,
   uklad:{
    description1:u.h1||'',description2:u.h2||'',description3:u.h3||'',
    traditions:u.trads||[],units:u.units||[],collectives:u.colls||[],
