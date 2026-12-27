@@ -250,25 +250,28 @@ function emptyGroupData(){return {plan:{},events:[]};}
 function groupData(){if(!selectedGroup)return emptyGroupData();if(!workspace[selectedGroup.code])workspace[selectedGroup.code]=emptyGroupData();return workspace[selectedGroup.code];}
 function card(label,value,note){return '<div class="stat"><span>'+esc(label)+'</span><strong>'+esc(nfmt(value))+'</strong><small>'+esc(note||'')+'</small></div>';}
 function setStatus(id,text,cls='local-status'){const e=$(id);if(e){e.textContent=text;e.className=cls;}}
-function selectedGroups(){if(!snapshot)return [];const dep=$('filter-department').value,leader=$('filter-leader').value,code=$('filter-group').value,q=$('filter-search').value.trim().toLocaleLowerCase('ru');return snapshot.groups.filter(g=>(!dep||g.department_code===dep)&&(!leader||g.class_leader_name===leader)&&(!code||g.code===code)&&(!q||(g.code+' '+g.specialty+' '+g.department_name+' '+(g.class_leader_name||'')).toLocaleLowerCase('ru').includes(q)));}
+function selectedGroups(){if(!snapshot)return [];const dep=$('filter-department').value,leader=$('filter-leader').value,specialty=$('filter-specialty').value,code=$('filter-group').value,q=$('filter-search').value.trim().toLocaleLowerCase('ru');return snapshot.groups.filter(g=>(!dep||g.department_code===dep)&&(!leader||g.class_leader_name===leader)&&(!specialty||g.specialty===specialty)&&(!code||g.code===code)&&(!q||(g.code+' '+g.specialty+' '+g.department_name+' '+(g.class_leader_name||'')).toLocaleLowerCase('ru').includes(q)));}
 function getGroupByCode(code){return (snapshot&&snapshot.groups||[]).find(g=>g.code===code)||null;}
 function refreshFilters(){
- const dep=$('filter-department'),leader=$('filter-leader'),group=$('filter-group');
- const oldDep=dep.value,oldLeader=leader.value,oldGroup=group.value;
+ const dep=$('filter-department'),leader=$('filter-leader'),specialty=$('filter-specialty'),group=$('filter-group');
+ const oldDep=dep.value,oldLeader=leader.value,oldSpecialty=specialty.value,oldGroup=group.value;
  const departments=snapshot.departments||[];
  dep.innerHTML='<option value="">Все отделения</option>'+departments.map(d=>'<option value="'+esc(d.code)+'">'+esc(d.name)+'</option>').join('');
  dep.value=oldDep;
  const scoped=(snapshot.groups||[]).filter(g=>!dep.value||g.department_code===dep.value);
- const leaders=Array.from(new Set(scoped.map(g=>g.class_leader_name).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'ru'));
+ const specialties=Array.from(new Set(scoped.map(g=>g.specialty).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'ru'));
+ specialty.innerHTML='<option value="">Все профессии / специальности</option>'+specialties.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+ specialty.value=specialties.includes(oldSpecialty)?oldSpecialty:'';
+ const filteredBySpec=scoped.filter(g=>!specialty.value||g.specialty===specialty.value);
+ const leaders=Array.from(new Set(filteredBySpec.map(g=>g.class_leader_name).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'ru'));
  leader.innerHTML='<option value="">Все классные руководители</option>'+leaders.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
  leader.value=leaders.includes(oldLeader)?oldLeader:'';
- const groupScope=scoped.filter(g=>!leader.value||g.class_leader_name===leader.value).sort((a,b)=>a.code.localeCompare(b.code,'ru',{numeric:true}));
+ const groupScope=filteredBySpec.filter(g=>!leader.value||g.class_leader_name===leader.value).sort((a,b)=>a.code.localeCompare(b.code,'ru',{numeric:true}));
  group.innerHTML='<option value="">Все группы</option>'+groupScope.map(g=>'<option value="'+esc(g.code)+'">'+esc(g.code)+' · '+esc(g.class_leader_name||'не назначен')+'</option>').join('');
  group.value=groupScope.some(g=>g.code===oldGroup)?oldGroup:'';
- $('filter-search').value=$('filter-search').value;
  if(group.value){selectedGroup=getGroupByCode(group.value);}
  else if(role==='teacher'){selectedGroup=groupScope[0]||null;if(selectedGroup)group.value=selectedGroup.code;}
- else if(!selectedGroup||!groupScope.some(g=>g.code===selectedGroup.code)){selectedGroup=groupScope[0]||null;}
+ else if(selectedGroup&&!groupScope.some(g=>g.code===selectedGroup.code)){selectedGroup=null;}
 }
 function passportHtml(g,open=false){
  const rows=g.social_passport||[];
@@ -599,9 +602,10 @@ $('role-admin').addEventListener('click',()=>switchRole('admin'));
 $('role-teacher').addEventListener('click',()=>switchRole('teacher'));
 $('filter-department').addEventListener('change',()=>{refreshFilters();handleGroupSelection();renderView();});
 $('filter-leader').addEventListener('change',()=>{refreshFilters();handleGroupSelection();renderView();});
+$('filter-specialty').addEventListener('change',()=>{refreshFilters();handleGroupSelection();renderView();});
 $('filter-group').addEventListener('change',()=>{handleGroupSelection();renderView();});
 $('filter-search').addEventListener('input',()=>renderView());
-$('reset-filters').addEventListener('click',()=>{$('filter-department').value='';$('filter-leader').value='';$('filter-group').value='';$('filter-search').value='';refreshFilters();handleGroupSelection();renderView();});
+$('reset-filters').addEventListener('click',()=>{$('filter-department').value='';$('filter-leader').value='';$('filter-group').value='';$('filter-specialty').value='';$('filter-search').value='';refreshFilters();handleGroupSelection();renderView();});
 $('main-nav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(b)setView(b.dataset.view);});
 $('chapter-select').innerHTML=chapters.map((c,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(c[0])+'</option>').join('');
 $('chapter-prev').addEventListener('click',()=>{chapterIndex=Math.max(0,chapterIndex-1);renderChapter();});
