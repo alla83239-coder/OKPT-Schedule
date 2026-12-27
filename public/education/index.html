@@ -584,7 +584,7 @@ function chapterFields(i){
   [['parents','Работа с родителями и законными представителями'],['meetings','Родительские собрания и консультации']],
   [['career','Профориентационные мероприятия и взаимодействие с работодателями']],
   [['culture','Культурно-просветительские, спортивные и общественные мероприятия']],
-  [['asset','Состав и задачи актива группы, поручения и самоуправление']],
+  [['asset','Роли и задачи актива группы, поручения и самоуправление (без ФИО)']],
   [],
   [['achievements','Достижения и положительная динамика'],['difficulties','Затруднения и проблемные направления'],['nextSteps','Выводы и дальнейшие шаги']],
   [['results','Итоги выполнения плана и результаты'],['needs','Что необходимо решить / какая помощь требуется']],
@@ -680,7 +680,8 @@ function renderChapter(){
  $('chapter-select').value=String(chapterIndex);$('chapter-title').textContent=(chapterIndex+1)+'. '+c[0];$('chapter-step').textContent='Глава '+(chapterIndex+1)+' из 14';$('chapter-progress').style.width=((chapterIndex+1)/14*100)+'%';$('chapter-prev').disabled=chapterIndex===0;$('chapter-next').disabled=chapterIndex===13;
  let html='<h3>'+(chapterIndex+1)+'. '+esc(c[0])+'</h3><p class="muted">'+esc(c[1])+'</p>';
  if(chapterIndex===0)html+='<div class="notice">Отделение: <b>'+esc(g.department_name)+'</b> · группа: <b>'+esc(g.code)+'</b> · классный руководитель: <b>'+esc(g.class_leader_name||'не назначен')+'</b> · курс: '+esc(g.course||'—')+'</div>';
- if(chapterIndex===10)html+=passportHtml(g,true);
+ if(chapterIndex===9)html+='<div class="notice warn">В открытой базе нет поимённого реестра обучающихся, поэтому старосту и актив пока нельзя выбрать из списка группы. Здесь фиксируй только роли и поручения без ФИО. Подключение персонального списка возможно после настройки закрытого доступа для сотрудников.</div>';
+ if(chapterIndex===10)html+=passportHtml(g,true)+'<div class="notice warn">В открытой демо-базе доступны агрегированные показатели. Фамилии по особым категориям студентов и индивидуальные карточки не загружены; публичный экран не раскрывает такие сведения.</div>';
  if(chapterIndex===13)html+='<div class="notice warn">Поимённый список обучающихся не загружен в онлайн-базу. Не вноси реальные персональные сведения в открытый демонстрационный черновик. Используй обезличенные данные.</div>';
  if(chapterIndex===12)html+='<div class="notice">Мероприятия и записи, внесённые в другие главы, автоматически включаются в календарь и итоговый отчёт.</div>';
  const defs=chapterFields(chapterIndex);
