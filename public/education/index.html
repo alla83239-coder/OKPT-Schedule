@@ -471,6 +471,35 @@ function importRpvBasis(basis){
  data.plan[3]=data.plan[3]||{};
  const partners=(basis.uklad?.partners||[]).filter(Boolean);
  if(!String(data.plan[3].partners||'').trim())data.plan[3].partners=partners.map(x=>'• '+x).join('\n');
+ const moduleLines=(basis.modules||[]).map(m=>{
+  const parts=['Модуль: '+(m.title||m.code||'')];
+  if((m.base||[]).length)parts.push('Базовое содержание:\n'+m.base.map(x=>'• '+x).join('\n'));
+  if((m.additional||[]).length)parts.push('Дополнительное содержание ОКПТ:\n'+m.additional.map(x=>'• '+x).join('\n'));
+  return parts.join('\n');
+ });
+ const extraLines=(basis.extraModules||[]).map(m=>[
+  'Дополнительный модуль: '+(m.title||m.code||''),
+  m.goal?'Цель: '+m.goal:'',
+  m.content?'Содержание: '+m.content:''
+ ].filter(Boolean).join('\n'));
+ data.plan.rpvModulesText=[...moduleLines,...extraLines].join('\n\n');
+ function fillFromModule(chapter,field,items){
+  data.plan[chapter]=data.plan[chapter]||{};
+  if(!String(data.plan[chapter][field]||'').trim()&&items.length)data.plan[chapter][field]=items.join('\n\n');
+ }
+ const moduleMap={
+  curator:[[1,'topics']],edu:[[1,'forms']],prev:[[4,'prevention']],family:[[6,'parents']],
+  mentor:[[7,'career']],career:[[7,'career']],env:[[8,'culture']],selfgov:[[9,'asset']]
+ };
+ (basis.modules||[]).forEach(m=>{
+  const targets=moduleMap[m.code]||[];
+  const items=[...(m.base||[]),...(m.additional||[])].filter(Boolean).map(x=>'• '+x);
+  targets.forEach(pair=>fillFromModule(pair[0],pair[1],[items.length?'Модуль «'+m.title+'»:\n'+items.join('\n'):''].filter(Boolean)));
+ });
+ (basis.extraModules||[]).forEach(m=>{
+  const items=[m.goal?'Цель: '+m.goal:'',m.content?'Содержание: '+m.content:''].filter(Boolean);
+  fillFromModule(8,'culture',items.length?['Дополнительный модуль «'+m.title+'»:\n'+items.join('\n')]:[]);
+ });
  data.plan.rpvBasis={
   programTitle:basis.programTitle||'Рабочая программа воспитания',
   departmentCode:basis.departmentCode,departmentName:basis.departmentName,
@@ -786,9 +815,17 @@ function renderChapter(){
    html+='<div class="notice success"><b>Методическая основа связана с общей РПВ</b><br>'+esc(basis.departmentName||'')+' · '+esc(basis.specialtyName||'')+' · '+esc(basis.academicYear||'2026–2027')+'<br>Статус программы: '+esc(({approved:'Утверждена',review:'На экспертизе',draft:'Черновик'})[basis.status]||basis.status||'не указан')+' · версия '+esc(basis.revision||'—')+'<br>Целевые ориентиры: '+(basis.targetOrientations||[]).length+' · воспитательные модули: '+(basis.modules||[]).length+' · календарные позиции: '+(basis.calendarCount||0)+
    '<details style="margin-top:8px"><summary>Показать структуру и целевые ориентиры РПВ</summary>'+
    '<p><b>Направления воспитания:</b><br>'+esc((basis.directions||[]).map(x=>x.name).join('; '))+'</p>'+
-   '<p><b>Вариативные целевые ориентиры:</b><br>'+esc((basis.targetOrientations||[]).map(x=>(x.direction?x.direction+': ':'')+x.text).join('\n')||'Не добавлены')+'</p>'+
-   '<p><b>Основные модули:</b><br>'+esc((basis.modules||[]).map(x=>x.title+' — базовых элементов: '+x.baseCount+', дополнительных: '+(x.additional||[]).length).join('\n'))+'</p>'+
-   '<p><b>Дополнительные модули:</b><br>'+esc((basis.extraModules||[]).map(x=>x.title+': '+(x.goal||'')+' '+(x.content||'')).join('\n')||'Не включены')+'</p></details></div>';
+   '<p><b>Целевые ориентиры (инвариантные и вариативные):</b><br>'+esc((basis.targetOrientations||[]).map(x=>(x.direction?x.direction+': ':'')+x.text+(x.invariant?' [инвариант]':' [вариативный]')).join('\n')||'Не добавлены')+'</p>'+
+   '<p><b>Организационный уклад:</b><br>'+esc([basis.uklad?.description1,basis.uklad?.description2,basis.uklad?.description3].filter(Boolean).join('\n\n')||'Не заполнен')+'</p>'+
+   '<p><b>Социальные партнёры:</b><br>'+esc((basis.uklad?.partners||[]).join('\n')||'Не указаны')+'</p>'+
+   '<p><b>Основные модули:</b></p>'+
+   (basis.modules||[]).map(x=>'<details><summary>'+esc(x.title||x.code)+' · базовых: '+(x.base||[]).length+' · дополнительных: '+(x.additional||[]).length+'</summary>'+
+    '<p><b>Инвариантное содержание:</b><br>'+esc((x.base||[]).join('\n')||'—')+'</p>'+
+    '<p><b>Дополнительное содержание колледжа:</b><br>'+esc((x.additional||[]).join('\n')||'Не добавлено')+'</p></details>').join('')+
+   '<p><b>Дополнительные модули организации:</b></p>'+
+   ((basis.extraModules||[]).map(x=>'<details><summary>'+esc(x.title||x.code)+'</summary>'+
+    '<p><b>Цель:</b> '+esc(x.goal||'—')+'</p><p><b>Содержание:</b><br>'+esc(x.content||'—')+'</p></details>').join('')||'<p>Не включены</p>')+
+   '</details></div>';
   }
  }
  if(chapterIndex===9)html+='<div class="notice warn">В открытой базе нет поимённого реестра обучающихся, поэтому старосту и актив пока нельзя выбрать из списка группы. Здесь фиксируй только роли и поручения без ФИО. Подключение персонального списка возможно после настройки закрытого доступа для сотрудников.</div>';
@@ -821,8 +858,12 @@ function planDocumentHtml(g){
  if(linkedBasis){
   body+='<h2>Методическая основа: общая рабочая программа воспитания</h2><p>'+esc(linkedBasis.departmentName||'')+' · '+esc(linkedBasis.specialtyName||'')+' · '+esc(linkedBasis.academicYear||'2026–2027')+'<br>Статус: '+esc(linkedBasis.status||'не указан')+' · версия: '+esc(linkedBasis.revision||'—')+'</p>';
   body+='<p><b>Направления воспитания:</b><br>'+esc((linkedBasis.directions||[]).map(x=>x.name).join('; ')).replace(/\n/g,'<br>')+'</p>';
-  body+='<p><b>Целевые ориентиры:</b><br>'+esc((linkedBasis.targetOrientations||[]).map(x=>(x.direction?x.direction+': ':'')+x.text).join('\n')||'Не добавлены').replace(/\n/g,'<br>')+'</p>';
-  body+='<p><b>Воспитательные модули:</b><br>'+esc((linkedBasis.modules||[]).map(x=>x.title+' — дополнительных элементов: '+(x.additional||[]).length).join('\n')).replace(/\n/g,'<br>')+'</p>';
+  body+='<p><b>Целевые ориентиры:</b><br>'+esc((linkedBasis.targetOrientations||[]).map(x=>(x.direction?x.direction+': ':'')+x.text+(x.invariant?' [инвариант]':' [вариативный]')).join('\n')||'Не добавлены').replace(/\n/g,'<br>')+'</p>';
+  body+='<h3>Уклад организации</h3><p>'+esc([linkedBasis.uklad?.description1,linkedBasis.uklad?.description2,linkedBasis.uklad?.description3].filter(Boolean).join('\n\n')||'Не заполнен').replace(/\n/g,'<br>')+'</p>';
+  body+='<p><b>Социальные партнёры:</b><br>'+esc((linkedBasis.uklad?.partners||[]).join('\n')||'Не указаны').replace(/\n/g,'<br>')+'</p>';
+  body+='<h3>Содержание воспитательных модулей</h3>';
+  body+=(linkedBasis.modules||[]).map(x=>'<h4>'+esc(x.title||x.code)+'</h4><p><b>Инвариантное содержание:</b><br>'+esc((x.base||[]).join('\n')||'—').replace(/\n/g,'<br>')+'</p><p><b>Дополнительное содержание:</b><br>'+esc((x.additional||[]).join('\n')||'Не добавлено').replace(/\n/g,'<br>')+'</p>').join('');
+  body+=(linkedBasis.extraModules||[]).map(x=>'<h4>'+esc(x.title||x.code)+'</h4><p><b>Цель:</b> '+esc(x.goal||'—')+'</p><p><b>Содержание:</b><br>'+esc(x.content||'—').replace(/\n/g,'<br>')+'</p>').join('');
  }
  chapters.forEach((c,i)=>{
   body+='<h2>'+(i+1)+'. '+esc(c[0])+'</h2>';
