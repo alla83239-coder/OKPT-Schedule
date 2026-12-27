@@ -145,3 +145,93 @@ function step2(){
  ${chipBlock('Физкультурно-оздоровительная деятельность',SPORTS_BANK,u.sports,'sports','Название спортивного объединения')}
  ${chipBlock('Социальные партнёры',PARTNERS_BANK,u.partners,'partners','Название партнёра')}`;
 }
+ия/специальность, учебные годы и реквизиты утверждения. Даты протоколов выбираются кликом по календарю.')+`
+ <div class="card"><header><h4>Основные сведения</h4><span class="cnt">${spec().code}</span></header><div class="pad">
+  <div class="fgrid">
+   <label class="field w2"><span class="lbl">Полное наименование образовательной организации</span><input class="inp" data-p="passport.org" value="${esc(p.org)}"></label>
+   <label class="field"><span class="lbl">Профессия / специальность СПО</span>
+    <select class="inp" data-spec>${SPECS.map((s,i)=>`<option value="${i}" ${i===p.spec?'selected':''}>${s.code} — ${s.name}</option>`).join('')}</select></label>
+   <label class="field"><span class="lbl">Учебные годы</span>
+    <div style="display:flex;gap:8px;align-items:center"><input class="inp" data-p="passport.y1" value="${esc(p.y1)}" style="text-align:center"><span style="color:var(--mut)">–</span><input class="inp" data-p="passport.y2" value="${esc(p.y2)}" style="text-align:center"></div></label>
+   <label class="field"><span class="lbl">Город</span><input class="inp" data-p="passport.city" value="${esc(p.city)}"></label>
+   <label class="field"><span class="lbl">Год издания программы</span><input class="inp" data-p="passport.pub" value="${esc(p.pub)}"></label>
+  </div>
+ </div></div>
+ <div class="card"><header><h4>Реквизиты утверждения</h4><span class="mut">рассматривается коллегиальными органами управления</span></header><div class="pad">
+  <div class="fgrid">
+   <label class="field"><span class="lbl">${ic('cal')} Протокол Педагогического совета — дата</span><input class="inp" type="date" data-p="passport.pd1" value="${esc(p.pd1)}"></label>
+   <label class="field"><span class="lbl">Протокол Педагогического совета — №</span><input class="inp" data-p="passport.pn1" value="${esc(p.pn1)}"></label>
+   <label class="field"><span class="lbl">${ic('cal')} Протокол Совета обучающихся — дата</span><input class="inp" type="date" data-p="passport.pd2" value="${esc(p.pd2)}"></label>
+   <label class="field"><span class="lbl">Протокол Совета обучающихся — №</span><input class="inp" data-p="passport.pn2" value="${esc(p.pn2)}"></label>
+  </div>
+  <p class="hint">В документ дата подставится в формате дд.мм.гггг. Пока дата не выбрана — в документе останутся прочерки для заполнения от руки.</p>
+ </div></div>
+ <div class="card"><header><h4>Титульный лист — предпросмотр</h4><span class="mut">обновляется при вводе</span></header><div class="pad">
+  <div class="titleprev"></div>
+ </div></div>`;
+}
+
+/* ---------- Шаг 2 ---------- */
+function chipBlock(label,items,selected,key,addPh){
+ return `<div class="subh">${label}</div><div class="chips">
+  ${items.map(v=>`<button class="chip ${selected.includes(v)?'on':''}" data-chip="${key}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}
+  <button class="chip add" data-chipAdd="${key}" data-ph="${addPh}">${ic('plus')} добавить</button>
+ </div>`;
+}
+function step2(){
+ const u=S.uklad;
+ return secHead('Шаг 2 · Раздел 2.1','Уклад образовательной организации','Вариативный подраздел: миссия и история, традиции, подразделения воспитательной системы, коллективы, социальные партнёры, особенности контингента. Что введёте и отметите — то и войдёт в документ.')+`
+ <div class="hintbar warnbar">${ic('warn')}<span>Банки ниже — примеры для колледжа технического профиля. Отметьте только то, что реально есть в <b>ОКПТ</b>, лишнее снимите или удалите кнопкой «Очистить раздел».</span></div>
+ <div class="card"><header><h4>История, миссия, особенности</h4>${S.demo?'<span class="demotag">заполнено примером</span>':''}<button class="ibtn" data-gact="clearUklad" title="Очистить раздел">${ic('trash')}</button></header><div class="pad">
+  <label class="field"><span class="lbl">История и ключевые этапы</span><textarea class="area" data-p="uklad.h1" rows="3">${esc(u.h1)}</textarea></label>
+  <label class="field"><span class="lbl">Миссия и особенности уклада</span><textarea class="area" data-p="uklad.h2" rows="3">${esc(u.h2)}</textarea></label>
+  <label class="field"><span class="lbl">Контингент и социальный портрет</span><textarea class="area" data-p="uklad.h3" rows="3">${esc(u.h3)}</textarea></label>
+ </div></div>
+ ${chipBlock('Традиционные мероприятия колледжа',TRADS_BANK,u.trads,'trads','Название традиционного мероприятия')}
+ ${chipBlock('Подразделения воспитательной системы',UNITS_BANK,u.units,'units','Название подразделения')}
+ ${chipBlock('Коллективы, кружки и клубы',COLLS_BANK,u.colls,'colls','Название коллектива')}
+ ${chipBlock('Физкультурно-оздоровительная деятельность',SPORTS_BANK,u.sports,'sports','Название спортивного объединения')}
+ ${chipBlock('Социальные партнёры',PARTNERS_BANK,u.partners,'partners','Название партнёра')}`;
+}
+
+/* ---------- Шаг 3 ---------- */
+function step3(){
+ const v=S.vco;
+ const addedTxt=new Set(v.map(c=>c.t));
+ const bankLeft=VARCO_BANK.map((b,i)=>({b,i})).filter(({b})=>!addedTxt.has(substSpec(b[1])));
+ return secHead('Шаг 3 · Раздел 1','Целевой раздел','Подразделы 1.1 «Цель и задачи», 1.2 «Направления воспитания» и 1.3.1 «Инвариантные целевые ориентиры» — инвариант Примерной программы, они включаются в документ автоматически. Вариативные целевые ориентиры (1.3.2) вы формулируете сами — в документ попадут только они.')+`
+ <div class="inv">
+  <div class="inv-h">${ic('lock')} 1.1 Цель воспитания обучающихся <span class="tag">инвариант · включается автоматически</span></div>
+  <p>Цель воспитания обучающихся — ${GOAL}.</p>
+  <div class="subh" style="margin:14px 0 8px;color:var(--golddk)">Задачи воспитания</div>
+  <ul>${TASKS.map(t=>`<li>${t};</li>`).join('')}</ul>
+ </div>
+ <details class="acc"><summary><span class="dir-dot" style="background:var(--gold)"></span>1.2 Направления воспитания — 8 направлений <span class="tag" style="margin-left:auto;font-size:10px;background:var(--inv);border:1px solid #ead9b4;border-radius:20px;padding:2px 9px;color:var(--golddk)">инвариант</span><span class="arr">${ic('arr')}</span></summary>
+  <div class="acc-b">${DIRS.map(d=>`<p style="margin-bottom:8px"><b style="color:${d.c}">${d.n}</b> — ${d.d}.</p>`).join('')}</div></details>
+ <details class="acc"><summary><span class="dir-dot" style="background:var(--acc)"></span>1.3.1 Инвариантные целевые ориентиры — ${INV_CO.length} ЦО + общие компетенции ОК 01–09 <span class="tag" style="margin-left:auto;font-size:10px;background:var(--inv);border:1px solid #ead9b4;border-radius:20px;padding:2px 9px;color:var(--golddk)">инвариант</span><span class="arr">${ic('arr')}</span></summary>
+  <div class="acc-b">
+   <p style="font-size:12px;color:var(--mut);margin-bottom:10px">Соотносятся с общими компетенциями ФГОС СПО:</p>
+   <ol style="font-size:12px;margin:0 0 14px 22px;line-height:1.5">${OKS.map((o,oi)=>`<li style="margin-bottom:3px">${o} (ОК ${String(oi+1).padStart(2,'0')});</li>`).join('')}</ol>
+   <table class="cotable">${DIRS.map(d=>`<tr class="dirrow"><td colspan="2">${d.n}</td></tr>${INV_CO.filter(c=>c[0]===d.k).map(c=>`<tr><td>${esc(c[1])}</td><td class="ok">${c[2].map(o=>'ОК '+String(o).padStart(2,'0')).join(' ')||'—'}</td></tr>`).join('')}`).join('')}</table>
+  </div></details>
+ <div class="card"><header><h4>1.3.2 Вариативные целевые ориентиры воспитания</h4><span class="mut">только то, что добавите вы</span><span class="cnt">${v.length} ЦО(В)</span></header>
+  <div class="pad">
+   <div class="hintbar">${ic('info')}<span>Каждый ориентир привяжите к направлению воспитания и общим компетенциям. Добавленный пример исчезает из банка; если удалить ориентир из списка — пример вернётся в банк.</span></div>
+   ${v.length?'':'<p style="font-size:12.5px;color:var(--mut);font-style:italic;margin-bottom:10px">Вариативные ориентиры пока не добавлены — в документе этот блок будет пустым.</p>'}
+   ${DIRS.map(d=>`
+    <div class="subh" style="color:${d.c}"><span class="dir-dot" style="background:${d.c}"></span>${d.n}</div>
+    ${v.map((c,i)=>c.d===d.k?`
+     <div class="rowitem">
+      <textarea class="txta" rows="2" data-vco="t" data-i="${i}">${esc(c.t)}</textarea>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+       <button class="btn ghost sm" data-vcoOK="${i}" style="min-width:112px">${c.oks.length?c.oks.map(o=>'ОК '+String(o).padStart(2,'0')).join(' '):'ОК: выбрать'}</button>
+       <button class="ibtn sm" data-vcoDel="${i}">${ic('x')}</button>
+      </div>
+     </div>`:'').join('')}
+    <button class="btn ghost sm" data-vcoAdd="${d.k}">${ic('plus')} Добавить ориентир</button>`).join('')}
+   <div class="subh">Банк примеров вариативных ЦО <span class="demotag">примеры</span></div>
+   ${bankLeft.length?`<div class="chips">${bankLeft.map(({b,i})=>`<button class="bchip chip" data-vcobank="${i}" style="max-width:46%"><b>+ ЦО(В)</b>&nbsp;${esc(substSpec(b[1])).slice(0,96)}…</button>`).join('')}</div>`
+    :'<p class="bankempty">✓ Все примеры банка добавлены в программу</p>'}
+  </div>
+ </div>`;
+}
