@@ -109,9 +109,10 @@ function renderStep(){
 function updateTitlePreview(){
  const el=$('.titleprev'); if(!el)return;
  const p=S.passport, sp=spec();
+ const spTitle=sp.type==='направления'?'ПО НАПРАВЛЕНИЮ «'+sp.name.toUpperCase()+'»':'ПО '+(sp.type==='специальности'?'СПЕЦИАЛЬНОСТИ':'ПРОФЕССИИ')+' '+(sp.code?sp.code+' ':'')+sp.name.toUpperCase();
  el.innerHTML=`<div class="org">${esc(p.org.toUpperCase())}</div>
   <div class="tp-main">РАБОЧАЯ ПРОГРАММА ВОСПИТАНИЯ</div>
-  <div class="tp-spec">ПО ${sp.type==='специальности'?'СПЕЦИАЛЬНОСТИ':'ПРОФЕССИИ'} ${sp.code} ${sp.name.toUpperCase()}<br>НА ${p.y1} – ${p.y2} УЧЕБНЫЕ ГОДЫ</div>
+  <div class="tp-spec">${spTitle}<br>НА ${p.y1} – ${p.y2} УЧЕБНЫЕ ГОДЫ</div>
   <div class="tp-foot">${esc(p.city)}, ${esc(p.pub)}</div>`;
 }
 
@@ -123,7 +124,7 @@ function step1(){
   <div class="fgrid">
    <label class="field w2"><span class="lbl">Полное наименование образовательной организации</span><input class="inp" data-p="passport.org" value="${esc(p.org)}"></label>
    <label class="field"><span class="lbl">Профессия / специальность СПО</span>
-    <select class="inp" data-spec>${SPECS.map((s,i)=>`<option value="${i}" ${i===p.spec?'selected':''}>${s.code} — ${s.name}</option>`).join('')}</select></label>
+    <select class="inp" data-spec>${activeSpecialties.map((s,i)=>`<option value="${i}" ${i===p.spec?'selected':''}>${s.code?s.code+' — ':''}${s.name}</option>`).join('')}</select></label>
    <label class="field"><span class="lbl">Учебные годы</span>
     <div style="display:flex;gap:8px;align-items:center"><input class="inp" data-p="passport.y1" value="${esc(p.y1)}" style="text-align:center"><span style="color:var(--mut)">–</span><input class="inp" data-p="passport.y2" value="${esc(p.y2)}" style="text-align:center"></div></label>
    <label class="field"><span class="lbl">Город</span><input class="inp" data-p="passport.city" value="${esc(p.city)}"></label>
