@@ -295,22 +295,28 @@ function renderPassport() {
   $("passport-period").textContent = latest ? "Срез " + (latest.source_date || latest.period_start || "—") : "Нет даты среза";
   $("passport-metrics").innerHTML = passport.map((p) => stat(metricLabels[p.metric_code] || p.metric_code, p.metric_value, p.source_label || "Агрегированный источник")).join("") ||
     '<div class="empty">Агрегированные показатели по этой группе не найдены.</div>';
+
   show("category-entry-panel",canEditRoster(profileRole()));
   if (canEditRoster(profileRole())) {
     $("category-student").innerHTML=students.map((s)=>'<option value="'+s.id+'">'+esc(s.full_name)+'</option>').join("");
     $("category-code").innerHTML=Object.entries(categoryLabels).map(([v,l])=>'<option value="'+v+'">'+esc(l)+'</option>').join("");
   }
-  if (!categories.length) {
-    $("passport-named").innerHTML = '<h4>Поимённые приложения</h4><div class="empty">В реестре пока нет категориальных отметок. После загрузки подтверждённых сведений фамилии будут сгруппированы здесь по социальным категориям.</div>';
-    return;
-  }
-  const groups = groupBy(categories, (c) => c.category_code);
-  $("passport-named").innerHTML = '<h4>Поимённые приложения социального паспорта</h4>' +
-    Object.entries(groups).sort((a,b) => (categoryLabels[a[0]]||a[0]).localeCompare(categoryLabels[b[0]]||b[0],"ru")).map(([code,items]) =>
-      '<div class="category-group"><h4>'+esc(categoryLabels[code]||code)+' · '+items.length+'</h4><div class="name-list">'+
-      items.map((c) => '<span class="name-chip-wrap"><span class="name-chip">'+esc(fullStudentName(c.student_id))+(c.is_verified ? " · подтверждено" : " · требует проверки")+'</span>'+(canEditRoster(profileRole())?'<button type="button" class="mini-button" data-verify-category="'+c.id+'" data-verified="'+c.is_verified+'">'+(c.is_verified?"Снять подтверждение":"Подтвердить")+'</button>':"")+'</span>').join("")+
-      '</div></div>'
-    ).join("");
+
+  const categoryGroups = categories.length
+    ? Object.entries(groupBy(categories, (c) => c.category_code)).sort((a,b) => (categoryLabels[a[0]]||a[0]).localeCompare(categoryLabels[b[0]]||b[0],"ru")).map(([code,items]) =>
+        '<div class="category-group"><h4>'+esc(categoryLabels[code]||code)+' · '+items.length+'</h4><div class="name-list">'+
+        items.map((c) => '<span class="name-chip-wrap"><span class="name-chip">'+esc(fullStudentName(c.student_id))+(c.is_verified ? " · подтверждено" : " · требует проверки")+'</span>'+(canEditRoster(profileRole())?'<button type="button" class="mini-button" data-verify-category="'+c.id+'" data-verified="'+c.is_verified+'">'+(c.is_verified?"Снять подтверждение":"Подтвердить")+'</button>':"")+'</span>').join("")+
+        '</div></div>'
+      ).join("")
+    : '<p class="muted">Социальные категории пока не внесены.</p>';
+
+  const roster = students.length
+    ? students.map((s)=>'<span class="name-chip">'+esc(s.full_name)+'</span>').join("")
+    : '<span class="muted">Реестр пока не загружен.</span>';
+
+  $("passport-named").innerHTML =
+    '<h4>Поимённые приложения социального паспорта</h4>'+categoryGroups+
+    '<div class="category-group"><h4>Полный поимённый состав группы · '+students.length+'</h4><div class="name-list">'+roster+'</div></div>';
 }
 function groupBy(array, keyFn) {
   return array.reduce((obj,item) => {const k=keyFn(item);(obj[k] ||= []).push(item);return obj;},{});
@@ -357,10 +363,16 @@ function renderPlan() {
   renderPlanEvents();
 }
 function passportAppendixHtml() {
-  if (!categories.length) return '<div class="full empty">Поимённые категории пока не заполнены. Они появятся после загрузки подтверждённых отметок.</div>';
-  return '<div class="full">'+Object.entries(groupBy(categories,(c)=>c.category_code)).map(([code,list]) =>
-    '<p><b>'+esc(categoryLabels[code]||code)+':</b> '+esc(list.map((c)=>fullStudentName(c.student_id)).join("; "))+'</p>'
-  ).join("")+'</div>';
+  const categoryHtml = categories.length
+    ? Object.entries(groupBy(categories,(c)=>c.category_code)).map(([code,list]) =>
+        '<p><b>'+esc(categoryLabels[code]||code)+':</b> '+esc(list.map((c)=>fullStudentName(c.student_id)).join("; "))+'</p>'
+      ).join("")
+    : '<p>Поимённые социальные категории пока не внесены.</p>';
+  const rosterHtml = students.length
+    ? '<ol>'+students.map((s)=>'<li>'+esc(s.full_name)+'</li>').join("")+'</ol>'
+    : '<p>Список обучающихся пока не загружен.</p>';
+  return '<div class="full"><h4>Поимённые социальные категории</h4>'+categoryHtml+
+    '<h4>Полный список обучающихся группы</h4>'+rosterHtml+'</div>';
 }
 function rosterAppendixHtml() {
   return '<div class="full"><label>Поимённый список группы · '+students.length+' обучающихся</label><div class="name-list">'+
@@ -561,7 +573,7 @@ function buildGroupReport() {
   body.push("<h2>Социальный паспорт группы</h2><table><thead><tr><th>Показатель</th><th>Количество</th></tr></thead><tbody>"+
     passport.map((p)=>"<tr><td>"+esc(metricLabels[p.metric_code]||p.metric_code)+"</td><td>"+fmt(p.metric_value)+"</td></tr>").join("")+"</tbody></table>");
   body.push("<h2>Поимённые приложения к социальному паспорту</h2>"+namedAppendixHtml(students,categories));
-  body.push("<h2>Список обучающихся группы</h2><ol>"+students.map((s)=>"<li>"+esc(s.full_name)+"</li>").join("")+"</ol>");
+  body.push("<h2>Список обучающихся группы</h2><p>Полный список приведён в приложении к социальному паспорту.</p>");
   const activeCases=preventionCases.filter((c)=>c.status==="active").length;
   const monitoringCases=preventionCases.filter((c)=>c.status==="monitoring").length;
   const completedCases=preventionCases.filter((c)=>c.status==="completed").length;
@@ -574,10 +586,16 @@ function buildGroupReport() {
 function namedAppendixHtml(studentsList,cats) {
   const map=new Map(studentsList.map((s)=>[s.id,s.full_name]));
   const valid=cats.filter((c)=>map.has(c.student_id));
-  if(!valid.length)return "<p>Поимённые отметки не внесены.</p>";
-  return Object.entries(groupBy(valid,(c)=>c.category_code)).map(([code,list])=>
-    "<p><b>"+esc(categoryLabels[code]||code)+" ("+list.length+"):</b> "+esc(list.map((c)=>map.get(c.student_id)).join("; "))+"</p>"
-  ).join("");
+  const categoryHtml = valid.length
+    ? Object.entries(groupBy(valid,(c)=>c.category_code)).map(([code,list]) =>
+        "<p><b>"+esc(categoryLabels[code]||code)+" ("+list.length+"):</b> "+esc(list.map((c)=>map.get(c.student_id)).join("; "))+"</p>"
+      ).join("")
+    : "<p>Поимённые категориальные отметки не внесены.</p>";
+  const rosterHtml = studentsList.length
+    ? "<ol>"+studentsList.map((s)=>"<li>"+esc(s.full_name)+"</li>").join("")+"</ol>"
+    : "<p>Список обучающихся не загружен.</p>";
+  return "<h3>Социальные категории</h3>"+categoryHtml+
+    "<h3>Полный поимённый список группы</h3>"+rosterHtml;
 }
 function wrapDocument(body) {
   return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.45;margin:25px}h1,h2{text-align:center}h2{margin-top:24px}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid #8798a7;padding:6px;vertical-align:top}th{background:#edf2f6}</style></head><body>'+body+'</body></html>';
@@ -658,7 +676,7 @@ function buildAdminReport() {
     const roster=d.students.filter((s)=>s.group_id===g.id);
     const cats=d.categories.filter((c)=>roster.some((s)=>s.id===c.student_id));
     body.push("<h3>"+esc(g.code)+" · "+esc(groupDepartment(g))+"</h3>");
-    body.push("<p><b>Обучающиеся:</b> "+esc(roster.map((s)=>s.full_name).join("; ")||"Список не загружен")+"</p>");
+
     const groupMetrics=d.passport.filter((p)=>p.group_id===g.id);
     if(groupMetrics.length){body.push("<p><b>Агрегированные показатели социального паспорта:</b></p><table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody>"+groupMetrics.map((p)=>"<tr><td>"+esc(metricLabels[p.metric_code]||p.metric_code)+"</td><td>"+fmt(p.metric_value)+"</td></tr>").join("")+"</tbody></table>");}
     body.push(namedAppendixHtml(roster,cats));
