@@ -529,6 +529,8 @@ function importRpvBasis(basis){
   specialtyName:basis.specialtyName,academicYear:basis.academicYear,
   status:basis.status,revision:basis.revision,updatedAt:basis.updatedAt,
   directions:basis.directions||[],targetOrientations:basis.targetOrientations||[],
+  competencyCatalog:basis.competencyCatalog||[],
+  competencyMatrix:basis.competencyMatrix||[],
   modules:basis.modules||[],extraModules:basis.extraModules||[],
   uklad:basis.uklad||{},calendarCount:(basis.calendarPlan||[]).length,
   linkedAt:new Date().toISOString()
@@ -724,6 +726,42 @@ function renderCalendar(){
  all.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
  $('calendar-list').innerHTML=all.map(e=>eventHtml(e,false).replace('</article>','<small>Учебная группа: '+esc(e.groupCode)+'</small></article>')).join('')||'<div class="empty">В этом браузере пока нет добавленных мероприятий.</div>';
 }
+function rpvCompetencyMatrixHtml(basis,mode){
+ const matrix=Array.isArray(basis?.competencyMatrix)?basis.competencyMatrix:[];
+ const catalog=Array.isArray(basis?.competencyCatalog)?basis.competencyCatalog:[];
+ if(!matrix.length||!catalog.length){
+  return mode==='document'
+   ?'<h3>Матрица соответствия целевых ориентиров и общих компетенций</h3><p>Матрица не была передана из конструктора РПВ.</p>'
+   :'<div class="notice warn">Матрица соответствия ОК и целевых ориентиров отсутствует в связанной версии РПВ. Обнови основу из конструктора.</div>';
+ }
+ const linked=matrix.filter(row=>(row.competencyCodes||[]).length>0).length;
+ const headers=catalog.map(c=>'<th style="min-width:42px;text-align:center;white-space:nowrap" title="'+esc(c.title)+'">'+esc(c.code)+'</th>').join('');
+ const rows=matrix.map(row=>{
+  const selected=new Set(row.competencyCodes||[]);
+  return '<tr>'+
+   '<td style="min-width:150px;vertical-align:top">'+esc(row.direction||'—')+'</td>'+
+   '<td style="min-width:360px;vertical-align:top">'+esc(row.target||'—')+
+    (row.invariant?'<div style="font-size:10px;color:#7a8794">Инвариантный ориентир</div>':'<div style="font-size:10px;color:#7a8794">Вариативный ориентир</div>')+
+   '</td>'+
+   catalog.map(c=>'<td style="text-align:center;vertical-align:middle;font-weight:700">'+(selected.has(c.code)?'✓':'—')+'</td>').join('')+
+  '</tr>';
+ }).join('');
+ const table='<div style="overflow-x:auto;margin:10px 0"><table style="border-collapse:collapse;width:100%;min-width:980px;font-size:10px;line-height:1.35"><thead><tr>'+
+  '<th style="text-align:left">Направление воспитания</th><th style="text-align:left">Целевой ориентир воспитания</th>'+headers+
+  '</tr></thead><tbody>'+rows+'</tbody></table></div>';
+ const legend=catalog.map(c=>'<li style="margin:5px 0"><b>'+esc(c.code)+'</b> — '+esc(c.title)+'</li>').join('');
+ const intro='<p style="font-size:11px;color:#667789">В матрице отражены только соответствия, заданные в конструкторе РПВ. Отметка «✓» означает установленную связь целевого ориентира с общей компетенцией; «—» означает, что такая связь в исходной матрице не указана. Сопоставления не достраиваются автоматически.</p>';
+ if(mode==='document'){
+  return '<h3>Матрица соответствия целевых ориентиров воспитания и общих компетенций</h3>'+
+   '<p>Связано целевых ориентиров: '+linked+' из '+matrix.length+'. Количество общих компетенций: '+catalog.length+'.</p>'+intro+table+
+   '<h4>Расшифровка общих компетенций</h4><ol>'+legend+'</ol>';
+ }
+ return '<details class="rpv-competency-matrix" style="margin:12px 0;border:1px solid #d5e0eb;border-radius:10px;background:#fff;padding:12px">'+
+  '<summary style="cursor:pointer;font-weight:800;color:#12385d">Матрица соответствия ОК и целевых ориентиров · '+matrix.length+' ориентиров · '+linked+' с установленными связями</summary>'+
+  intro+table+
+  '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Расшифровка ОК 01–09</summary><ol style="font-size:11px;line-height:1.5;padding-left:22px">'+legend+'</ol></details></details>';
+}
+
 function chapterFields(i){
  const g=selectedGroup||{};
  const defs=[
@@ -853,6 +891,7 @@ function renderChapter(){
    ((basis.extraModules||[]).map(x=>'<details><summary>'+esc(x.title||x.code)+'</summary>'+
     '<p><b>Цель:</b> '+esc(x.goal||'—')+'</p><p><b>Содержание:</b><br>'+esc(x.content||'—')+'</p></details>').join('')||'<p>Не включены</p>')+
    '</details></div>';
+   html+=rpvCompetencyMatrixHtml(basis,'screen');
   }
  }
  if(chapterIndex===9)html+='<div class="notice warn">В открытой базе нет поимённого реестра обучающихся, поэтому старосту и актив пока нельзя выбрать из списка группы. Здесь фиксируй только роли и поручения без ФИО. Подключение персонального списка возможно после настройки закрытого доступа для сотрудников.</div>';
@@ -886,6 +925,7 @@ function planDocumentHtml(g){
   body+='<h2>Методическая основа: общая рабочая программа воспитания</h2><p>'+esc(linkedBasis.departmentName||'')+' · '+esc(linkedBasis.specialtyName||'')+' · '+esc(linkedBasis.academicYear||'2026–2027')+'<br>Статус: '+esc(linkedBasis.status||'не указан')+' · версия: '+esc(linkedBasis.revision||'—')+'</p>';
   body+='<p><b>Направления воспитания:</b><br>'+esc((linkedBasis.directions||[]).map(x=>x.name).join('; ')).replace(/\n/g,'<br>')+'</p>';
   body+='<p><b>Целевые ориентиры:</b><br>'+esc((linkedBasis.targetOrientations||[]).map(x=>(x.direction?x.direction+': ':'')+x.text+(x.invariant?' [инвариант]':' [вариативный]')).join('\n')||'Не добавлены').replace(/\n/g,'<br>')+'</p>';
+  body+=rpvCompetencyMatrixHtml(linkedBasis,'document');
   body+='<h3>Уклад организации</h3><p>'+esc([linkedBasis.uklad?.description1,linkedBasis.uklad?.description2,linkedBasis.uklad?.description3].filter(Boolean).join('\n\n')||'Не заполнен').replace(/\n/g,'<br>')+'</p>';
   body+='<p><b>Традиции колледжа:</b><br>'+esc((linkedBasis.uklad?.traditions||[]).join('\n')||'Не указаны').replace(/\n/g,'<br>')+'</p>';
   body+='<p><b>Подразделения и пространства:</b><br>'+esc((linkedBasis.uklad?.units||[]).join('\n')||'Не указаны').replace(/\n/g,'<br>')+'</p>';
