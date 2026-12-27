@@ -238,3 +238,123 @@ function step3(){
   </div>
  </div>`;
 }
+правлений <span class="tag" style="margin-left:auto;font-size:10px;background:var(--inv);border:1px solid #ead9b4;border-radius:20px;padding:2px 9px;color:var(--golddk)">инвариант</span><span class="arr">${ic('arr')}</span></summary>
+  <div class="acc-b">${DIRS.map(d=>`<p style="margin-bottom:8px"><b style="color:${d.c}">${d.n}</b> — ${d.d}.</p>`).join('')}</div></details>
+ <details class="acc"><summary><span class="dir-dot" style="background:var(--acc)"></span>1.3.1 Инвариантные целевые ориентиры — ${INV_CO.length} ЦО + общие компетенции ОК 01–09 <span class="tag" style="margin-left:auto;font-size:10px;background:var(--inv);border:1px solid #ead9b4;border-radius:20px;padding:2px 9px;color:var(--golddk)">инвариант</span><span class="arr">${ic('arr')}</span></summary>
+  <div class="acc-b">
+   <p style="font-size:12px;color:var(--mut);margin-bottom:10px">Соотносятся с общими компетенциями ФГОС СПО:</p>
+   <ol style="font-size:12px;margin:0 0 14px 22px;line-height:1.5">${OKS.map((o,oi)=>`<li style="margin-bottom:3px">${o} (ОК ${String(oi+1).padStart(2,'0')});</li>`).join('')}</ol>
+   <table class="cotable">${DIRS.map(d=>`<tr class="dirrow"><td colspan="2">${d.n}</td></tr>${INV_CO.filter(c=>c[0]===d.k).map(c=>`<tr><td>${esc(c[1])}</td><td class="ok">${c[2].map(o=>'ОК '+String(o).padStart(2,'0')).join(' ')||'—'}</td></tr>`).join('')}`).join('')}</table>
+  </div></details>
+ <div class="card"><header><h4>1.3.2 Вариативные целевые ориентиры воспитания</h4><span class="mut">только то, что добавите вы</span><span class="cnt">${v.length} ЦО(В)</span></header>
+  <div class="pad">
+   <div class="hintbar">${ic('info')}<span>Каждый ориентир привяжите к направлению воспитания и общим компетенциям. Добавленный пример исчезает из банка; если удалить ориентир из списка — пример вернётся в банк.</span></div>
+   ${v.length?'':'<p style="font-size:12.5px;color:var(--mut);font-style:italic;margin-bottom:10px">Вариативные ориентиры пока не добавлены — в документе этот блок будет пустым.</p>'}
+   ${DIRS.map(d=>`
+    <div class="subh" style="color:${d.c}"><span class="dir-dot" style="background:${d.c}"></span>${d.n}</div>
+    ${v.map((c,i)=>c.d===d.k?`
+     <div class="rowitem">
+      <textarea class="txta" rows="2" data-vco="t" data-i="${i}">${esc(c.t)}</textarea>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+       <button class="btn ghost sm" data-vcoOK="${i}" style="min-width:112px">${c.oks.length?c.oks.map(o=>'ОК '+String(o).padStart(2,'0')).join(' '):'ОК: выбрать'}</button>
+       <button class="ibtn sm" data-vcoDel="${i}">${ic('x')}</button>
+      </div>
+     </div>`:'').join('')}
+    <button class="btn ghost sm" data-vcoAdd="${d.k}">${ic('plus')} Добавить ориентир</button>`).join('')}
+   <div class="subh">Банк примеров вариативных ЦО <span class="demotag">примеры</span></div>
+   ${bankLeft.length?`<div class="chips">${bankLeft.map(({b,i})=>`<button class="bchip chip" data-vcobank="${i}" style="max-width:46%"><b>+ ЦО(В)</b>&nbsp;${esc(substSpec(b[1])).slice(0,96)}…</button>`).join('')}</div>`
+    :'<p class="bankempty">✓ Все примеры банка добавлены в программу</p>'}
+  </div>
+ </div>`;
+}
+/* ---------- Шаг 4 ---------- */
+function step4(){
+ return secHead('Шаг 4 · Раздел 2.2','Воспитательные модули','10 основных модулей: база Примерной программы включается в документ автоматически. «Дополнительное содержание» — вариативное: в выгрузку попадают только пункты, которые вы добавили. Добавленный пункт исчезает из банка модуля.')+`
+ ${MODULES.map(m=>{
+  const extra=S.mods[m.k];
+  const have=new Set(extra);
+  const bankLeft=m.bank.map((b,i)=>({b,i})).filter(({b})=>!have.has(substSpec(b)));
+  return `<div class="card" style="margin-bottom:14px">
+   <div class="modhead"><div><h4>Модуль «${m.n}»</h4></div><span class="cnt">${extra.length} доп.</span></div>
+   <div class="modbase"><b>Основа из Примерной программы (включается в документ)</b>${m.base.map(b=>`• ${b}<br>`).join('')}</div>
+   <div class="modextra">
+    ${extra.length?extra.map((t,i)=>`<div class="rowitem"><textarea class="txta" rows="2" data-mx data-m="${m.k}" data-i="${i}">${esc(t)}</textarea><button class="ibtn" data-mDel data-m="${m.k}" data-i="${i}">${ic('x')}</button></div>`).join(''):'<div style="font-size:12px;color:var(--mut);font-style:italic;margin-bottom:8px">Дополнительное содержание пока не добавлено — в документе останется только база Примерной программы.</div>'}
+    <button class="btn ghost sm" data-mAdd="${m.k}">${ic('plus')} Добавить пункт</button>
+   </div>
+   <div class="bankline"><span class="demotag" style="margin-right:4px">банк</span>
+    ${bankLeft.length?bankLeft.map(({b,i})=>`<button class="bchip" data-mBank data-m="${m.k}" data-b="${i}"><b>+</b> ${esc(substSpec(b.length>90?b.slice(0,90)+'…':b))}</button>`).join('')
+     :'<span class="bankempty">✓ все примеры банка добавлены в модуль</span>'}
+   </div>
+  </div>`;}).join('')}
+ <div class="subh" style="margin-top:26px">Вариативные (дополнительные) модули организации</div>
+ ${EXTRA_MODS.map(m=>{const e=S.extras[m.k];return `
+  <div class="card" style="margin-bottom:14px;${e.on?'':'opacity:.55'}">
+   <div class="modhead"><div><h4>${m.n}</h4></div>
+    <label style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer">
+     <input type="checkbox" data-extraOn="${m.k}" ${e.on?'checked':''} style="width:16px;height:16px;accent-color:var(--acc)"> включить в программу</label></div>
+   <div class="pad">
+    <label class="field" style="margin-bottom:10px"><span class="lbl">Цель модуля</span><input class="inp" data-extraF="goal" data-k="${m.k}" value="${esc(e.goal)}"></label>
+    <label class="field"><span class="lbl">Содержание</span><textarea class="txta" rows="3" data-extraF="content" data-k="${m.k}">${esc(e.content)}</textarea></label>
+   </div>
+  </div>`;}).join('')}`;
+}
+/* ---------- Шаг 5 ---------- */
+function step5(){
+ const o=S.org3;
+ return secHead('Шаг 5 · Раздел 3','Организационный раздел','Подразделы 3.1–3.5 вариативны: кадровое и нормативно-методическое обеспечение, условия работы с обучающимися с особыми образовательными потребностями, система поощрения, анализ воспитательного процесса.')+`
+ <div class="card"><header><h4>3.1 Кадровое обеспечение</h4><span class="mut">укажите ФИО ответственных</span></header><div class="pad">
+  ${o.staff.map((r,i)=>`<div class="rowitem"><div style="flex:0 0 46%;font-size:12.5px;font-weight:600;padding-top:8px">${r.role}</div><input class="inp" data-st data-i="${i}" value="${esc(r.name)}" placeholder="ФИО / комментарий" style="flex:1"></div>`).join('')}
+ </div></div>
+ <div class="card"><header><h4>3.2 Нормативно-методическое обеспечение</h4></header><div class="pad">
+  <details class="acc"><summary>${ic('lock')} Нормативные правовые документы <span class="tag" style="margin-left:auto;font-size:10px;color:var(--golddk)">включаются автоматически</span><span class="arr">${ic('arr')}</span></summary>
+   <div class="acc-b"><ol style="font-size:12.5px;margin:0 0 0 20px;line-height:1.55">${NORMATIV.map(n=>`<li style="margin-bottom:4px">${n};</li>`).join('')}</ol></div></details>
+  <div class="subh">Локальные нормативные акты организации</div>
+  <div class="chips">${LOCALACTS_BANK.map((a,i)=>`<button class="chip ${o.la[i]?'on':''}" data-la="${i}">${esc(a)}</button>`).join('')}</div>
+ </div></div>
+ <div class="card"><header><h4>3.3 Требования к условиям работы с обучающимися с особыми образовательными потребностями</h4></header><div class="pad">
+  <textarea class="txta" rows="4" data-p="org3.ovz">${esc(o.ovz)}</textarea>
+ </div></div>
+ <div class="card"><header><h4>3.4 Система поощрения профессиональной успешности и активной жизненной позиции</h4><span class="cnt">${o.inc.filter(Boolean).length} форм</span></header><div class="pad">
+  <div class="chips">${INCENTIVES_BANK.map((a,i)=>`<button class="chip ${o.inc[i]?'on':''}" data-inc="${i}">${esc(a)}</button>`).join('')}</div>
+ </div></div>
+ <div class="card"><header><h4>3.5 Анализ воспитательного процесса</h4></header><div class="pad">
+  <textarea class="txta" rows="5" data-p="org3.analysis">${esc(o.analysis)}</textarea>
+ </div></div>`;
+}
+/* ---------- Шаг 6 ---------- */
+function step6(){
+ return secHead('Шаг 6 · Приложение 1','Календарный план воспитательной работы','Формируется по модулям: мероприятие, курс, сроки, ответственные. В документ попадают только строки из этого плана. Банк — примерные мероприятия; проверьте и скорректируйте под реальный план ОКПТ.')+`
+ <div class="hintbar">${ic('info')}<span>Цветные точки — соотнесённые направления воспитания; по ним на шаге 7 считается покрытие направлений. Крестик справа от строки удаляет строку плана.</span></div>
+ ${MODULES.concat(EXTRA_MODS.map(m=>({k:m.k,n:m.n.replace('Дополнительный модуль ','Доп. модуль ')}))).map(m=>{
+  const rows=S.plan.map((r,i)=>({r,i})).filter(x=>x.r.m===m.k);
+  return `<div class="plangroup">
+   <header><h5>${m.n}</h5><span class="cnt" style="margin-left:auto;font-family:'Oswald',sans-serif;font-weight:600;color:var(--acc);background:#eef1f6;border-radius:7px;padding:1px 10px">${rows.length}</span>
+    <button class="btn ghost sm" data-plAdd="${m.k}">${ic('plus')} строка</button>
+    <button class="btn gold sm" data-plBank="${m.k}">${ic('lib')} из банка</button></header>
+   ${rows.length?rows.map(({r,i})=>`
+    <div class="planrow">
+     <div class="pname"><input class="inp" style="padding:6px 9px" value="${esc(r.n)}" data-pl data-f="n" data-i="${i}"><span class="dirmini">${r.d.map(k=>`<i style="background:${dirOf(k).c}" title="${dirOf(k).n}"></i>`).join('')}</span></div>
+     <input class="inp" style="padding:6px 7px;font-size:11.5px" value="${esc(r.c)}" data-pl data-f="c" data-i="${i}">
+     <input class="inp" style="padding:6px 7px;font-size:11.5px" value="${esc(r.t)}" data-pl data-f="t" data-i="${i}">
+     <input class="inp" style="padding:6px 7px;font-size:11.5px" value="${esc(r.r)}" data-pl data-f="r" data-i="${i}">
+     <button class="ibtn sm" data-plDel="${i}" title="Удалить строку">${ic('x')}</button>
+    </div>`).join(''):'<div style="padding:10px 16px;font-size:12px;color:var(--mut);font-style:italic">Мероприятий нет</div>'}
+  </div>`;}).join('')}`;
+}
+function openPlanBank(mk){
+ const items=PLAN_BANK.map((b,i)=>({b,i})).filter(x=>x.b[0]===mk);
+ openModal(`<header><h4>Банк мероприятий — ${MODULES.concat(EXTRA_MODS).find(m=>m.k===mk)?.n||mk}</h4>
+   <button class="ibtn" style="margin-left:auto;border-color:rgba(255,255,255,.3);color:#fff;background:transparent" data-gact="modalClose">${ic('x')}</button></header>
+  <div class="body">
+   ${items.length?items.map(({b,i})=>`
+    <div class="bankitem"><h6>${esc(b[1])}</h6>
+     <div class="bm"><span class="mono">${esc(b[2])}</span><span class="mono">${esc(b[3])}</span><span>${esc(b[4])}</span>${b[5].map(k=>`<i style="width:8px;height:8px;border-radius:50%;background:${dirOf(k).c};display:inline-block" title="${dirOf(k).n}"></i>`).join('')}</div>
+     <div style="margin-top:8px"><button class="btn pri sm" data-plBankAdd="${i}">${ic('plus')} Добавить в план</button></div>
+    </div>`).join(''):'<p style="font-size:12.5px;color:var(--mut)">В банке пока нет мероприятий для этого модуля.</p>'}
+  </div>`);
+ document.querySelector('[data-plBankAdd]')?.closest('.body').addEventListener('click',e=>{
+  const b=e.target.closest('[data-plBankAdd]'); if(!b)return;
+  const src=PLAN_BANK[+b.dataset.plbankadd];
+  S.plan.push({m:src[0],n:src[1],c:src[2],t:src[3],r:src[4],d:[...src[5]]}); save(); closeModal(); renderStep(); updateFoot(); toast('Мероприятие добавлено в план','ok');
+ });
+}
