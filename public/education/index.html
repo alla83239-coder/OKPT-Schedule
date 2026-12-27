@@ -297,7 +297,7 @@ async function loadRemoteWorkspaces(){
     changed=true;
    }else if(localTime>remoteTime){needsUpload.push(code);}
   });
-  if(changed)localStorage.setItem(STORAGE_KEY,JSON.stringify(workspace));
+  if(changed){localStorage.setItem(STORAGE_KEY,JSON.stringify(workspace));if(snapshot)renderView();}
   if(needsUpload.includes(selectedGroup?.code))queueRemoteWorkspaceSave();
   if(selectedGroup && workspace[selectedGroup.code]){
    $('local-status').textContent='Общие демо-планы загружены из Supabase';
