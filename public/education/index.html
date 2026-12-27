@@ -332,17 +332,11 @@ function setView(next){
  renderView();
 }
 function buildNav(){
- const admin=[['overview','Обзор'],['departments','Отделения'],['groups','Группы'],['teachers','Классные руководители'],['passports','Социальные паспорта'],['calendar','Календарь']];
- const teacher=[['my-group','Моя группа'],['plan','План · 14 глав'],['events','Мероприятия'],['calendar','Календарь'],['passports','Социальный паспорт'],['report','Отчёт']];
+ const admin=[['overview','Обзор'],['departments','Отделения'],['groups','Группы'],['teachers','Классные руководители'],['passports','Социальные паспорта'],['calendar','Календарь'],['rpv','Конструктор РПВ']];
+ const teacher=[['my-group','Моя группа'],['plan','План · 14 глав'],['events','Мероприятия'],['calendar','Календарь'],['passports','Социальный паспорт'],['report','Отчёт'],['rpv','Конструктор РПВ']];
  const items=role==='admin'?admin:teacher;
  $('main-nav').innerHTML=items.map(x=>'<button data-view="'+x[0]+'">'+x[1]+'</button>').join('');
  $('main-nav').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
- const rpvLink=document.createElement('a');
- rpvLink.href='./program-constructor/';
- rpvLink.className='nav-external';
- rpvLink.textContent='Конструктор РПВ';
- rpvLink.setAttribute('aria-label','Открыть конструктор рабочих программ воспитания');
- $('main-nav').appendChild(rpvLink);
  if(!items.some(x=>x[0]===view))view=items[0][0];
 }
 function renderView(){
@@ -358,6 +352,7 @@ function renderView(){
  if(view==='events')renderEvents();
  if(view==='calendar')renderCalendar();
  if(view==='report')generateReport();
+ if(view==='rpv')renderRpv();
 }
 function renderGroupDetail(){
  if(!selectedGroup){setView('groups');return;}
@@ -593,8 +588,8 @@ function switchRole(next){
  else if(selectedGroup)$('filter-group').value=selectedGroup.code;
  refreshFilters();
  buildNav();
- if(role==='admin'&&!['overview','departments','groups','teachers','passports','calendar'].includes(view))view='overview';
- if(role==='teacher'&&!['my-group','plan','events','calendar','passports','report'].includes(view))view='my-group';
+ if(role==='admin'&&!['overview','departments','groups','teachers','passports','calendar','rpv'].includes(view))view='overview';
+ if(role==='teacher'&&!['my-group','plan','events','calendar','passports','report','rpv'].includes(view))view='my-group';
  setView(view);
  $('filter-group').disabled=false;
 }
