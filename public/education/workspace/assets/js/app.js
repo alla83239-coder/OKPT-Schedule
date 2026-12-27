@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
 
 const SUPABASE_URL = "https://myasyolkvsiskbpjfkjl.supabase.co";
-const SUPABASE_KEY = "sb_publishable_nqw-KD7Osx065qZGzusVBw_V";
+const SUPABASE_KEY = "sb_publishable_nqw-KD7Osx065qZGzusVBw_V5iTr6ov";
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({
@@ -485,7 +485,7 @@ $("prevention-cases").addEventListener("click",async (e)=>{
   const button=e.target.closest("[data-case-update]");
   if (!button) return;
   const id=button.dataset.caseUpdate;
-  const status=$("[data-case-status='"+id+"']").value;
+  const status=document.querySelector("[data-case-status='"+id+"']").value;
   try {
     const {error}=await db.schema("okpt").from("prevention_cases").update({
       status,closed_on:status==="completed"?today():null,updated_by:profile.id,updated_at:new Date().toISOString()
