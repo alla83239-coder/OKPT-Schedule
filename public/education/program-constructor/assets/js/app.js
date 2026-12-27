@@ -285,6 +285,7 @@ function step6(){
      <input class="inp" style="padding:6px 7px;font-size:11.5px" value="${esc(r.c)}" data-pl data-f="c" data-i="${i}">
      <input class="inp" style="padding:6px 7px;font-size:11.5px" value="${esc(r.t)}" data-pl data-f="t" data-i="${i}">
      <input class="inp" style="padding:6px 7px;font-size:11.5px" value="${esc(r.r)}" data-pl data-f="r" data-i="${i}">
+     ${programSync.embedded?'<button class="btn ghost sm" data-plToGroup="${i}" title="Передать мероприятие в план выбранной группы">В план группы</button>':''}
      <button class="ibtn sm" data-plDel="${i}" title="Удалить строку">${ic('x')}</button>
     </div>`).join(''):'<div style="padding:10px 16px;font-size:12px;color:var(--mut);font-style:italic">Мероприятий нет</div>'}
   </div>`;}).join('')}`;
@@ -425,6 +426,19 @@ document.addEventListener('click',e=>{
  const exOn=e.target.closest('[data-extraOn]'); if(exOn){S.extras[exOn.dataset.extraon].on=exOn.checked;save();renderStep();return;}
  const la=e.target.closest('[data-la]'); if(la){const i=+la.dataset.la;S.org3.la[i]=!S.org3.la[i];la.classList.toggle('on');save();return;}
  const inc=e.target.closest('[data-inc]'); if(inc){const i=+inc.dataset.inc;S.org3.inc[i]=!S.org3.inc[i];inc.classList.toggle('on');save();return;}
+ const plToGroup=e.target.closest('[data-plToGroup]');
+ if(plToGroup){
+  const row=S.plan[+plToGroup.dataset.pltogroup];
+  if(row&&programSync.context){
+   window.parent.postMessage({type:'OKPT_RPV_ADD_PLAN_ENTRY',entry:{
+    title:row.n,timing:row.t,responsible:row.r,course:row.c,direction:row.d,module:row.m,
+    specialtyName:spec().name,departmentCode:programSync.context.department_code,
+    groupCode:programSync.context.group_code||''
+   }},window.location.origin);
+   toast('Мероприятие передано в план учебной группы','ok');
+  }else toast('Сначала выбери группу в кабинете ОКПТ','err');
+  return;
+ }
  const plAdd=e.target.closest('[data-plAdd]'); if(plAdd){S.plan.push({m:plAdd.dataset.pladd,n:'',c:'1–4 курс',t:'',r:'',d:[]});save();renderStep();return;}
  const plBank=e.target.closest('[data-plBank]'); if(plBank){openPlanBank(plBank.dataset.plbank);return;}
  const plDel=e.target.closest('[data-plDel]'); if(plDel){S.plan.splice(+plDel.dataset.pldel,1);save();renderStep();updateFoot();toast('Строка плана удалена');return;}
