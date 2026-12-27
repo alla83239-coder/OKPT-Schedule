@@ -75,6 +75,17 @@
         <div class="section-title"><div><h3>Социальный паспорт группы</h3><p class="muted">Сводные показатели и поимённые приложения по категориям.</p></div><span id="passport-period" class="pill"></span></div>
         <div id="passport-metrics" class="stats-grid"></div>
         <div id="passport-named" class="panel"></div>
+        <div id="category-entry-panel" class="panel hidden">
+          <h4>Добавить поимённую социальную отметку</h4>
+          <p class="muted">Указывай категорию только на основании подтверждённых документов и в пределах служебных полномочий.</p>
+          <form id="category-entry-form" class="form-grid">
+            <div><label for="category-student">Обучающийся</label><select id="category-student" required></select></div>
+            <div><label for="category-code">Категория</label><select id="category-code" required></select></div>
+            <div><label for="category-source">Основание / источник</label><input id="category-source" required placeholder="Например, приказ, справка, заявление"></div>
+            <div><label for="category-date">Дата источника</label><input id="category-date" type="date"></div>
+            <div class="full"><button type="submit" class="btn primary">Добавить в социальный паспорт</button></div>
+          </form>
+        </div>
       </section>
 
       <section id="tab-plan" class="tab-panel">
