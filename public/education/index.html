@@ -443,6 +443,14 @@ function renderGroups(){
 function openGroupScreen(code){
  const g=getGroupByCode(code);if(!g)return;
  selectedGroup=g;
+ $('filter-department').value=g.department_code;
+ refreshFilters();
+ $('filter-specialty').value=g.specialty;
+ refreshFilters();
+ $('filter-leader').value=g.class_leader_name||'';
+ refreshFilters();
+ $('filter-group').value=g.code;
+ selectedGroup=g;
  $('group-detail-department').textContent=g.department_name;
  $('group-detail-code').textContent='Группа '+g.code;
  $('group-detail-specialty').textContent=(g.specialty||'Специальность не указана')+' · '+(g.course||'—')+' курс';
