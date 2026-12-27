@@ -358,3 +358,59 @@ function openPlanBank(mk){
   S.plan.push({m:src[0],n:src[1],c:src[2],t:src[3],r:src[4],d:[...src[5]]}); save(); closeModal(); renderStep(); updateFoot(); toast('Мероприятие добавлено в план','ok');
  });
 }
+одразделения и социальные партнёры.',step:2});
+ list.push({ok:S.vco.length>=5&&new Set(S.vco.map(v=>v.d)).size>=5,t:'Вариативные целевые ориентиры (1.3.2)',d:`Не менее 5 ЦО(В), охватывающих не менее 5 направлений. Сейчас: ${S.vco.length} ЦО в ${new Set(S.vco.map(v=>v.d)).size} направлениях.`,step:3});
+ list.push({ok:MODULES.filter(m=>S.mods[m.k].length>0).length>=8,t:'Дополнительное содержание модулей (2.2)',d:`Дополнительное содержание определено в ${MODULES.filter(m=>S.mods[m.k].length>0).length} из ${MODULES.length} основных модулей.`,step:4});
+ list.push({ok:S.org3.staff.filter(r=>r.name.trim()).length>=5&&S.org3.la.filter(Boolean).length>=8,t:'Организационный раздел (3.1–3.5)',d:'Указаны ответственные (не менее 5 позиций) и отмечены локальные нормативные акты (не менее 8).',step:5});
+ const byMod={}; S.plan.forEach(r=>{byMod[r.m]=(byMod[r.m]||0)+1;});
+ list.push({ok:MODULES.every(m=>byMod[m.k]>0),t:'Календарный план по всем основным модулям',d:`Покрытие: ${MODULES.filter(m=>byMod[m.k]>0).length} из ${MODULES.length} основных модулей имеют мероприятия.`,step:6});
+ const cov=new Set(); S.plan.forEach(r=>r.d.forEach(k=>cov.add(k)));
+ list.push({ok:cov.size===8,t:'Покрыты все направления воспитания',d:`Мероприятиями плана закрыто ${cov.size} из 8 направлений${cov.size<8?': не хватает — '+DIRS.filter(d=>!cov.has(d.k)).map(d=>d.n.toLowerCase()).join(', '):''}.`,step:6});
+ return list;
+}
+function readiness(){ const c=checks(); return Math.round(c.filter(x=>x.ok).length/c.length*100); }
+function step7(){
+ const c=checks(), ok=c.filter(x=>x.ok).length;
+ const cov={}; MODULES.concat(EXTRA_MODS).forEach(m=>cov[m.k]={});
+ S.plan.forEach(r=>r.d.forEach(k=>{ if(!cov[r.m])cov[r.m]={}; cov[r.m][k]=(cov[r.m][k]||0)+1; }));
+ return secHead('Шаг 7 · Проверка и экспертиза','Проверка полноты программы',`Выполнено ${ok} из ${c.length} требований. Инвариантные компоненты Примерной программы включены автоматически.`)+`
+ <div class="card"><header><h4>Экспертный чек-лист</h4><span class="cnt">${ok}/${c.length}</span></header><div class="pad checklist">
+  ${c.map(x=>`<div class="ci">${x.ok?ic('check','icok'):ic('warn','icerr')}<div><b>${x.t}</b><p>${x.d}</p></div>${x.ok?'':`<button class="btn ghost sm go" data-goto="${x.step}">перейти</button>`}</div>`).join('')}
+ </div></div>
+ <div class="card"><header><h4>Матрица: направления воспитания × модули (по календарному плану)</h4></header><div class="pad">
+  <table class="matrix"><tr><th></th>${MODULES.concat(EXTRA_MODS).map(m=>`<th title="${m.n}">${m.n.split('«')[1]?m.n.split('«')[1].replace('»','').slice(0,8):m.n.slice(0,8)}</th>`).join('')}</tr>
+  ${DIRS.map(d=>`<tr><td class="l"><span class="dir-dot" style="background:${d.c};display:inline-block;margin-right:6px"></span>${d.n}</td>
+   ${MODULES.concat(EXTRA_MODS).map(m=>{const n=(cov[m.k]||{})[d.k]||0;return `<td class="${n===0?'c0':n===1?'c1':'c2'}">${n||'·'}</td>`;}).join('')}</tr>`).join('')}</table>
+  <p style="font-size:11.5px;color:var(--mut);margin-top:10px">0 — направление не закрыто в модуле · 1 — минимальное покрытие · 2 и более — устойчивое покрытие</p>
+ </div></div>
+ <div class="card"><header><h4>Статус программы</h4><span class="badge ${S.status==='approved'?'st-approved':S.status==='review'?'st-review':'st-draft'}" style="margin-left:auto">${S.status==='approved'?'Утверждена':S.status==='review'?'На экспертизе':'Черновик'}</span></header><div class="pad">
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+   <button class="btn ghost" data-stStatus="draft" ${S.status==='draft'?'disabled':''}>Вернуть в работу</button>
+   <button class="btn gold" data-stStatus="review" ${ok<c.length||S.status==='review'?'disabled':''}>${ic('shield')} Отправить на экспертизу</button>
+   <button class="btn pri" data-stStatus="approved" ${S.status!=='review'||ok<c.length?'disabled':''}>${ic('check')} Утвердить программу</button>
+  </div>
+  ${ok<c.length?'<p style="font-size:12px;color:var(--warn);margin-top:12px;font-weight:600">Для отправки на экспертизу устраните все замечания чек-листа.</p>':''}
+ </div></div>
+ <div class="card"><header><h4>Демо-наполнение</h4><span class="mut">примерное содержание для быстрого старта</span></header><div class="pad">
+  <p style="font-size:12.5px;color:var(--mut);line-height:1.6;margin-bottom:12px">Конструктор начинает работу с пустой программой. Кнопка «Загрузить демо» заполнит все разделы примерным содержанием (чтобы посмотреть, как будет выглядеть готовый документ) — затем замените его реальными данными ОКПТ. Кнопка «Очистить» уберёт всё вариативное содержание: в документе останутся только инвариантные блоки Примерной программы.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+   <button class="btn gold" data-gact="loadDemo">${ic('lib')} Загрузить демо-наполнение</button>
+   <button class="btn ghost" data-gact="blank" style="color:var(--err);border-color:#e5c9c5">${ic('trash')} Очистить всё вариативное</button>
+  </div>
+ </div></div>`;
+}
+
+/* ---------- Шаг 8 ---------- */
+function step8(){
+ const vcoN=S.vco.length, planN=S.plan.length, modN=MODULES.filter(m=>S.mods[m.k].length>0).length;
+ return secHead('Шаг 8 · Документ','Рабочая программа воспитания','Документ собирается заново в момент выгрузки — из того, что сейчас введено в конструкторе на шагах 1–7.')+`
+ <div class="hintbar okbar">${ic('check')}<span>В выгрузку войдёт текущее состояние конструктора: вариативных ЦО — <b>${vcoN}</b>, модулей с дополнительным содержанием — <b>${modN} из ${MODULES.length}</b>, мероприятий в календарном плане — <b>${planN}</b>. Инвариант Примерной программы включается всегда.</span></div>
+ <div class="docbar no-print">
+  <button class="btn pri" data-gact="export">${ic('dl')} Скачать .doc</button>
+  <button class="btn ghost" data-gact="print">${ic('print')} Печать</button>
+ </div>
+ <div class="docsheet"><div class="doc" id="docRoot">${docBody()}</div></div>`;
+}
+
+/* ================= ДОКУМЕНТ ================= */
+function docBody(){ return buildDocumentBody(S,{esc,fmtDate,spec,specRef,substSpec}); }
