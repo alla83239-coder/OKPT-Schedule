@@ -919,7 +919,7 @@ function fillPreventionProgramGroupChoices(plan,item=null) {
     target.disabled=plan.scope_type==="group";
   }
   show("prevention-program-target-groups-wrap",plan.scope_type!=="group");
-  const rpvSelected=item?.rpv_basis?.source_groups?.map((x)=>x.group_id).filter(Boolean)
+  const rpvSelected=item?.rpv_basis?.sources?.map((x)=>x.group_id).filter(Boolean)
     || selectedMultiValues("prevention-program-rpv-groups");
   if(rpvGroups) {
     rpvGroups.innerHTML=allowed.map((g)=>'<option value="'+esc(g.id)+'" '+(rpvSelected.includes(g.id)?"selected":"")+'>'+esc(g.code)+' · '+esc(g.specialty||"")+'</option>').join("");
