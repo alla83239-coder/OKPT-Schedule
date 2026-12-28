@@ -318,7 +318,7 @@
         <div id="prevention-program-generate-panel" class="panel hidden">
           <div class="section-title"><div><h4>Сформировать планы учебных групп</h4><p class="muted">Создай на основе общего плана колледжа или отделения отдельные черновики для выбранных групп. Уже созданные дочерние планы не перезаписываются.</p></div></div>
           <div class="form-grid">
-            <div class="full"><label for="prevention-program-generate-groups">Выбрать учебные группы для формирования планов</label><select id="prevention-program-generate-groups" multiple size="7"></select><p class="muted">Каждой выбранной группе будет создан собственный план со скопированными мероприятиями, сроками и ожидаемыми результатами. После этого куратор сможет уточнить состав участников и детали реализации.</p></div>
+            <div class="full"><label for="prevention-program-generate-groups">Выбрать учебные группы для формирования планов</label><select id="prevention-program-generate-groups" multiple size="7"></select><p class="muted">Можно выбрать одну или несколько групп: Ctrl + щелчок (Cmd на Mac). Сначала добавь мероприятия в исходный план. Каждой выбранной группе будет создан отдельный черновик со своими мероприятиями, сроками и ожидаемыми результатами.</p></div>
             <div class="full toolbar"><button type="button" class="btn secondary" id="generate-prevention-group-plans">Сформировать планы групп</button><span id="prevention-program-generate-status" class="muted"></span></div>
           </div>
         </div>
@@ -353,21 +353,23 @@
               <div class="full" id="prevention-program-target-groups-wrap">
                 <label for="prevention-program-target-groups">Учебные группы — участники мероприятия</label>
                 <select id="prevention-program-target-groups" multiple size="6"></select>
-                <p class="muted">Для плана колледжа или отделения можно отметить несколько групп. Пустой выбор означает, что мероприятие адресовано всем группам соответствующего уровня. Для плана группы привязка выставляется автоматически.</p>
+                <p class="muted">Для выбора нескольких групп используй Ctrl + щелчок (Cmd на Mac). Пустой выбор означает, что мероприятие адресовано всем группам соответствующего уровня. Для плана группы привязка выставляется автоматически.</p>
               </div>
               <div class="full" id="prevention-program-rpv-link-wrap">
                 <div class="section-title"><div><h4>Связь с рабочей программой воспитания</h4><p class="muted">Выбери группы/специальности, по РПВ которых нужно подобрать целевые ориентиры и ожидаемые результаты.</p></div><span class="pill">Источник: РПВ ОКПТ</span></div>
                 <label for="prevention-program-rpv-groups">Группы для загрузки программы воспитания</label>
                 <select id="prevention-program-rpv-groups" multiple size="5"></select>
+                <p class="muted">Можно выбрать несколько групп одной или разных специальностей. Система загрузит только сохранённые РПВ для соответствующих отделений, специальностей и учебного года.</p>
                 <div class="toolbar"><button type="button" class="btn secondary" id="load-prevention-program-rpv">Загрузить ориентиры и результаты РПВ</button><span id="prevention-program-rpv-status" class="muted"></span></div>
                 <label for="prevention-program-rpv-outcomes">Целевые ориентиры и планируемые результаты</label>
                 <select id="prevention-program-rpv-outcomes" multiple size="7"></select>
+                <p class="muted">Отметь нужные результаты (Ctrl + щелчок / Cmd на Mac), затем добавь их в ожидаемый результат мероприятия.</p>
                 <div class="toolbar"><button type="button" class="btn ghost" id="apply-prevention-program-rpv-outcomes">Добавить выбранное в ожидаемый результат</button></div>
               </div>
               <div class="full" id="prevention-program-students-wrap">
                 <label for="prevention-program-students">Отдельные обучающиеся (только для плана выбранной группы)</label>
                 <select id="prevention-program-students" multiple size="7"></select>
-                <p class="muted">Персональный список доступен только уполномоченным сотрудникам в рамках конкретной группы. Эти сведения хранятся отдельно и не выводятся в общий план, Word или PDF.</p>
+                <p class="muted">Для выбора нескольких обучающихся используй Ctrl + щелчок (Cmd на Mac). Персональный список доступен только уполномоченным сотрудникам в рамках конкретной группы. Эти сведения хранятся отдельно и не выводятся в общий план, Word или PDF.</p>
               </div>
               <div class="full"><label for="prevention-program-result">Ожидаемый результат по рабочей программе воспитания</label><textarea id="prevention-program-result" rows="3" placeholder="Выбери целевые ориентиры из РПВ выше или сформулируй проверяемый результат, связанный с ними."></textarea></div>
               <div class="full"><label for="prevention-program-indicator">Показатель эффективности / как проверяем</label><textarea id="prevention-program-indicator" rows="2" placeholder="Охват, участие, динамика посещаемости, климат, обращения за помощью, выполнение этапов и др."></textarea></div>
