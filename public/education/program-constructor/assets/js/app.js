@@ -393,11 +393,25 @@ function checks(){
 function readiness(){ const c=checks(); return Math.round(c.filter(x=>x.ok).length/c.length*100); }
 function step7(){
  const c=checks(), ok=c.filter(x=>x.ok).length;
+ const methodCoverage=[
+  {label:'Эмоциональная грамотность и саморегуляция',test:/эмоци|чувств|саморегуляц|тревог|ресурс.*помощи/i},
+  {label:'Восстановительные практики и безопасная медиация',test:/медиац|примирен|восстановительн.*диалог/i},
+  {label:'Цифровая безопасность и кибербуллинг',test:/цифров|кибербул|фишинг|персональн.*данн/i},
+  {label:'Профилактика рисков ПАВ',test:/пав|психоактив|зависим|наркот/i},
+  {label:'Подготовка волонтёров с чёткими границами роли',test:/волонт.*наблюд|сигнал.*специалист/i},
+  {label:'Семейное просвещение и поддержка',test:/родител|семейн|смотрим вместе/i},
+  {label:'Профессиональные пробы и осознанный выбор',test:/проф.*проб|подтвержден.*выбор|корректиров.*выбор/i},
+  {label:'Межведомственное взаимодействие и маршрут помощи',test:/межведом|кдн|пдн|медицинск.*специалист|орган.*опек/i}
+ ].map(item=>({...item,ok:S.plan.some(row=>item.test.test([row.n,row.c,row.t,row.r].join(" ")))}));
  const cov={}; MODULES.concat(EXTRA_MODS).forEach(m=>cov[m.k]={});
  S.plan.forEach(r=>r.d.forEach(k=>{ if(!cov[r.m])cov[r.m]={}; cov[r.m][k]=(cov[r.m][k]||0)+1; }));
  return secHead('Шаг 7 · Проверка и экспертиза','Проверка полноты программы',`Выполнено ${ok} из ${c.length} требований. Инвариантные компоненты Примерной программы включены автоматически.`)+`
  <div class="card"><header><h4>Экспертный чек-лист</h4><span class="cnt">${ok}/${c.length}</span></header><div class="pad checklist">
   ${c.map(x=>`<div class="ci">${x.ok?ic('check','icok'):ic('warn','icerr')}<div><b>${x.t}</b><p>${x.d}</p></div>${x.ok?'':`<button class="btn ghost sm go" data-goto="${x.step}">перейти</button>`}</div>`).join('')}
+ </div></div>
+ <div class="card"><header><h4>Методическое покрытие профилактики</h4><span class="cnt">${methodCoverage.filter(x=>x.ok).length}/${methodCoverage.length}</span></header><div class="pad">
+  <p style="font-size:12px;color:var(--mut);margin:0 0 10px">Подсказка для эксперта: отметки показывают только наличие тематических мероприятий в календарном плане. Они не оценивают качество сопровождения и не являются условием утверждения РПВ.</p>
+  <div class="checklist">${methodCoverage.map(x=>\`<div class="ci">${x.ok?ic('check','icok'):ic('warn','icerr')}<div><b>${x.label}</b><p>${x.ok?'Тема представлена в календарном плане.':'Рекомендуется проверить, требуется ли мероприятие для данного колледжа, отделения или группы.'}</p></div></div>\`).join('')}</div>
  </div></div>
  <div class="card"><header><h4>Матрица: направления воспитания × модули (по календарному плану)</h4></header><div class="pad">
   <table class="matrix"><tr><th></th>${MODULES.concat(EXTRA_MODS).map(m=>`<th title="${m.n}">${m.n.split('«')[1]?m.n.split('«')[1].replace('»','').slice(0,8):m.n.slice(0,8)}</th>`).join('')}</tr>
