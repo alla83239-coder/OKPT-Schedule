@@ -1182,11 +1182,15 @@ async function generatePreventionGroupPlans() {
           const compatibleOutcomes=sourceOutcomes.filter((outcome)=>{
             const outcomeGroup=groups.find((g)=>g.id===outcome.group_id);
             return outcomeGroup && outcomeGroup.department_id===group.department_id && outcomeGroup.specialty===group.specialty;
-          });
+          }).map((outcome)=>({
+            ...outcome,
+            id:group.id+"::"+String(outcome.id||"").split("::").slice(1).join("::"),
+            group_id:group.id,group_code:group.code
+          }));
           const compatibleSources=(item.rpv_basis?.sources||[]).filter((source)=>{
             const sourceGroup=groups.find((g)=>g.id===source.group_id);
             return sourceGroup && sourceGroup.department_id===group.department_id && sourceGroup.specialty===group.specialty;
-          });
+          }).map((source)=>({...source,group_id:group.id,group_code:group.code}));
           const generatedRpvLines=sourceOutcomes.map((outcome)=>"• "+outcome.text+" ["+(outcome.direction||"")+"]");
           const manualResultLines=String(item.expected_result||"").split("\n").filter((line)=>line.trim() && !generatedRpvLines.includes(line.trim()));
           const groupRpvLines=compatibleOutcomes.map((outcome)=>"• "+outcome.text+" ["+(outcome.direction||"")+"]");
