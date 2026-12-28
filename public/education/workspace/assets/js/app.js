@@ -2103,6 +2103,8 @@ function renderPrevention() {
 
 
 
+$("method-search").addEventListener("input",renderMethodLibrary);
+
 bindPreventionProgramHandlers();
 $("test-session-form").addEventListener("submit",createMonitoringSession);
 $("test-sessions").addEventListener("submit",createTestIndicator);
