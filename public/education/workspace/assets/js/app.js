@@ -1520,8 +1520,15 @@ async function createIndividualRouteFromProgramItem(button) {
       .in("status",["active","monitoring"]).order("opened_on",{ascending:false}).limit(1);
     if(caseError)throw caseError;
     if(!cases?.length) {
-      setMessage("app-message","Для выбранного обучающегося ещё нет защищённой карточки профилактического случая. Сначала создай её во вкладке «Профилактическая работа», затем вернись к мероприятию и сформируй индивидуальный маршрут.",true);
+      const routeGroup=groups.find((g)=>g.id===plan.group_id);
+      if(routeGroup && selectedGroup?.id!==routeGroup.id) {
+        selectedGroup=routeGroup;
+        $("group-select").value=routeGroup.id;
+        currentTab="prevention";
+        await loadSelectedGroup();
+      }
       setTab("prevention");
+      setMessage("app-message","Для выбранного обучающегося ещё нет защищённой карточки профилактического случая в этой группе. Сначала создай её во вкладке «Профилактическая работа», затем вернись к мероприятию и сформируй индивидуальный маршрут.",true);
       return;
     }
     const startOn=item.start_on||today();
