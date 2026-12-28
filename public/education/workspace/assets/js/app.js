@@ -1384,11 +1384,18 @@ async function savePreventionProgramPlan(event) {
 
 async function savePreventionProgramItem(event) {
   event.preventDefault();
-  if(!selectedPreventionProgramPlanId)return;
+  const plan=activePreventionProgramPlan();
+  if(!plan)return;
   const id=$("prevention-program-item-id").value;
+  const targetGroupIds=plan.scope_type==="group"?[plan.group_id]:selectedMultiValues("prevention-program-target-groups");
+  const studentIds=plan.scope_type==="group" && canWorkPrevention(profileRole())
+    ? selectedMultiValues("prevention-program-students") : [];
+  const selectedBasis=selectedPreventionProgramRpvBasis();
+  const existingItem=id?preventionProgramItems.find((x)=>x.id===id):null;
+  const rpvBasis=selectedBasis.selected_outcomes.length?selectedBasis:(existingItem?.rpv_basis||{sources:[],selected_outcomes:[]});
   const payload={
-    plan_id:selectedPreventionProgramPlanId,
-    order_no:id?(preventionProgramItems.find((x)=>x.id===id)?.order_no||preventionProgramItems.length+1):preventionProgramItems.length+1,
+    plan_id:plan.id,
+    order_no:id?(existingItem?.order_no||preventionProgramItems.length+1):preventionProgramItems.length+1,
     prevention_level:$("prevention-program-level").value,
     context_code:$("prevention-program-context").value,
     target_group:$("prevention-program-target").value.trim(),
@@ -1406,6 +1413,8 @@ async function savePreventionProgramItem(event) {
     expected_result:$("prevention-program-result").value.trim(),
     performance_indicator:$("prevention-program-indicator").value.trim(),
     referral_or_safety_note:$("prevention-program-safety").value.trim(),
+    target_group_ids:targetGroupIds,
+    rpv_basis:rpvBasis,
     updated_by:profile.id,updated_at:new Date().toISOString()
   };
   if(!payload.activity_title||!payload.target_group) {
@@ -1416,9 +1425,21 @@ async function savePreventionProgramItem(event) {
   }
   try {
     let result;
-    if(id) result=await db.schema("okpt").from("prevention_program_items").update(payload).eq("id",id);
-    else result=await db.schema("okpt").from("prevention_program_items").insert({...payload,created_by:profile.id});
+    if(id) result=await db.schema("okpt").from("prevention_program_items").update(payload).eq("id",id).select("id").single();
+    else result=await db.schema("okpt").from("prevention_program_items").insert({...payload,created_by:profile.id}).select("id").single();
     if(result.error)throw result.error;
+    const savedItemId=result.data.id;
+    if(plan.scope_type==="group" && canWorkPrevention(profileRole())) {
+      const deleteResult=await db.schema("okpt").from("prevention_program_item_students").delete().eq("item_id",savedItemId);
+      if(deleteResult.error)throw deleteResult.error;
+      if(studentIds.length) {
+        const links=studentIds.map((studentId)=>({
+          item_id:savedItemId,group_id:plan.group_id,student_id:studentId,created_by:profile.id
+        }));
+        const linkResult=await db.schema("okpt").from("prevention_program_item_students").insert(links);
+        if(linkResult.error)throw linkResult.error;
+      }
+    }
     resetPreventionProgramItemForm();
     await loadPreventionProgramItems();
     renderPreventionProgramPlans();
@@ -1428,9 +1449,11 @@ async function savePreventionProgramItem(event) {
   }
 }
 
-function editPreventionProgramItem(id) {
+async function editPreventionProgramItem(id) {
   const item=preventionProgramItems.find((x)=>x.id===id);
   if(!item)return;
+  const plan=activePreventionProgramPlan();
+  if(plan)fillPreventionProgramGroupChoices(plan,item);
   $("prevention-program-item-id").value=item.id;
   $("prevention-program-level").value=item.prevention_level;
   $("prevention-program-context").value=item.context_code;
@@ -1451,6 +1474,13 @@ function editPreventionProgramItem(id) {
   $("prevention-program-safety").value=item.referral_or_safety_note;
   $("prevention-program-item-heading").textContent="Редактировать мероприятие";
   $("save-prevention-program-item").textContent="Сохранить изменения";
+  if(item.rpv_basis?.source_groups?.length) {
+    const sourceIds=item.rpv_basis.source_groups.map((x)=>x.group_id);
+    Array.from($("prevention-program-rpv-groups").options).forEach((o)=>{o.selected=sourceIds.includes(o.value);});
+    await loadPreventionProgramRpvOptions();
+    const outcomeIds=new Set((item.rpv_basis.selected_outcomes||[]).map((x)=>x.id));
+    Array.from($("prevention-program-rpv-outcomes").options).forEach((o)=>{o.selected=outcomeIds.has(o.value);});
+  }
   $("prevention-program-activity-title").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
