@@ -117,6 +117,7 @@
         <button data-tab="prevention">Профилактическая работа</button>
         <button data-tab="testing" id="testing-tab" class="hidden">СПТ / МБОС</button>
         <button data-tab="routes" id="routes-tab" class="hidden">Маршруты профилактики</button>
+        <button data-tab="prevention-plan" id="prevention-program-tab" class="hidden">Конструктор плана профилактики</button>
         <button data-tab="reports">Отчёты</button>
         <button data-tab="admin" id="admin-tab" class="hidden">Своды администратора</button>
       </nav>
@@ -240,6 +241,101 @@
           </form>
         </div>
         <div id="routes-list" class="case-list"></div>
+      </section>
+
+
+      <section id="tab-prevention-plan" class="tab-panel">
+        <div class="section-title">
+          <div><span class="eyebrow dark">Системная профилактика</span><h3>Конструктор плана профилактической работы</h3>
+            <p class="muted">Деструктивные проявления и девиантное поведение в молодёжной среде · общая, адресная и индивидуально-ориентированная профилактика.</p></div>
+          <button id="download-prevention-program" class="btn secondary" type="button" disabled>Скачать план Word</button>
+        </div>
+        <div class="notice">
+          План строится вокруг жизненных ситуаций, потребностей, факторов риска и факторов защиты. Не используй его для постановки диагнозов, присвоения ярлыков или включения персональных сведений. Индивидуальные случаи и маршруты ведутся отдельно в защищённом модуле.
+        </div>
+        <div class="two-col">
+          <article class="panel">
+            <h4>Логика планирования</h4>
+            <div class="detail-list">
+              <div class="detail-row"><span>1. Ситуация и контекст</span><strong>Что происходит?</strong></div>
+              <div class="detail-row"><span>2. Потребность и ресурсы</span><strong>Какая поддержка нужна?</strong></div>
+              <div class="detail-row"><span>3. Риск и защита</span><strong>Что повышает / снижает риск?</strong></div>
+              <div class="detail-row"><span>4. Действия</span><strong>Кто, что и когда делает?</strong></div>
+              <div class="detail-row"><span>5. Результат</span><strong>Как оценим динамику?</strong></div>
+            </div>
+          </article>
+          <article class="panel">
+            <h4>Уровни профилактики</h4>
+            <div class="level-card"><b>Общая</b><span>Для всей образовательной среды и всех обучающихся.</span></div>
+            <div class="level-card"><b>Адресная</b><span>Для групп и ситуаций, которым требуется дополнительная поддержка.</span></div>
+            <div class="level-card"><b>Индивидуально-ориентированная</b><span>Прицельная поддержка по результатам профессиональной оценки; персональный случай оформляется в отдельном защищённом маршруте.</span></div>
+          </article>
+        </div>
+        <div class="panel">
+          <div class="section-title"><div><h4>Паспорт плана</h4><p class="muted">Создай план колледжа, отделения или учебной группы. Для каждого уровня доступ определяется ролью сотрудника.</p></div><span id="prevention-program-access" class="pill"></span></div>
+          <form id="prevention-program-plan-form" class="form-grid">
+            <input id="prevention-program-plan-id" type="hidden">
+            <div class="full"><label for="prevention-program-title">Название плана</label><input id="prevention-program-title" required value="Комплексный план профилактики деструктивных проявлений и девиантного поведения"></div>
+            <div><label for="prevention-program-year">Учебный год / период</label><input id="prevention-program-year" required value="2026–2027"></div>
+            <div><label for="prevention-program-scope">Уровень плана</label><select id="prevention-program-scope"><option value="college">Колледж</option><option value="department">Отделение</option><option value="group">Учебная группа</option></select></div>
+            <div id="prevention-program-department-wrap"><label for="prevention-program-department">Отделение</label><select id="prevention-program-department"></select></div>
+            <div id="prevention-program-group-wrap" class="hidden"><label for="prevention-program-group">Учебная группа</label><select id="prevention-program-group"></select></div>
+            <div class="full"><label for="prevention-program-goal">Цель плана</label><textarea id="prevention-program-goal" rows="2" required>Создание безопасной и поддерживающей образовательной среды, предупреждение деструктивных проявлений и девиантного поведения через развитие факторов защиты, своевременное выявление потребностей и координацию адресной помощи.</textarea></div>
+            <div class="full"><label for="prevention-program-tasks">Основные задачи (каждая с новой строки)</label><textarea id="prevention-program-tasks" rows="4" placeholder="Например: развивать навыки безопасного поведения и обращения за помощью"></textarea></div>
+            <div class="full"><label for="prevention-program-basis">Нормативная и методическая основа</label><textarea id="prevention-program-basis" rows="3" placeholder="Законы, региональные документы, локальные акты, результаты СПТ и МБОС в обобщённом виде"></textarea></div>
+            <div><label for="prevention-program-coordinator">Координатор плана</label><input id="prevention-program-coordinator" placeholder="Должность / ответственное подразделение"></div>
+            <div><label for="prevention-program-status">Статус</label><select id="prevention-program-status"><option value="draft">Проект</option><option value="review">На согласовании</option><option value="active">В реализации</option><option value="completed">Завершён</option><option value="archived">В архиве</option></select></div>
+            <div class="full toolbar">
+              <button type="submit" class="btn primary" id="save-prevention-program-plan">Создать план</button>
+              <button type="button" class="btn ghost" id="new-prevention-program-plan">Новый план</button>
+              <span id="prevention-program-plan-message" class="muted"></span>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="section-title"><div><h4>Мои планы и доступные планы</h4><p class="muted">Список автоматически ограничен полномочиями текущей роли.</p></div></div>
+          <div class="form-grid">
+            <div><label for="prevention-program-plan-select">Выбрать план</label><select id="prevention-program-plan-select"><option value="">Планы пока не созданы</option></select></div>
+            <div><label>Состав плана</label><div id="prevention-program-summary" class="muted">Выбери план, чтобы добавлять и редактировать мероприятия.</div></div>
+          </div>
+        </div>
+        <section id="prevention-program-builder" class="hidden">
+          <div class="panel">
+            <div class="section-title"><div><h4>Банк типовых профилактических мероприятий</h4><p class="muted">Выбери подходящий шаблон, перенеси его в редактор и адаптируй под реальные потребности колледжа. Банк не определяет автоматически, к какой группе относится обучающийся.</p></div><span class="pill">Банк шаблонов</span></div>
+            <div class="form-grid">
+              <div><label for="prevention-program-template-select">Направление / жизненная ситуация</label><select id="prevention-program-template-select"></select></div>
+              <div class="toolbar"><button id="apply-prevention-program-template" class="btn secondary" type="button">Загрузить шаблон в редактор</button></div>
+            </div>
+            <div id="prevention-program-template-description" class="notice hidden"></div>
+          </div>
+          <div class="panel">
+            <div class="section-title"><div><h4 id="prevention-program-item-heading">Добавить мероприятие в план</h4><p class="muted">Описывай мероприятия на уровне группы / целевой аудитории без ФИО и индивидуальных диагностических профилей.</p></div></div>
+            <form id="prevention-program-item-form" class="form-grid">
+              <input id="prevention-program-item-id" type="hidden">
+              <div><label for="prevention-program-level">Уровень профилактики</label><select id="prevention-program-level"><option value="universal">Общая (для всех)</option><option value="selective">Адресная (по ситуации / группе)</option><option value="indicated">Индивидуально-ориентированная (обезличенно в плане)</option></select></div>
+              <div><label for="prevention-program-context">Жизненная ситуация / контекст</label><select id="prevention-program-context"></select></div>
+              <div class="full"><label for="prevention-program-target">Целевая аудитория / участники</label><input id="prevention-program-target" required placeholder="Например: первокурсники; участники конфликтной ситуации; обучающиеся, которым нужна поддержка адаптации"></div>
+              <div class="full"><label for="prevention-program-need">Выявленная потребность / задача поддержки</label><textarea id="prevention-program-need" rows="2" placeholder="Какую потребность или проблему решает мероприятие?"></textarea></div>
+              <div><label for="prevention-program-risks">Факторы риска / затруднения</label><textarea id="prevention-program-risks" rows="3" placeholder="Ситуационные факторы, без диагнозов и ярлыков"></textarea></div>
+              <div><label for="prevention-program-protection">Факторы защиты / ресурсы</label><textarea id="prevention-program-protection" rows="3" placeholder="Поддерживающие взрослые, принадлежность к группе, значимая деятельность, доступ к помощи"></textarea></div>
+              <div class="full"><label for="prevention-program-activity-title">Мероприятие / действие</label><input id="prevention-program-activity-title" required></div>
+              <div class="full"><label for="prevention-program-content">Содержание и алгоритм реализации</label><textarea id="prevention-program-content" rows="4"></textarea></div>
+              <div><label for="prevention-program-format">Форма работы</label><input id="prevention-program-format" placeholder="Тренинг, консультация, классный час, проект, встреча..."></div>
+              <div><label for="prevention-program-roles">Ответственные специалисты</label><input id="prevention-program-roles" placeholder="Социальный педагог, психолог, куратор..."></div>
+              <div><label for="prevention-program-partners">Внешние партнёры</label><input id="prevention-program-partners" placeholder="КДН, ПДН, медорганизации, службы помощи..."></div>
+              <div><label for="prevention-program-start">Начало</label><input id="prevention-program-start" type="date"></div>
+              <div><label for="prevention-program-end">Завершение</label><input id="prevention-program-end" type="date"></div>
+              <div class="full"><label for="prevention-program-result">Ожидаемый результат</label><textarea id="prevention-program-result" rows="2"></textarea></div>
+              <div class="full"><label for="prevention-program-indicator">Показатель эффективности / как проверяем</label><textarea id="prevention-program-indicator" rows="2" placeholder="Охват, участие, динамика посещаемости, климат, обращения за помощью, выполнение этапов и др."></textarea></div>
+              <div class="full"><label for="prevention-program-safety">Маршрут помощи / меры безопасности при выявлении угрозы</label><textarea id="prevention-program-safety" rows="2" placeholder="К кому передать информацию, кто отвечает за реагирование, когда требуется экстренное обращение"></textarea></div>
+              <div class="full toolbar"><button type="submit" class="btn primary" id="save-prevention-program-item">Добавить мероприятие</button><button type="button" id="cancel-prevention-program-item" class="btn ghost">Очистить редактор</button></div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="section-title"><div><h4>Мероприятия плана</h4><p class="muted">Можно изменять карточки, отмечать выполнение и отслеживать полноту плана.</p></div><span id="prevention-program-item-count" class="pill"></span></div>
+            <div id="prevention-program-items" class="case-list"></div>
+          </div>
+        </section>
       </section>
 
       <section id="tab-reports" class="tab-panel">
