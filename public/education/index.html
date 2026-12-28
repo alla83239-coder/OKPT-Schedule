@@ -1031,7 +1031,7 @@ function renderClassGroupSummary(){
  if(!selectedGroup)return;
  const g=selectedGroup;
  $('my-group-summary').innerHTML=[card('Группа',g.code,g.department_name),card('По ведомости',g.summary_total,'численность'),card('Классный руководитель',1,g.class_leader_name||'не назначен'),card('Социальный паспорт',(g.social_passport||[]).length,'показателей')].join('');
- $('my-group-card').innerHTML='<article class="card"><span class="tag">'+esc(g.department_name)+'</span><div class="card-title">Группа '+esc(g.code)+'</div><div class="leader"><b>Классный руководитель:</b><br>'+esc(g.class_leader_name||'—')+'</div><div class="meta-grid"><div><span>Специальность</span><strong>'+esc(g.specialty)+'</strong></div><div><span>Курс</span><strong>'+esc(g.course)+'</strong></div><div><span>По ведомости</span><strong>'+nfmt(g.summary_total)+'</strong></div><div><span>Карточки источника</span><strong>'+nfmt(g.roster_total)+'</strong></div></div>'+passportHtml(g)+'</article>';
+ $('my-group-card').innerHTML='<article class="card"><span class="tag">'+esc(g.department_name)+'</span><div class="card-title">Группа '+esc(g.code)+'</div><div class="leader"><b>Классный руководитель:</b><br>'+esc(g.class_leader_name||'—')+'</div><div class="meta-grid"><div><span>Специальность</span><strong>'+esc(g.specialty)+'</strong></div><div><span>Курс</span><strong>'+esc(g.course)+'</strong></div><div><span>По ведомости</span><strong>'+nfmt(g.summary_total)+'</strong></div><div><span>Карточки источника</span><strong>'+nfmt(g.roster_total)+'</strong></div></div>'+passportHtml(g)+demoRosterHtml(g)+'</article>';
 }
 function handleGroupSelection(){
  const code=$('filter-group').value;
