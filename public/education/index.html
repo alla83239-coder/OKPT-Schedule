@@ -256,7 +256,7 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
  <div class="section-head"><div><h3>Общая база и резервное копирование</h3><p class="muted">Планы и мероприятия групп синхронизируются через Supabase. JSON-файл позволяет сделать отдельную резервную копию или перенести черновики вручную.</p></div><span id="local-status" class="local-status"></span></div>
  <div class="local-tools"><button id="export-workspace" class="alt">Экспортировать черновики JSON</button><label class="ghost" style="margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer">Импортировать JSON<input id="import-workspace" type="file" accept=".json,application/json" style="display:none"></label><button id="clear-workspace" class="ghost">Очистить локальный кеш</button></div>
 </div>
-<div class="bottom-note">ОКПТ · открытая демонстрация · ФИО с префиксом «ДЕМО» вымышлены и генерируются в браузере · рабочий реестр обучающихся не затрагивается</div>
+<div class="bottom-note">ОКПТ · открытая демонстрация · ФИО и индивидуальные социальные сведения скрыты · реальные поимённые данные доступны только в закрытом кабинете</div>
 </div>
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.121.0';
@@ -269,29 +269,25 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const nfmt=v=>Number(v||0).toLocaleString('ru-RU');
 function demoRosterHtml(g){
  const roster=demoRosterForGroup(g);
- return '<section class="demo-roster-panel"><div class="demo-banner"><b>ДЕМО-ДАННЫЕ</b><span>Все ФИО вымышлены · рабочий реестр не затрагивается</span></div><div class="muted">Сгенерировано демонстрационных карточек: '+roster.length+'. Список нужен для показа связки «группа → план → мероприятия → отчёт».</div><details><summary>Открыть поимённый состав группы · '+roster.length+' записей</summary><div class="demo-roster-table-wrap"><table class="demo-roster-table"><thead><tr><th>№</th><th>ФИО (вымышленное)</th><th>Возрастная группа</th><th>Тип записи</th></tr></thead><tbody>'+roster.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(s.full_name)+'</td><td>'+esc(s.age_label)+'</td><td>'+esc(s.record_label)+'</td></tr>').join('')+'</tbody></table></div></details></section>';
+ return '<section class="demo-roster-panel"><div class="demo-banner"><b>ОБЕЗЛИЧЕННЫЙ СПИСОК</b><span>ФИО не показываются в открытом демо</span></div><div class="muted">Для демонстрации связки «группа → план → мероприятие → отчёт» используются нейтральные номера записей. Реальный поимённый список доступен сотрудникам в закрытом кабинете.</div><details><summary>Показать обезличенный состав группы · '+roster.length+' записей</summary><div class="demo-roster-table-wrap"><table class="demo-roster-table"><thead><tr><th>№</th><th>Идентификатор записи</th><th>Возрастные сведения</th><th>Тип записи</th></tr></thead><tbody>'+roster.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(s.full_name)+'</td><td>'+esc(s.age_label)+'</td><td>'+esc(s.record_label)+'</td></tr>').join('')+'</tbody></table></div></details></section>';
 }
 function demoRosterDocumentHtml(g){
  const roster=demoRosterForGroup(g);
- return '<h3>Демонстрационный список обучающихся · вымышленные записи</h3><p><b>Внимание:</b> приведённые ниже ФИО созданы автоматически для демонстрации интерфейса и не являются реальными данными обучающихся ОКПТ.</p><table><thead><tr><th>№</th><th>ФИО</th><th>Возрастная группа</th></tr></thead><tbody>'+roster.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(s.full_name)+'</td><td>'+esc(s.age_label)+'</td></tr>').join('')+'</tbody></table>';
+ return '<h3>Обезличенный демонстрационный состав · '+roster.length+' записей</h3><p>Открытая выгрузка не содержит ФИО и персональных сведений обучающихся. Реальный поимённый реестр доступен только в закрытом кабинете сотрудников.</p><table><thead><tr><th>№</th><th>Идентификатор записи</th><th>Возрастные сведения</th></tr></thead><tbody>'+roster.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(s.full_name)+'</td><td>'+esc(s.age_label)+'</td></tr>').join('')+'</tbody></table>';
 }
-function demoSocialAppendixHtml(g){
- const categories=demoSocialSamplesForGroup(g);
- return '<section class="demo-roster-panel"><div class="demo-banner"><b>ДЕМО-ПРИЛОЖЕНИЯ</b><span>Пример отображения списков · не расшифровка сводных чисел</span></div><div class="muted">Категории и ФИО ниже искусственно созданы для показа интерфейса. Они не связаны с реальными обучающимися и с агрегированными значениями Supabase.</div>'+categories.map(c=>'<details class="demo-category"><summary>'+esc(c.title)+' · '+c.students.length+'</summary><ul>'+c.students.map(s=>'<li>'+esc(s.full_name)+'</li>').join('')+'</ul></details>').join('')+'</section>';
+function demoSocialAppendixHtml(){
+ return '<section class="demo-roster-panel"><div class="demo-banner"><b>ПОИМЁННЫЕ ПРИЛОЖЕНИЯ</b><span>Только закрытый кабинет</span></div><div class="muted">В открытой версии отображаются реальные агрегированные показатели социального паспорта. ФИО и индивидуальные социальные категории не раскрываются; полный список доступен сотрудникам с соответствующими правами.</div></section>';
 }
-function demoSocialAppendixDocumentHtml(g){
- const categories=demoSocialSamplesForGroup(g);
- return '<h3>Пример поимённых приложений к социальному паспорту · вымышленные демо-данные</h3><p>Все записи в этом приложении искусственные. Они не соответствуют реальным категориям обучающихся и не выводятся из агрегированных показателей.</p>'+categories.map(c=>'<h4>'+esc(c.title)+'</h4><ul>'+c.students.map(s=>'<li>'+esc(s.full_name)+'</li>').join('')+'</ul>').join('');
+function demoSocialAppendixDocumentHtml(){
+ return '<h3>Поимённые приложения к социальному паспорту</h3><p>В публичную выгрузку не включаются ФИО и индивидуальные социальные категории. Реальные именные приложения доступны в закрытом кабинете ОКПТ сотрудникам с соответствующими правами.</p>';
 }
 function demoAssetDocumentHtml(g){
  const roster=demoRosterForGroup(g);
- const roles=[['Староста',roster[0]],['Заместитель старосты',roster[1]],['Информационный сектор',roster[2]],['Культурный сектор',roster[3]],['Спортивный сектор',roster[4]]].filter(x=>x[1]);
- return '<h3>Демонстрационный состав актива · вымышленные записи</h3><table><thead><tr><th>Роль</th><th>ФИО (ДЕМО)</th></tr></thead><tbody>'+roles.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1].full_name)+'</td></tr>').join('')+'</tbody></table>';
+ return '<h3>Демонстрация структуры студенческого актива</h3><p>Состав актива и ФИО не публикуются в открытой версии. В закрытом кабинете классный руководитель работает с реальным составом своей группы ('+roster.length+' записей).</p>';
 }
 function demoAssetHtml(g){
  const roster=demoRosterForGroup(g);
- const roles=[['Староста',roster[0]],['Заместитель старосты',roster[1]],['Информационный сектор',roster[2]],['Культурный сектор',roster[3]],['Спортивный сектор',roster[4]]].filter(x=>x[1]);
- return '<section class="demo-roster-panel"><div class="demo-banner"><b>ДЕМО-СОСТАВ АКТИВА</b><span>Назначения условные и вымышленные</span></div><div class="demo-role-grid">'+roles.map(x=>'<div><small>'+esc(x[0])+'</small><strong>'+esc(x[1].full_name)+'</strong></div>').join('')+'</div></section>';
+ return '<section class="demo-roster-panel"><div class="demo-banner"><b>СТУДЕНЧЕСКИЙ АКТИВ</b><span>Именной состав скрыт в публичной версии</span></div><div class="muted">В закрытом кабинете классный руководитель назначает роли участникам реальной группы. В демонстрации показан только объём списка: '+roster.length+' записей.</div></section>';
 }
 function demoNamesForEvent(e){
  const group=getGroupByCode(e.groupCode)||selectedGroup;
