@@ -1597,6 +1597,8 @@ function bindPreventionProgramHandlers() {
     $("prevention-program-plan-select").value="";
     resetPreventionProgramPlanForm();
     preventionProgramItems=[];
+    preventionProgramItemStudents=[];
+    preventionProgramStudents=[];
     renderPreventionProgramPlans();
   });
   $("prevention-program-plan-select").addEventListener("change",async()=>{
@@ -1607,6 +1609,13 @@ function bindPreventionProgramHandlers() {
     renderPreventionProgramPlans();
   });
   $("prevention-program-item-form").addEventListener("submit",savePreventionProgramItem);
+  $("load-prevention-program-rpv").addEventListener("click",loadPreventionProgramRpvOptions);
+  $("apply-prevention-program-rpv-outcomes").addEventListener("click",applyPreventionProgramRpvOutcomes);
+  $("generate-prevention-group-plans").addEventListener("click",generatePreventionGroupPlans);
+  $("prevention-program-target-groups").addEventListener("change",()=>{
+    const plan=activePreventionProgramPlan();
+    if(plan)fillPreventionProgramGroupChoices(plan);
+  });
   $("prevention-program-template-select").addEventListener("change",()=>{
     const t=preventionProgramTemplates[Number($("prevention-program-template-select").value)];
     $("prevention-program-template-description").textContent=t?.description||"";
@@ -1615,9 +1624,13 @@ function bindPreventionProgramHandlers() {
   $("apply-prevention-program-template").addEventListener("click",applyPreventionProgramTemplate);
   $("cancel-prevention-program-item").addEventListener("click",resetPreventionProgramItemForm);
   $("prevention-program-items").addEventListener("click",(e)=>{
-    const edit=e.target.closest("[data-edit-prevention-program-item]");
-    if(edit)editPreventionProgramItem(edit.dataset.editPreventionProgramItem);
-    else updatePreventionProgramItemStatus(e);
+    const route=e.target.closest("[data-create-route-for-item]");
+    if(route)createIndividualRouteFromProgramItem(route);
+    else {
+      const edit=e.target.closest("[data-edit-prevention-program-item]");
+      if(edit)editPreventionProgramItem(edit.dataset.editPreventionProgramItem);
+      else updatePreventionProgramItemStatus(e);
+    }
   });
   $("print-prevention-program").addEventListener("click",()=>{
     if(!selectedPreventionProgramPlanId)return;
