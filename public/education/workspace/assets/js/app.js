@@ -1132,6 +1132,84 @@ function fillPreventionProgramPlanForm(plan) {
   $("save-prevention-program-plan").textContent="Сохранить изменения плана";
 }
 
+function renderPreventionProgramGroupGenerator(plan,editable) {
+  const allowed=!!plan && plan.scope_type!=="group" && editable && preventionProgramItems.length>0;
+  show("prevention-program-generate-panel",allowed);
+  const select=$("prevention-program-generate-groups");
+  if(!select)return;
+  if(!plan || plan.scope_type==="group") {select.innerHTML="";return;}
+  const existingSelection=selectedMultiValues("prevention-program-generate-groups");
+  const available=groupsForPreventionPlan(plan);
+  select.innerHTML=available.map((g)=>{
+    const generated=preventionProgramPlans.some((p)=>p.source_plan_id===plan.id && p.group_id===g.id);
+    return '<option value="'+esc(g.id)+'" '+(existingSelection.includes(g.id)?"selected":"")+'>'+esc(g.code)+' · '+esc(g.specialty||"")+(generated?" · план уже сформирован":"")+'</option>';
+  }).join("");
+  $("generate-prevention-group-plans").disabled=!allowed || !available.length;
+}
+async function generatePreventionGroupPlans() {
+  const source=activePreventionProgramPlan();
+  if(!source || source.scope_type==="group" || !canEditPreventionProgramPlanUI(source))return;
+  const ids=selectedMultiValues("prevention-program-generate-groups");
+  const chosen=groupsForPreventionPlan(source).filter((g)=>ids.includes(g.id));
+  if(!chosen.length) {
+    $("prevention-program-generate-status").textContent="Выбери хотя бы одну учебную группу.";
+    return;
+  }
+  const createdCodes=[],skippedCodes=[];
+  $("generate-prevention-group-plans").disabled=true;
+  $("prevention-program-generate-status").textContent="Формирую планы групп…";
+  try {
+    for(const group of chosen) {
+      if(preventionProgramPlans.some((p)=>p.source_plan_id===source.id && p.group_id===group.id)) {
+        skippedCodes.push(group.code);
+        continue;
+      }
+      const newPlanPayload={
+        title:source.title+" — "+group.code,
+        academic_year:source.academic_year,
+        scope_type:"group",department_id:group.department_id,group_id:group.id,
+        source_plan_id:source.id,goal:source.goal,tasks:source.tasks,
+        legal_basis:source.legal_basis,coordinator:source.coordinator,
+        status:"draft",created_by:profile.id,updated_by:profile.id
+      };
+      const planResult=await db.schema("okpt").from("prevention_program_plans")
+        .insert(newPlanPayload).select("*").single();
+      if(planResult.error)throw planResult.error;
+      const childItems=preventionProgramItems
+        .filter((item)=>!Array.isArray(item.target_group_ids) || !item.target_group_ids.length || item.target_group_ids.includes(group.id))
+        .map((item,index)=>({
+          plan_id:planResult.data.id,source_item_id:item.id,order_no:index+1,
+          prevention_level:item.prevention_level,context_code:item.context_code,
+          target_group:item.target_group,support_need:item.support_need,
+          assessment_basis:item.assessment_basis,risk_factors:item.risk_factors,
+          protective_factors:item.protective_factors,activity_title:item.activity_title,
+          activity_content:item.activity_content,activity_format:item.activity_format,
+          responsible_roles:item.responsible_roles,partners:item.partners,
+          start_on:item.start_on,end_on:item.end_on,expected_result:item.expected_result,
+          performance_indicator:item.performance_indicator,
+          referral_or_safety_note:item.referral_or_safety_note,
+          target_group_ids:[group.id],rpv_basis:item.rpv_basis||{},
+          status:"planned",created_by:profile.id,updated_by:profile.id
+        }));
+      if(childItems.length) {
+        const itemsResult=await db.schema("okpt").from("prevention_program_items").insert(childItems);
+        if(itemsResult.error)throw itemsResult.error;
+      }
+      preventionProgramPlans.push(planResult.data);
+      createdCodes.push(group.code);
+    }
+    await loadPreventionProgramPlans();
+    renderPreventionProgramPlans();
+    $("prevention-program-generate-status").textContent=
+      "Созданы планы: "+(createdCodes.join(", ")||"нет")+
+      (skippedCodes.length?"; уже существовали: "+skippedCodes.join(", "):"");
+  } catch(error) {
+    $("prevention-program-generate-status").textContent="Ошибка формирования: "+(error.message||"проверь права и связь с базой.");
+  } finally {
+    $("generate-prevention-group-plans").disabled=false;
+  }
+}
+
 function renderPreventionProgramPlans() {
   const select=$("prevention-program-plan-select");
   const selected=selectedPreventionProgramPlanId;
@@ -1144,6 +1222,7 @@ function renderPreventionProgramPlans() {
   $("print-prevention-program").disabled=!plan;
   if(plan) {
     fillPreventionProgramPlanForm(plan);
+    fillPreventionProgramGroupChoices(plan);
     const levels=preventionProgramItems.reduce((acc,item)=>{acc[item.prevention_level]=(acc[item.prevention_level]||0)+1;return acc;},{});
     $("prevention-program-summary").textContent=preventionProgramScopeLabels[plan.scope_type]+" · "+plan.academic_year+" · всего мероприятий: "+preventionProgramItems.length+" · общая: "+(levels.universal||0)+" · адресная: "+(levels.selective||0)+" · индивидуально-ориентированная: "+(levels.indicated||0);
   } else {
@@ -1155,6 +1234,7 @@ function renderPreventionProgramPlans() {
   $("save-prevention-program-plan").disabled=!editable;
   $("new-prevention-program-plan").disabled=false;
   show("prevention-program-item-editor",!!plan && editable);
+  renderPreventionProgramGroupGenerator(plan,editable);
   renderPreventionProgramItems();
 }
 
