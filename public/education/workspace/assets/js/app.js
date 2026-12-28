@@ -829,16 +829,21 @@ function populatePreventionProgramSelects() {
     const departmentId=dept.value;
     const available=groups.filter((g)=>g.department_id===departmentId);
     $("prevention-program-group").innerHTML=available.map((g)=>'<option value="'+g.id+'">'+esc(g.code)+'</option>').join("");
-    if (selectedGroup && available.some((g)=>g.id===selectedGroup.id)) $("prevention-program-group").value=selectedGroup.id;
-    if (role==="class_leader" && selectedGroup) {
-      dept.value=selectedGroup.department_id;
+    const currentPlan=preventionProgramPlans.find((p)=>p.id===selectedPreventionProgramPlanId);
+    const preferredGroupId=currentPlan?.group_id || selectedGroup?.id;
+    if (preferredGroupId && available.some((g)=>g.id===preferredGroupId)) $("prevention-program-group").value=preferredGroupId;
+    if (role==="class_leader" && preferredGroupId) {
+      const preferredGroup=groups.find((g)=>g.id===preferredGroupId);
+      if(preferredGroup)dept.value=preferredGroup.department_id;
       dept.disabled=true;
-      $("prevention-program-group").value=selectedGroup.id;
+      $("prevention-program-group").value=preferredGroupId;
       $("prevention-program-group").disabled=true;
     } else $("prevention-program-group").disabled=false;
   };
-  if (role==="class_leader" && selectedGroup) {
-    dept.value=selectedGroup.department_id;
+  const existingPlan=preventionProgramPlans.find((p)=>p.id===selectedPreventionProgramPlanId);
+  if (role==="class_leader" && (existingPlan?.group_id || selectedGroup?.id)) {
+    const preferredGroup=groups.find((g)=>g.id===(existingPlan?.group_id||selectedGroup.id));
+    if(preferredGroup)dept.value=preferredGroup.department_id;
     scope.value="group";
   }
   refreshGroups();
@@ -869,7 +874,7 @@ function resetPreventionProgramPlanForm() {
     "Организовать адресную поддержку по различным жизненным ситуациям и факторам риска.",
     "Обеспечить междисциплинарное взаимодействие, маршрутизацию и оценку эффективности профилактических мер."
   ].join("\\n");
-  $("prevention-program-basis").value="Федеральный закон № 120-ФЗ; Федеральный закон № 182-ФЗ; Федеральный закон № 273-ФЗ; действующие методические рекомендации Минпросвещения; региональные и локальные акты колледжа.";
+  $("prevention-program-basis").value="Федеральный закон от 24.06.1999 № 120-ФЗ; Федеральный закон от 23.06.2016 № 182-ФЗ; Федеральный закон от 29.12.2012 № 273-ФЗ; методические рекомендации Минпросвещения России от 08.10.2024 № 07-4851 и от 23.10.2025 № 07-5724; региональные и локальные акты колледжа.";
   $("prevention-program-coordinator").value="Заместитель директора по воспитательной работе";
   $("prevention-program-status").value="draft";
   if (profileRole()==="class_leader") $("prevention-program-scope").value="group";
@@ -886,7 +891,10 @@ function fillPreventionProgramPlanForm(plan) {
   $("prevention-program-year").value=plan.academic_year||"2026–2027";
   $("prevention-program-scope").value=plan.scope_type;
   populatePreventionProgramSelects();
-  if(plan.department_id) $("prevention-program-department").value=plan.department_id;
+  if(plan.department_id) {
+    $("prevention-program-department").value=plan.department_id;
+    $("prevention-program-department").dispatchEvent(new Event("change"));
+  }
   if(plan.group_id) $("prevention-program-group").value=plan.group_id;
   $("prevention-program-goal").value=plan.goal||"";
   $("prevention-program-tasks").value=plan.tasks||"";
