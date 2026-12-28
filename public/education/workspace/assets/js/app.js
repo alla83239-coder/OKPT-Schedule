@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
+import { DIRS, INV_CO } from "../../../program-constructor/assets/js/data/core.js";
+import { EXTRA_MODS } from "../../../program-constructor/assets/js/data/okpt.js";
 
 const SUPABASE_URL = "https://myasyolkvsiskbpjfkjl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_nqw-KD7Osx065qZGzusVBw_V5iTr6ov";
@@ -153,6 +155,10 @@ let demoRouteSteps = [
 ];
 let preventionProgramPlans = [];
 let preventionProgramItems = [];
+let preventionProgramItemStudents = [];
+let preventionProgramStudents = [];
+let preventionProgramRpvOptions = [];
+let preventionProgramRpvSources = [];
 let selectedPreventionProgramPlanId = null;
 let currentTab = "overview";
 let reportHtml = "";
@@ -864,11 +870,170 @@ async function loadPreventionProgramPlans() {
 
 async function loadPreventionProgramItems() {
   preventionProgramItems = [];
+  preventionProgramItemStudents = [];
+  preventionProgramStudents = [];
   if (!selectedPreventionProgramPlanId) return;
   const {data,error} = await db.schema("okpt").from("prevention_program_items").select("*")
     .eq("plan_id",selectedPreventionProgramPlanId).order("order_no").order("created_at");
   if (error) throw error;
   preventionProgramItems = data || [];
+  const plan=preventionProgramPlans.find((p)=>p.id===selectedPreventionProgramPlanId);
+  if(plan?.scope_type==="group" && canWorkPrevention(profileRole())) {
+    const studentResult=await db.schema("okpt").from("students").select("id,group_id,full_name")
+      .eq("group_id",plan.group_id).eq("is_active",true).order("full_name");
+    if(studentResult.error)throw studentResult.error;
+    preventionProgramStudents=studentResult.data||[];
+    if(preventionProgramItems.length) {
+      const linkResult=await db.schema("okpt").from("prevention_program_item_students")
+        .select("id,item_id,group_id,student_id").in("item_id",preventionProgramItems.map((x)=>x.id));
+      if(linkResult.error)throw linkResult.error;
+      preventionProgramItemStudents=linkResult.data||[];
+    }
+  }
+}
+
+function activePreventionProgramPlan() {
+  return preventionProgramPlans.find((p)=>p.id===selectedPreventionProgramPlanId)||null;
+}
+function selectedMultiValues(id) {
+  const el=$(id);
+  return el?Array.from(el.selectedOptions).map((o)=>o.value):[];
+}
+function groupsForPreventionPlan(plan) {
+  if(!plan)return [];
+  if(plan.scope_type==="group")return groups.filter((g)=>g.id===plan.group_id);
+  if(plan.scope_type==="department")return groups.filter((g)=>g.department_id===plan.department_id);
+  return groups.slice();
+}
+function fillPreventionProgramGroupChoices(plan,item=null) {
+  const target=$("prevention-program-target-groups");
+  const targetWrap=$("prevention-program-target-groups-wrap");
+  const rpvGroups=$("prevention-program-rpv-groups");
+  const students=$("prevention-program-students");
+  const studentsWrap=$("prevention-program-students-wrap");
+  if(!plan)return;
+  const allowed=groupsForPreventionPlan(plan);
+  const targetSelected=item?.target_group_ids||((plan.scope_type==="group")?[plan.group_id]:selectedMultiValues("prevention-program-target-groups"));
+  if(target) {
+    target.innerHTML=allowed.map((g)=>'<option value="'+esc(g.id)+'" '+(targetSelected.includes(g.id)?"selected":"")+'>'+esc(g.code)+' · '+esc(g.specialty||"")+'</option>').join("");
+    target.disabled=plan.scope_type==="group";
+  }
+  show("prevention-program-target-groups-wrap",plan.scope_type!=="group");
+  const rpvSelected=item?.rpv_basis?.source_groups?.map((x)=>x.group_id).filter(Boolean)
+    || selectedMultiValues("prevention-program-rpv-groups");
+  if(rpvGroups) {
+    rpvGroups.innerHTML=allowed.map((g)=>'<option value="'+esc(g.id)+'" '+(rpvSelected.includes(g.id)?"selected":"")+'>'+esc(g.code)+' · '+esc(g.specialty||"")+'</option>').join("");
+    if(!rpvSelected.length) {
+      const defaults=plan.scope_type==="group"?[plan.group_id]:(targetSelected.length?targetSelected:(selectedGroup&&allowed.some((g)=>g.id===selectedGroup.id)?[selectedGroup.id]:(allowed[0]?[allowed[0].id]:[])));
+      Array.from(rpvGroups.options).forEach((o)=>{o.selected=defaults.includes(o.value);});
+    }
+  }
+  const canSelectPeople=plan.scope_type==="group" && canWorkPrevention(profileRole());
+  show("prevention-program-students-wrap",canSelectPeople);
+  if(students) {
+    const chosen=item?preventionProgramItemStudents.filter((x)=>x.item_id===item.id).map((x)=>x.student_id):selectedMultiValues("prevention-program-students");
+    students.innerHTML=preventionProgramStudents.map((student)=>
+      '<option value="'+esc(student.id)+'" '+(chosen.includes(student.id)?"selected":"")+'>'+esc(student.full_name)+'</option>'
+    ).join("");
+    students.disabled=!canSelectPeople;
+  }
+}
+async function loadPreventionProgramRpvOptions() {
+  const plan=activePreventionProgramPlan();
+  if(!plan)return;
+  const selectedIds=selectedMultiValues("prevention-program-rpv-groups");
+  const chosenGroups=groupsForPreventionPlan(plan).filter((g)=>selectedIds.includes(g.id));
+  preventionProgramRpvOptions=[];
+  preventionProgramRpvSources=[];
+  $("prevention-program-rpv-outcomes").innerHTML="";
+  if(!chosenGroups.length) {
+    $("prevention-program-rpv-status").textContent="Выбери хотя бы одну группу/специальность.";
+    return;
+  }
+  const uniquePrograms=new Map();
+  chosenGroups.forEach((g)=>{
+    const dept=departments.find((d)=>d.id===g.department_id);
+    const key=(dept?.code||"")+"|"+(g.specialty||"");
+    if(!uniquePrograms.has(key))uniquePrograms.set(key,{group:g,department:dept,key});
+  });
+  let loaded=0;
+  for(const entry of uniquePrograms.values()) {
+    if(!entry.department?.code||!entry.group.specialty)continue;
+    const academicYear=String($("prevention-program-year").value||"2026-2027").replace(/[–—]/g,"-");
+    try {
+      const {data,error}=await db.schema("public").rpc("okpt_rpv_get_program",{
+        p_department_code:entry.department.code,
+        p_specialty_name:entry.group.specialty,
+        p_academic_year:academicYear
+      });
+      if(error)throw error;
+      const program=data?.program_data;
+      if(!program)continue;
+      loaded++;
+      const source={
+        group_id:entry.group.id,group_code:entry.group.code,
+        department_code:entry.department.code,department_name:entry.department.name||"",
+        specialty_name:entry.group.specialty,academic_year:academicYear,
+        revision:Number(data.revision)||0
+      };
+      preventionProgramRpvSources.push(source);
+      INV_CO.forEach((row,index)=>{
+        const dir=DIRS.find((d)=>d.k===row[0]);
+        preventionProgramRpvOptions.push({
+          id:entry.group.id+"::inv::"+index,source_kind:"invariant_target",
+          source_code:"INV-"+String(index+1),source_label:"Инвариантный целевой ориентир",
+          group_id:entry.group.id,group_code:entry.group.code,
+          direction:dir?.n||row[0],text:row[1],invariant:true,revision:source.revision
+        });
+      });
+      (program.vco||[]).filter((x)=>String(x.t||"").trim()).forEach((x,index)=>{
+        const dir=DIRS.find((d)=>d.k===x.d);
+        preventionProgramRpvOptions.push({
+          id:entry.group.id+"::vco::"+index,source_kind:"variable_target",
+          source_code:"ВЦО-"+String(index+1),source_label:"Вариативный целевой ориентир",
+          group_id:entry.group.id,group_code:entry.group.code,
+          direction:dir?.n||x.d||"",text:String(x.t).trim(),invariant:false,revision:source.revision
+        });
+      });
+      EXTRA_MODS.filter((m)=>program.extras?.[m.k]?.on).forEach((m)=>{
+        const goal=String(program.extras?.[m.k]?.goal||m.goal||"").trim();
+        if(goal)preventionProgramRpvOptions.push({
+          id:entry.group.id+"::extra::"+m.k,source_kind:"additional_module_goal",
+          source_code:m.k,source_label:"Цель дополнительного модуля",
+          group_id:entry.group.id,group_code:entry.group.code,
+          direction:m.n,text:goal,invariant:false,revision:source.revision
+        });
+      });
+    } catch(error) {
+      console.warn("RPV lookup failed",entry.group.code,error);
+    }
+  }
+  $("prevention-program-rpv-outcomes").innerHTML=preventionProgramRpvOptions.map((x)=>
+    '<option value="'+esc(x.id)+'">'+esc(x.group_code+" · "+x.source_label+" · "+x.direction+" — "+x.text)+'</option>'
+  ).join("");
+  $("prevention-program-rpv-status").textContent=loaded
+    ?"Загружено программ: "+loaded+" · доступно ориентиров/результатов: "+preventionProgramRpvOptions.length
+    :"Для выбранных специальностей рабочая программа воспитания пока не найдена. Проверь отделение, специальность и учебный год.";
+}
+function applyPreventionProgramRpvOutcomes() {
+  const selected=new Set(selectedMultiValues("prevention-program-rpv-outcomes"));
+  const chosen=preventionProgramRpvOptions.filter((x)=>selected.has(x.id));
+  if(!chosen.length) {
+    $("prevention-program-rpv-status").textContent="Сначала отметь ожидаемые результаты в списке.";
+    return;
+  }
+  const field=$("prevention-program-result");
+  const existing=field.value.trim();
+  const lines=chosen.map((x)=>"• "+x.text+" ["+x.direction+"]");
+  const next=lines.filter((line)=>!existing.includes(line.replace(/^• /,"")));
+  field.value=[existing,next.join("\n")].filter(Boolean).join(existing?"\n":"");
+  $("prevention-program-rpv-status").textContent="Добавлено результатов: "+next.length+"; всего выбрано: "+chosen.length+".";
+}
+function selectedPreventionProgramRpvBasis() {
+  const selected=new Set(selectedMultiValues("prevention-program-rpv-outcomes"));
+  const outcomes=preventionProgramRpvOptions.filter((x)=>selected.has(x.id));
+  const sources=preventionProgramRpvSources.filter((source)=>outcomes.some((x)=>x.group_id===source.group_id));
+  return {sources,selected_outcomes:outcomes};
 }
 
 function populatePreventionProgramSelects() {
