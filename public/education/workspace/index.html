@@ -315,6 +315,13 @@
             <div><label>Состав плана</label><div id="prevention-program-summary" class="muted">Выбери план, чтобы добавлять и редактировать мероприятия.</div></div>
           </div>
         </div>
+        <div id="prevention-program-generate-panel" class="panel hidden">
+          <div class="section-title"><div><h4>Сформировать планы учебных групп</h4><p class="muted">Создай на основе общего плана колледжа или отделения отдельные черновики для выбранных групп. Уже созданные дочерние планы не перезаписываются.</p></div></div>
+          <div class="form-grid">
+            <div class="full"><label for="prevention-program-generate-groups">Выбрать учебные группы для формирования планов</label><select id="prevention-program-generate-groups" multiple size="7"></select><p class="muted">Каждой выбранной группе будет создан собственный план со скопированными мероприятиями, сроками и ожидаемыми результатами. После этого куратор сможет уточнить состав участников и детали реализации.</p></div>
+            <div class="full toolbar"><button type="button" class="btn secondary" id="generate-prevention-group-plans">Сформировать планы групп</button><span id="prevention-program-generate-status" class="muted"></span></div>
+          </div>
+        </div>
         <section id="prevention-program-builder" class="hidden">
           <div id="prevention-program-item-editor">
           <div class="panel">
@@ -343,7 +350,26 @@
               <div><label for="prevention-program-partners">Внешние партнёры</label><input id="prevention-program-partners" placeholder="КДН, ПДН, медорганизации, службы помощи..."></div>
               <div><label for="prevention-program-start">Начало</label><input id="prevention-program-start" type="date"></div>
               <div><label for="prevention-program-end">Завершение</label><input id="prevention-program-end" type="date"></div>
-              <div class="full"><label for="prevention-program-result">Ожидаемый результат</label><textarea id="prevention-program-result" rows="2"></textarea></div>
+              <div class="full" id="prevention-program-target-groups-wrap">
+                <label for="prevention-program-target-groups">Учебные группы — участники мероприятия</label>
+                <select id="prevention-program-target-groups" multiple size="6"></select>
+                <p class="muted">Для плана колледжа или отделения можно отметить несколько групп. Пустой выбор означает, что мероприятие адресовано всем группам соответствующего уровня. Для плана группы привязка выставляется автоматически.</p>
+              </div>
+              <div class="full" id="prevention-program-rpv-link-wrap">
+                <div class="section-title"><div><h4>Связь с рабочей программой воспитания</h4><p class="muted">Выбери группы/специальности, по РПВ которых нужно подобрать целевые ориентиры и ожидаемые результаты.</p></div><span class="pill">Источник: РПВ ОКПТ</span></div>
+                <label for="prevention-program-rpv-groups">Группы для загрузки программы воспитания</label>
+                <select id="prevention-program-rpv-groups" multiple size="5"></select>
+                <div class="toolbar"><button type="button" class="btn secondary" id="load-prevention-program-rpv">Загрузить ориентиры и результаты РПВ</button><span id="prevention-program-rpv-status" class="muted"></span></div>
+                <label for="prevention-program-rpv-outcomes">Целевые ориентиры и планируемые результаты</label>
+                <select id="prevention-program-rpv-outcomes" multiple size="7"></select>
+                <div class="toolbar"><button type="button" class="btn ghost" id="apply-prevention-program-rpv-outcomes">Добавить выбранное в ожидаемый результат</button></div>
+              </div>
+              <div class="full" id="prevention-program-students-wrap">
+                <label for="prevention-program-students">Отдельные обучающиеся (только для плана выбранной группы)</label>
+                <select id="prevention-program-students" multiple size="7"></select>
+                <p class="muted">Персональный список доступен только уполномоченным сотрудникам в рамках конкретной группы. Эти сведения хранятся отдельно и не выводятся в общий план, Word или PDF.</p>
+              </div>
+              <div class="full"><label for="prevention-program-result">Ожидаемый результат по рабочей программе воспитания</label><textarea id="prevention-program-result" rows="3" placeholder="Выбери целевые ориентиры из РПВ выше или сформулируй проверяемый результат, связанный с ними."></textarea></div>
               <div class="full"><label for="prevention-program-indicator">Показатель эффективности / как проверяем</label><textarea id="prevention-program-indicator" rows="2" placeholder="Охват, участие, динамика посещаемости, климат, обращения за помощью, выполнение этапов и др."></textarea></div>
               <div class="full"><label for="prevention-program-safety">Маршрут помощи / меры безопасности при выявлении угрозы</label><textarea id="prevention-program-safety" rows="2" placeholder="К кому передать информацию, кто отвечает за реагирование, когда требуется экстренное обращение"></textarea></div>
               <div class="full toolbar"><button type="submit" class="btn primary" id="save-prevention-program-item">Добавить мероприятие</button><button type="button" id="cancel-prevention-program-item" class="btn ghost">Очистить редактор</button></div>
