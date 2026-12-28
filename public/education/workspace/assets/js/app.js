@@ -2413,23 +2413,244 @@ function renderDemoTesting(){
   $("demo-session-list").innerHTML=demoTestRecords.map((x)=>'<article class="demo-session"><div class="test-session-head"><div><span class="eyebrow dark">'+esc(testKindLabels[x.kind])+'</span><h4>'+esc(x.group)+' · '+esc(x.period)+'</h4><span class="muted">'+esc(x.date)+' · прошли '+fmt(x.participants)+' из '+fmt(x.eligible)+'</span></div><span class="pill">'+(x.eligible?Math.round(x.participants/x.eligible*100):0)+'%</span></div><p>'+esc(x.result)+'</p></article>').join("");
 }
 function renderDemoRoute(){
+  if($("demo-route-title")) $("demo-route-title").textContent=demoRouteTitle;
   $("demo-route-list").innerHTML=demoRouteSteps.map((x,i)=>'<div class="route-step"><div class="route-step-number">'+(i+1)+'</div><div><strong>'+esc(x.stage)+'</strong><small>'+esc(x.action)+'</small></div><div><strong>'+esc(x.owner||"Ответственный не назначен")+'</strong><small>Срок: '+esc(x.due||"не указан")+'</small></div><div class="muted">Ожидаемый результат:<small>'+esc(x.result||"не указан")+'</small></div></div>').join("");
 }
-function renderDemoPreventionPlan(){
-  const examples=[
-    {level:"Общая профилактика",context:"Адаптация первокурсников",target:"Все первокурсники",activity:"Наставничество и адаптационная программа",roles:"Куратор, педагог-организатор",result:"Понимание правил колледжа и знание маршрута помощи."},
-    {level:"Общая профилактика",context:"Цифровые угрозы",target:"Все учебные группы",activity:"Практикум по цифровой безопасности и онлайн-манипуляциям",roles:"Педагог-организатор, преподаватель информатики",result:"Знание безопасных действий и способов сообщить о проблеме."},
-    {level:"Адресная профилактика",context:"Учебные трудности и пропуски",target:"Группы с ростом пропусков и академических затруднений",activity:"Команда ранней поддержки посещаемости",roles:"Куратор, социальный педагог",result:"Снижение учебных барьеров и восстановление учебного маршрута."},
-    {level:"Адресная профилактика",context:"Травля и конфликты",target:"Участники конфликтных ситуаций и группа в целом",activity:"Программа безопасной группы и профилактики травли",roles:"Педагог-психолог, куратор",result:"Прекращение вреда и повышение психологической безопасности."},
-    {level:"Адресная профилактика",context:"Профилактика ПАВ",target:"Все обучающиеся; адресная консультация по запросу",activity:"Навыки отказа и информированное обращение за помощью",roles:"Педагог-психолог, социальный педагог",result:"Повышение грамотности и доступ к профильной помощи."},
-    {level:"Индивидуально-ориентированная поддержка",context:"Жизненный кризис / эмоциональный дистресс",target:"Ситуации, требующие профессиональной оценки",activity:"Безопасная маршрутизация к специалистам и контроль поддержки",roles:"Педагог-психолог, социальный педагог, администрация",result:"Определены ответственные, безопасный контакт и дальнейшая помощь."}
-  ];
-  $("demo-prevention-plan-items").innerHTML=examples.map((x,i)=>'<article class="prevention-program-item"><div class="prevention-program-item-header"><div><span class="prevention-program-badge">'+esc(x.level)+'</span><span class="prevention-program-context">'+esc(x.context)+'</span><h4>'+(i+1)+'. '+esc(x.activity)+'</h4><p class="muted">'+esc(x.target)+'</p></div></div><div class="prevention-program-item-details"><div class="prevention-program-item-detail"><b>Ответственные</b>'+esc(x.roles)+'</div><div class="prevention-program-item-detail"><b>Ожидаемый результат</b>'+esc(x.result)+'</div></div></article>').join("");
+const demoStudyGroups = [
+  {id:"dg-it-1",code:"ДЕМО-ИСП-1",department_id:"it",department:"Отделение информационных технологий",specialty:"Информационные системы"},
+  {id:"dg-it-2",code:"ДЕМО-ИСП-2",department_id:"it",department:"Отделение информационных технологий",specialty:"Информационные системы"},
+  {id:"dg-eco-1",code:"ДЕМО-ЭК-1",department_id:"economy",department:"Экономическое отделение",specialty:"Экономика и бухгалтерский учёт"}
+];
+const demoRpvOutcomes = [
+  {group:"dg-it-1",direction:"Гражданско-патриотическое воспитание",text:"Проявляет уважение к правам, достоинству и законным интересам других людей."},
+  {group:"dg-it-1",direction:"Духовно-нравственное воспитание",text:"Выстраивает конструктивное взаимодействие и ответственно относится к собственным поступкам."},
+  {group:"dg-it-1",direction:"Профессионально-трудовое воспитание",text:"Сотрудничает в учебной и проектной деятельности, соблюдает правила безопасного взаимодействия."},
+  {group:"dg-it-2",direction:"Социальное и гражданское воспитание",text:"Умеет обратиться за помощью и использовать доступные способы конструктивного разрешения конфликта."},
+  {group:"dg-it-2",direction:"Здоровьесберегающее воспитание",text:"Принимает решения, направленные на сохранение физического и психологического благополучия."},
+  {group:"dg-eco-1",direction:"Профессионально-трудовое воспитание",text:"Демонстрирует ответственность, дисциплину и сотрудничество при выполнении общей задачи."},
+  {group:"dg-eco-1",direction:"Экологическое воспитание",text:"Проявляет ответственное отношение к окружающей среде и общему пространству."}
+];
+let demoPreventionPlans = [];
+let demoPreventionCurrentPlanId = null;
+let demoPreventionSequence = 1;
+let demoSelectedRpvOutcomes = [];
+let demoRouteTitle = "Демонстрационный пример маршрута профилактической работы";
+
+function demoStudentsForGroup(groupId) {
+  return Array.from({length:6},(_,i)=>({id:groupId+"-student-"+(i+1),full_name:"Обучающийся №"+String(i+1).padStart(2,"0")}));
 }
+function activeDemoPreventionPlan() {
+  return demoPreventionPlans.find((p)=>p.id===demoPreventionCurrentPlanId)||null;
+}
+function demoGroupsAllowed(plan) {
+  if(!plan)return [];
+  if(plan.scope==="group")return demoStudyGroups.filter((g)=>g.id===plan.groupId);
+  if(plan.scope==="department")return demoStudyGroups.filter((g)=>g.department_id===plan.departmentId);
+  return demoStudyGroups.slice();
+}
+function selectedDemoValues(id) {
+  const el=$(id);
+  return el?Array.from(el.selectedOptions).map((o)=>o.value):[];
+}
+function fillDemoPlanGroupSelects(plan) {
+  const allowed=demoGroupsAllowed(plan);
+  const target=$("demo-prevention-item-groups");
+  const wasSelected=selectedDemoValues("demo-prevention-item-groups");
+  if(target) {
+    target.innerHTML=allowed.map((g)=>'<option value="'+esc(g.id)+'" '+(wasSelected.includes(g.id)?"selected":"")+'>'+esc(g.code+" · "+g.specialty)+'</option>').join("");
+    target.disabled=plan?.scope==="group";
+  }
+  show("demo-prevention-item-groups-wrap",plan?.scope!=="group");
+  const canChooseStudents=plan?.scope==="group";
+  show("demo-prevention-students-wrap",canChooseStudents);
+  const students=$("demo-prevention-students");
+  if(students) {
+    const people=canChooseStudents?demoStudentsForGroup(plan.groupId):[];
+    students.innerHTML=people.map((p)=>'<option value="'+esc(p.id)+'">'+esc(p.full_name)+'</option>').join("");
+  }
+}
+function renderDemoPreventionPlan() {
+  if(!demoPreventionPlans.length) {
+    const id="demo-plan-college";
+    demoPreventionPlans=[{
+      id,title:"Комплексный план профилактики · ДЕМО-колледж",
+      year:"2026–2027",scope:"college",departmentId:null,groupId:null,
+      goal:"Создание безопасной и поддерживающей образовательной среды.",
+      sourcePlanId:null,items:[]
+    }];
+    demoPreventionCurrentPlanId=id;
+  }
+  const plan=activeDemoPreventionPlan();
+  $("demo-prevention-plan-select").innerHTML=demoPreventionPlans.map((p)=>
+    '<option value="'+esc(p.id)+'" '+(p.id===demoPreventionCurrentPlanId?"selected":"")+'>'+esc(p.title+" · "+p.year+" · "+(p.scope==="college"?"колледж":p.scope==="department"?"отделение":"группа"))+'</option>'
+  ).join("");
+  $("demo-prevention-plan-summary").textContent=plan
+    ?(plan.scope==="college"?"Общий план колледжа":plan.scope==="department"?"План отделения: "+(plan.departmentId==="it"?"информационных технологий":"экономического"):"План группы: "+(demoStudyGroups.find((g)=>g.id===plan.groupId)?.code||""))
+      +" · мероприятий: "+plan.items.length+(plan.sourcePlanId?" · создан на основе общего плана":"")
+    :"План не выбран.";
+  $("demo-prevention-group-generator").classList.toggle("hidden",!plan||plan.scope==="group");
+  $("demo-prevention-builder").classList.toggle("hidden",!plan);
+  if(plan) {
+    $("demo-prevention-groups-to-create").innerHTML=demoGroupsAllowed(plan).map((g)=>
+      '<option value="'+esc(g.id)+'">'+esc(g.code+" · "+g.specialty)+'</option>'
+    ).join("");
+    fillDemoPlanGroupSelects(plan);
+    $("demo-prevention-item-count").textContent=plan.items.length+" мероприятий";
+    $("demo-prevention-plan-items").innerHTML=plan.items.length?plan.items.map((item)=>{
+      const groupLabels=(item.groupIds||[]).map((id)=>demoStudyGroups.find((g)=>g.id===id)?.code).filter(Boolean);
+      const studentButtons=(plan.scope==="group"?(item.studentIds||[]):[]).map((studentId)=>{
+        const student=demoStudentsForGroup(plan.groupId).find((p)=>p.id===studentId);
+        return student?'<button type="button" class="mini-button" data-demo-route-item="'+esc(item.id)+'" data-demo-route-student="'+esc(student.id)+'">'+esc("Маршрут · "+student.full_name)+'</button>':"";
+      }).join("");
+      const outcomes=(item.rpvOutcomes||[]).map((x)=>x.text+" ["+x.direction+"]");
+      return '<article class="prevention-program-item"><div class="prevention-program-item-header"><div><span class="prevention-program-badge">'+esc(item.level||"Адресная профилактика")+'</span><h4>'+esc(item.title)+'</h4><p class="muted">'+esc(item.target)+'</p></div><span class="status">Демо</span></div>'+
+        (groupLabels.length?'<p><b>Группы:</b> '+esc(groupLabels.join(", "))+'</p>':(plan.scope!=="group"?'<p><b>Группы:</b> все группы уровня плана</p>':""))+
+        (item.studentIds?.length?'<p><b>Отдельные участники:</b> '+esc(item.studentIds.map((id)=>demoStudentsForGroup(plan.groupId).find((p)=>p.id===id)?.full_name||"Обучающийся").join(", "))+'</p>':"")+
+        '<div class="prevention-program-item-details"><div class="prevention-program-item-detail"><b>Форма и ответственные</b>'+esc(item.format||"Не указана")+'<br>'+esc(item.roles||"Не указаны")+'</div><div class="prevention-program-item-detail"><b>Ожидаемый результат</b>'+esc(item.result||"Не указан")+'</div></div>'+
+        (outcomes.length?'<p class="prevention-program-source"><b>Связь с РПВ:</b> '+esc(outcomes.join(" · "))+'</p>':"")+
+        (studentButtons?'<div class="prevention-program-item-actions">'+studentButtons+'</div>':"")+'</article>';
+    }).join(""):'<div class="empty">В плане пока нет мероприятий. Добавь первое через форму выше.</div>';
+  } else {
+    $("demo-prevention-item-count").textContent="0 мероприятий";
+    $("demo-prevention-plan-items").innerHTML='<div class="empty">Создай или выбери план.</div>';
+  }
+}
+function demoCreatePreventionPlan(event) {
+  event.preventDefault();
+  const scope=$("demo-prevention-plan-scope").value;
+  const departmentId=scope==="department"?$("demo-prevention-plan-department").value:null;
+  const groupId=scope==="group"?$("demo-prevention-plan-group").value:null;
+  const group=groupId?demoStudyGroups.find((g)=>g.id===groupId):null;
+  if(scope==="group"&&!group) {
+    $("demo-prevention-plan-status").textContent="Сначала выбери учебную группу.";
+    return;
+  }
+  const plan={
+    id:"demo-plan-"+demoPreventionSequence++,title:$("demo-prevention-plan-title").value.trim(),
+    year:$("demo-prevention-plan-year").value.trim(),scope,departmentId:scope==="group"?group.department_id:departmentId,
+    groupId,sourcePlanId:null,items:[]
+  };
+  if(!plan.title||!plan.year) {
+    $("demo-prevention-plan-status").textContent="Укажи название плана и учебный год.";
+    return;
+  }
+  demoPreventionPlans.push(plan);
+  demoPreventionCurrentPlanId=plan.id;
+  $("demo-prevention-plan-status").textContent="Демо-план создан. Теперь добавляй мероприятия.";
+  $("demo-prevention-plan-title").value="План профилактики";
+  renderDemoPreventionPlan();
+}
+function updateDemoPlanScopeFields() {
+  const scope=$("demo-prevention-plan-scope").value;
+  show("demo-prevention-plan-department-wrap",scope==="department");
+  show("demo-prevention-plan-group-wrap",scope==="group");
+  const groupSelect=$("demo-prevention-plan-group");
+  const deptId=$("demo-prevention-plan-department").value||"it";
+  const allowed=scope==="group"?demoStudyGroups:demoStudyGroups.filter((g)=>g.department_id===deptId);
+  groupSelect.innerHTML=allowed.map((g)=>'<option value="'+esc(g.id)+'">'+esc(g.code)+'</option>').join("");
+}
+function loadDemoRpvOutcomes() {
+  const plan=activeDemoPreventionPlan();
+  if(!plan)return;
+  const selectedGroups=plan.scope==="group"?[plan.groupId]:selectedDemoValues("demo-prevention-item-groups");
+  const allowedIds=selectedGroups.length?selectedGroups:demoGroupsAllowed(plan).map((g)=>g.id);
+  demoSelectedRpvOutcomes=demoRpvOutcomes.filter((x)=>allowedIds.includes(x.group));
+  $("demo-prevention-rpv-outcomes").innerHTML=demoSelectedRpvOutcomes.map((x,i)=>
+    '<option value="'+i+'">'+esc((demoStudyGroups.find((g)=>g.id===x.group)?.code||"Группа")+" · "+x.direction+" — "+x.text)+'</option>'
+  ).join("");
+  $("demo-prevention-rpv-status").textContent=demoSelectedRpvOutcomes.length
+    ?"Загружено ориентиров/результатов из синтетической демо-РПВ: "+demoSelectedRpvOutcomes.length+"."
+    :"Для выбранных демо-групп ориентиры не заданы.";
+}
+function applyDemoRpvOutcomes() {
+  const selected=selectedDemoValues("demo-prevention-rpv-outcomes").map((x)=>demoSelectedRpvOutcomes[Number(x)]).filter(Boolean);
+  if(!selected.length) {
+    $("demo-prevention-rpv-status").textContent="Сначала выбери один или несколько результатов.";
+    return;
+  }
+  const field=$("demo-prevention-item-result");
+  const existing=field.value.trim();
+  const lines=selected.map((x)=>"• "+x.text+" ["+x.direction+"]");
+  const additions=lines.filter((line)=>!existing.includes(line.slice(2)));
+  field.value=[existing,additions.join("\n")].filter(Boolean).join(existing?"\n":"");
+  $("demo-prevention-rpv-status").textContent="Добавлено результатов: "+additions.length+".";
+}
+function saveDemoPreventionItem(event) {
+  event.preventDefault();
+  const plan=activeDemoPreventionPlan();
+  if(!plan)return;
+  const groupIds=plan.scope==="group"?[plan.groupId]:selectedDemoValues("demo-prevention-item-groups");
+  const studentIds=plan.scope==="group"?selectedDemoValues("demo-prevention-students"):[];
+  const rpvOutcomes=selectedDemoValues("demo-prevention-rpv-outcomes").map((x)=>demoSelectedRpvOutcomes[Number(x)]).filter(Boolean);
+  const item={
+    id:"demo-item-"+demoPreventionSequence++,title:$("demo-prevention-item-title").value.trim(),
+    format:$("demo-prevention-item-format").value.trim(),target:$("demo-prevention-item-target").value.trim(),
+    groupIds,studentIds,rpvOutcomes,result:$("demo-prevention-item-result").value.trim(),
+    roles:$("demo-prevention-item-roles").value.trim(),date:$("demo-prevention-item-date").value
+  };
+  if(!item.title||!item.target) {
+    $("demo-prevention-rpv-status").textContent="Укажи название мероприятия и целевую аудиторию.";
+    return;
+  }
+  plan.items.push(item);
+  $("demo-prevention-item-form").reset();
+  demoSelectedRpvOutcomes=[];
+  $("demo-prevention-rpv-outcomes").innerHTML="";
+  $("demo-prevention-rpv-status").textContent="";
+  renderDemoPreventionPlan();
+}
+function generateDemoGroupPlans() {
+  const source=activeDemoPreventionPlan();
+  if(!source||source.scope==="group")return;
+  const ids=selectedDemoValues("demo-prevention-groups-to-create");
+  const selected=demoGroupsAllowed(source).filter((g)=>ids.includes(g.id));
+  if(!selected.length) {
+    $("demo-prevention-generate-status").textContent="Выбери хотя бы одну учебную группу.";
+    return;
+  }
+  const created=[];
+  for(const group of selected) {
+    if(demoPreventionPlans.some((p)=>p.sourcePlanId===source.id&&p.groupId===group.id))continue;
+    const items=source.items.filter((item)=>!item.groupIds.length||item.groupIds.includes(group.id)).map((item)=>({
+      ...item,id:"demo-item-"+demoPreventionSequence++,groupIds:[group.id],studentIds:[],
+      rpvOutcomes:(item.rpvOutcomes||[]).filter((outcome)=>outcome.group===group.id)
+    }));
+    const plan={
+      id:"demo-plan-"+demoPreventionSequence++,title:source.title+" — "+group.code,
+      year:source.year,scope:"group",departmentId:group.department_id,groupId:group.id,
+      sourcePlanId:source.id,items
+    };
+    demoPreventionPlans.push(plan);
+    created.push(group.code);
+  }
+  $("demo-prevention-generate-status").textContent=created.length
+    ?"Созданы планы групп: "+created.join(", ")+". Выбери нужный план в списке выше."
+    :"Для выбранных групп планы уже сформированы.";
+  renderDemoPreventionPlan();
+}
+function createDemoIndividualRoute(button) {
+  const plan=activeDemoPreventionPlan();
+  const item=plan?.items.find((x)=>x.id===button.dataset.demoRouteItem);
+  const student=demoStudentsForGroup(plan?.groupId).find((x)=>x.id===button.dataset.demoRouteStudent);
+  if(!plan||plan.scope!=="group"||!item||!student)return;
+  demoRouteTitle="Демо-маршрут: "+student.full_name+" · "+item.title;
+  const due=item.date||"2027-02-15";
+  demoRouteSteps=[
+    {stage:"Первичная оценка ситуации",action:"Уточнить запрос, обстоятельства, потребности и ресурсы поддержки.",owner:"Педагог-психолог / социальный педагог",due,result:"Определены исходная ситуация и необходимые меры поддержки."},
+    {stage:"Постановка цели",action:"Согласовать индивидуальную цель и ожидаемые изменения.",owner:"Ответственный специалист",due,result:item.result||"Определены индивидуальная цель и критерии положительной динамики."},
+    {stage:"Индивидуальная работа",action:item.title,owner:item.roles||"Ответственный специалист",due,result:item.result||"Выполнено согласованное действие поддержки."},
+    {stage:"Подключение специалистов",action:"При необходимости организовать консультацию и междисциплинарное взаимодействие.",owner:"Профильные специалисты",due,result:"Обеспечен доступ к необходимой помощи."},
+    {stage:"Мониторинг динамики",action:"Проверить ход выполнения и изменение ситуации.",owner:"Ответственный специалист",due,result:"Зафиксирована динамика по согласованным критериям."},
+    {stage:"Оценка результатов",action:"Определить дальнейшие действия: завершить, продолжить или скорректировать маршрут.",owner:"Команда сопровождения",due,result:"Согласовано дальнейшее решение."}
+  ];
+  renderDemoRoute();
+  document.querySelector('#demo-tabs [data-demo-tab="route"]').click();
+}
+
 function openDemo(){
   show("auth-view",false);show("password-recovery-view",false);show("access-view",false);show("app-view",false);show("demo-view",true);
   $("session-name").textContent="Демонстрационный режим";
-  renderDemoTesting();renderDemoRoute();renderDemoPreventionPlan();
+  renderDemoTesting();renderDemoRoute();updateDemoPlanScopeFields();renderDemoPreventionPlan();
 }
 $("open-demo").addEventListener("click",openDemo);
 $("demo-exit").addEventListener("click",()=>{
@@ -2463,6 +2684,24 @@ $("demo-route-step-form").addEventListener("submit",(e)=>{
     result:$("demo-route-result").value
   });
   renderDemoRoute();$("demo-route-step-form").reset();
+});
+$("demo-prevention-plan-scope").addEventListener("change",updateDemoPlanScopeFields);
+$("demo-prevention-plan-department").addEventListener("change",updateDemoPlanScopeFields);
+$("demo-prevention-plan-form").addEventListener("submit",demoCreatePreventionPlan);
+$("demo-prevention-plan-select").addEventListener("change",()=>{
+  demoPreventionCurrentPlanId=$("demo-prevention-plan-select").value||null;
+  demoSelectedRpvOutcomes=[];
+  $("demo-prevention-rpv-outcomes").innerHTML="";
+  $("demo-prevention-rpv-status").textContent="";
+  renderDemoPreventionPlan();
+});
+$("demo-prevention-load-rpv").addEventListener("click",loadDemoRpvOutcomes);
+$("demo-prevention-apply-rpv").addEventListener("click",applyDemoRpvOutcomes);
+$("demo-prevention-item-form").addEventListener("submit",saveDemoPreventionItem);
+$("demo-prevention-generate-plans").addEventListener("click",generateDemoGroupPlans);
+$("demo-prevention-plan-items").addEventListener("click",(e)=>{
+  const button=e.target.closest("[data-demo-route-item]");
+  if(button)createDemoIndividualRoute(button);
 });
 $("login-form").addEventListener("submit",async (e)=>{
   e.preventDefault();
