@@ -266,7 +266,7 @@
           <button id="download-prevention-program" class="btn secondary" type="button" disabled>Скачать план Word</button>
         </div>
         <div class="notice">
-          План строится вокруг жизненных ситуаций, потребностей, факторов риска и факторов защиты. Не используй его для постановки диагнозов, присвоения ярлыков или включения персональных сведений. Индивидуальные случаи и маршруты ведутся отдельно в защищённом модуле.
+          План строится вокруг жизненных ситуаций, потребностей, факторов риска и факторов защиты. Сама по себе жизненная ситуация не доказывает склонность к девиантному поведению. Не используй конструктор для постановки диагнозов, присвоения ярлыков или включения персональных сведений. Для несовершеннолетних и совершеннолетних обучающихся учитывай разные правовые основания и правила взаимодействия с законными представителями. Индивидуальные случаи и маршруты ведутся отдельно в защищённом модуле.
         </div>
         <div class="two-col">
           <article class="panel">
@@ -299,7 +299,7 @@
             <div class="full"><label for="prevention-program-tasks">Основные задачи (каждая с новой строки)</label><textarea id="prevention-program-tasks" rows="4" placeholder="Например: развивать навыки безопасного поведения и обращения за помощью"></textarea></div>
             <div class="full"><label for="prevention-program-basis">Нормативная и методическая основа</label><textarea id="prevention-program-basis" rows="3" placeholder="Законы, региональные документы, локальные акты, результаты СПТ и МБОС в обобщённом виде"></textarea></div>
             <div><label for="prevention-program-coordinator">Координатор плана</label><input id="prevention-program-coordinator" placeholder="Должность / ответственное подразделение"></div>
-            <div><label for="prevention-program-status">Статус</label><select id="prevention-program-status"><option value="draft">Проект</option><option value="review">На согласовании</option><option value="active">В реализации</option><option value="completed">Завершён</option><option value="archived">В архиве</option></select></div>
+            <div><label for="prevention-program-status">Статус</label><select id="prevention-program-status"><option value="draft">Проект</option><option value="review">На согласовании</option><option value="approved">Утверждён</option><option value="active">В реализации</option><option value="completed">Завершён</option><option value="archived">В архиве</option></select></div>
             <div class="full toolbar">
               <button type="submit" class="btn primary" id="save-prevention-program-plan">Создать план</button>
               <button type="button" class="btn ghost" id="new-prevention-program-plan">Новый план</button>
@@ -315,6 +315,7 @@
           </div>
         </div>
         <section id="prevention-program-builder" class="hidden">
+          <div id="prevention-program-item-editor">
           <div class="panel">
             <div class="section-title"><div><h4>Банк типовых профилактических мероприятий</h4><p class="muted">Выбери подходящий шаблон, перенеси его в редактор и адаптируй под реальные потребности колледжа. Банк не определяет автоматически, к какой группе относится обучающийся.</p></div><span class="pill">Банк шаблонов</span></div>
             <div class="form-grid">
@@ -331,6 +332,7 @@
               <div><label for="prevention-program-context">Жизненная ситуация / контекст</label><select id="prevention-program-context"></select></div>
               <div class="full"><label for="prevention-program-target">Целевая аудитория / участники</label><input id="prevention-program-target" required placeholder="Например: первокурсники; участники конфликтной ситуации; обучающиеся, которым нужна поддержка адаптации"></div>
               <div class="full"><label for="prevention-program-need">Выявленная потребность / задача поддержки</label><textarea id="prevention-program-need" rows="2" placeholder="Какую потребность или проблему решает мероприятие?"></textarea></div>
+              <div class="full"><label for="prevention-program-assessment">Основание для включения направления</label><textarea id="prevention-program-assessment" rows="2" placeholder="Обобщённые результаты СПТ / МБОС, анализ климата, посещаемости, обращений или иных источников — без персональных протоколов"></textarea></div>
               <div><label for="prevention-program-risks">Факторы риска / затруднения</label><textarea id="prevention-program-risks" rows="3" placeholder="Ситуационные факторы, без диагнозов и ярлыков"></textarea></div>
               <div><label for="prevention-program-protection">Факторы защиты / ресурсы</label><textarea id="prevention-program-protection" rows="3" placeholder="Поддерживающие взрослые, принадлежность к группе, значимая деятельность, доступ к помощи"></textarea></div>
               <div class="full"><label for="prevention-program-activity-title">Мероприятие / действие</label><input id="prevention-program-activity-title" required></div>
@@ -349,6 +351,7 @@
           <div class="panel">
             <div class="section-title"><div><h4>Мероприятия плана</h4><p class="muted">Можно изменять карточки, отмечать выполнение и отслеживать полноту плана.</p></div><span id="prevention-program-item-count" class="pill"></span></div>
             <div id="prevention-program-items" class="case-list"></div>
+          </div>
           </div>
         </section>
       </section>
