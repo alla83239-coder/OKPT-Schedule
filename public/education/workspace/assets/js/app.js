@@ -1474,14 +1474,77 @@ async function editPreventionProgramItem(id) {
   $("prevention-program-safety").value=item.referral_or_safety_note;
   $("prevention-program-item-heading").textContent="Редактировать мероприятие";
   $("save-prevention-program-item").textContent="Сохранить изменения";
-  if(item.rpv_basis?.source_groups?.length) {
-    const sourceIds=item.rpv_basis.source_groups.map((x)=>x.group_id);
+  if(item.rpv_basis?.sources?.length) {
+    const sourceIds=item.rpv_basis.sources.map((x)=>x.group_id);
     Array.from($("prevention-program-rpv-groups").options).forEach((o)=>{o.selected=sourceIds.includes(o.value);});
     await loadPreventionProgramRpvOptions();
     const outcomeIds=new Set((item.rpv_basis.selected_outcomes||[]).map((x)=>x.id));
     Array.from($("prevention-program-rpv-outcomes").options).forEach((o)=>{o.selected=outcomeIds.has(o.value);});
   }
   $("prevention-program-activity-title").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+async function createIndividualRouteFromProgramItem(button) {
+  if(!canWorkPrevention(profileRole()))return;
+  const item=preventionProgramItems.find((x)=>x.id===button.dataset.createRouteForItem);
+  const plan=activePreventionProgramPlan();
+  const select=document.querySelector('[data-route-student-for-item="'+button.dataset.createRouteForItem+'"]');
+  const studentId=select?.value;
+  if(!item||!plan||plan.scope_type!=="group"||!studentId)return;
+  const student=preventionProgramStudents.find((x)=>x.id===studentId);
+  if(!student)return;
+  button.disabled=true;
+  try {
+    const {data:cases,error:caseError}=await db.schema("okpt").from("prevention_cases")
+      .select("id,status,opened_on").eq("group_id",plan.group_id).eq("student_id",studentId)
+      .in("status",["active","monitoring"]).order("opened_on",{ascending:false}).limit(1);
+    if(caseError)throw caseError;
+    if(!cases?.length) {
+      setMessage("app-message","Для выбранного обучающегося ещё нет защищённой карточки профилактического случая. Сначала создай её во вкладке «Профилактическая работа», затем вернись к мероприятию и сформируй индивидуальный маршрут.",true);
+      setTab("prevention");
+      return;
+    }
+    const startOn=item.start_on||today();
+    const startDate=new Date(startOn+"T00:00:00");
+    startDate.setDate(startDate.getDate()+30);
+    const reviewDue=item.end_on||startDate.toISOString().slice(0,10);
+    const routeTitle="Индивидуальный маршрут: "+item.activity_title;
+    const {data:route,error:routeError}=await db.schema("okpt").from("prevention_routes").insert({
+      case_id:cases[0].id,group_id:plan.group_id,title:routeTitle,
+      target:item.expected_result||item.support_need||"Положительная динамика по итогам индивидуального сопровождения.",
+      basis:"Связан с мероприятием «"+item.activity_title+"» плана профилактики группы "+(groups.find((g)=>g.id===plan.group_id)?.code||"")+". "+(item.assessment_basis||""),
+      start_on:startOn,review_due:reviewDue,status:"draft",
+      responsible_profile_id:profile.id,created_by:profile.id,updated_by:profile.id
+    }).select("id").single();
+    if(routeError)throw routeError;
+    const owner=item.responsible_roles||roles[profileRole()]||"Ответственный специалист";
+    const stepRows=[
+      {stage_code:"assessment",action_title:"Уточнить актуальную потребность, ресурсы и исходную ситуацию обучающегося.",responsible:owner,due_on:startOn,expected_result:item.support_need||"Зафиксированы актуальная потребность и ресурсы поддержки."},
+      {stage_code:"goal_setting",action_title:"Согласовать индивидуальную цель и ожидаемое изменение.",responsible:owner,due_on:startOn,expected_result:item.expected_result||"Определены индивидуальная цель и критерии положительной динамики."},
+      {stage_code:"individual_work",action_title:item.activity_title,responsible:owner,due_on:item.end_on||reviewDue,expected_result:item.expected_result||item.activity_content||"Реализовано запланированное индивидуальное действие."},
+      {stage_code:"specialist_support",action_title:item.activity_content||"Организовать необходимую консультационную и междисциплинарную поддержку.",responsible:owner,due_on:reviewDue,expected_result:item.referral_or_safety_note||"Обеспечен доступ к необходимой помощи и соблюдены меры безопасности."},
+      {stage_code:"monitoring",action_title:"Провести промежуточный мониторинг выполнения маршрута.",responsible:owner,due_on:reviewDue,expected_result:item.performance_indicator||"Зафиксирована динамика по согласованным показателям."},
+      {stage_code:"evaluation",action_title:"Оценить результаты сопровождения и определить дальнейшие действия.",responsible:owner,due_on:reviewDue,expected_result:item.expected_result||"Принято решение о завершении, продолжении или изменении маршрута."}
+    ].map((step,index)=>({...step,step_no:index+1,route_id:route.id,group_id:plan.group_id}));
+    const stepResult=await db.schema("okpt").from("prevention_route_steps").insert(stepRows);
+    if(stepResult.error)throw stepResult.error;
+    const routeGroup=groups.find((g)=>g.id===plan.group_id);
+    if(routeGroup && selectedGroup?.id!==routeGroup.id) {
+      selectedGroup=routeGroup;
+      $("group-select").value=routeGroup.id;
+      currentTab="routes";
+      await loadSelectedGroup();
+    } else {
+      await loadRoutes();
+      renderRoutes();
+    }
+    setTab("routes");
+    setMessage("app-message","Индивидуальный маршрут создан для выбранного обучающегося. Он связан с его защищённым профилактическим случаем и не включается в общий план.");
+  } catch(error) {
+    setMessage("app-message",error.message||"Не удалось сформировать индивидуальный маршрут. Проверь доступ к карточке обучающегося.",true);
+  } finally {
+    button.disabled=false;
+  }
 }
 
 async function updatePreventionProgramItemStatus(event) {
