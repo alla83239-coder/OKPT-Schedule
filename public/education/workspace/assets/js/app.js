@@ -1289,24 +1289,38 @@ function resetPreventionProgramItemForm() {
   $("prevention-program-context").value="other";
   $("prevention-program-item-heading").textContent="Добавить мероприятие в план";
   $("save-prevention-program-item").textContent="Добавить мероприятие";
+  const plan=activePreventionProgramPlan();
+  if(plan)fillPreventionProgramGroupChoices(plan);
+  $("prevention-program-rpv-outcomes").innerHTML="";
+  preventionProgramRpvOptions=[];
+  preventionProgramRpvSources=[];
+  $("prevention-program-rpv-status").textContent="";
 }
 
 function renderPreventionProgramItems() {
   $("prevention-program-item-count").textContent=fmt(preventionProgramItems.length)+" мероприятий";
-  const activePlan=preventionProgramPlans.find((p)=>p.id===selectedPreventionProgramPlanId);
+  const activePlan=activePreventionProgramPlan();
   const editable=canEditPreventionProgramPlanUI(activePlan);
   if(!selectedPreventionProgramPlanId) {
     $("prevention-program-items").innerHTML='<div class="empty">Выбери или создай план, чтобы добавить мероприятия.</div>';
     return;
   }
   if(!preventionProgramItems.length) {
-    $("prevention-program-items").innerHTML='<div class="empty">В выбранном плане пока нет мероприятий. Используй банк шаблонов или заполни редактор самостоятельно.</div>';
+    $("prevention-program-items").innerHTML='<div class="empty">В выбранном плане пока нет мероприятий. Добавь мероприятие через редактор или загрузи шаблон из банка.</div>';
     return;
   }
   $("prevention-program-items").innerHTML=preventionProgramItems.map((item)=>{
     const editButton=editable?'<button type="button" class="btn ghost" data-edit-prevention-program-item="'+item.id+'">Редактировать</button>':"";
     const statusSelect=editable?'<select data-program-item-status="'+item.id+'">'+Object.entries(preventionProgramItemStatusLabels).map(([v,l])=>'<option value="'+v+'" '+(item.status===v?"selected":"")+'>'+l+'</option>').join("")+'</select><button type="button" class="mini-button" data-save-program-item-status="'+item.id+'">Обновить статус</button>':"";
+    const targetGroups=(item.target_group_ids||[]).map((id)=>groups.find((g)=>g.id===id)?.code).filter(Boolean);
+    const rpvOutcomes=item.rpv_basis?.selected_outcomes||[];
+    const rpvText=rpvOutcomes.map((x)=>x.text).filter(Boolean);
+    const linkedStudents=preventionProgramItemStudents.filter((x)=>x.item_id===item.id);
+    const routeControls=activePlan?.scope_type==="group" && canWorkPrevention(profileRole()) && linkedStudents.length
+      ? '<div class="prevention-program-routing"><div><label>Индивидуальный маршрут для обучающегося</label><select data-route-student-for-item="'+item.id+'">'+linkedStudents.map((link)=>{const student=preventionProgramStudents.find((x)=>x.id===link.student_id);return student?'<option value="'+esc(student.id)+'">'+esc(student.full_name)+'</option>':"";}).join("")+'</select></div><button type="button" class="btn secondary" data-create-route-for-item="'+item.id+'">Сформировать маршрут</button></div>'
+      : "";
     return '<article class="prevention-program-item"><div class="prevention-program-item-header"><div><span class="prevention-program-badge">'+esc(preventionProgramLevelLabels[item.prevention_level]||item.prevention_level)+'</span> <span class="prevention-program-context">'+esc(preventionProgramContextLabels[item.context_code]||item.context_code)+'</span><h4>'+fmt(item.order_no)+'. '+esc(item.activity_title)+'</h4><p class="muted">'+esc(item.target_group)+'</p></div><span class="status '+(item.status==="completed"?"completed":"")+'">'+esc(preventionProgramItemStatusLabels[item.status]||item.status)+'</span></div>'+
+      (targetGroups.length?'<p><b>Группы-участники:</b> '+esc(targetGroups.join(", "))+'</p>':"")+
       (item.support_need?'<p><b>Потребность:</b> '+esc(item.support_need)+'</p>':"")+
       (item.assessment_basis?'<p><b>Основание:</b> '+esc(item.assessment_basis)+'</p>':"")+
       (item.activity_content?'<p>'+esc(item.activity_content)+'</p>':"")+
@@ -1318,7 +1332,10 @@ function renderPreventionProgramItems() {
       '<div class="prevention-program-item-detail"><b>Ожидаемый результат</b>'+esc(item.expected_result||"Не указан")+'</div>'+
       '<div class="prevention-program-item-detail"><b>Показатель эффективности</b>'+esc(item.performance_indicator||"Не указан")+'</div>'+
       '</div>'+
+      (rpvText.length?'<p class="prevention-program-source"><b>Связь с РПВ:</b> '+esc(rpvText.join(" · "))+'</p>':"")+
+      (item.rpv_basis?.sources?.length?'<p class="prevention-program-source">Источник: '+esc(item.rpv_basis.sources.map((x)=>x.specialty_name+" / "+x.group_code+" / версия "+x.revision).join("; "))+'</p>':"")+
       (item.referral_or_safety_note?'<p><b>Маршрут помощи / безопасность:</b> '+esc(item.referral_or_safety_note)+'</p>':"")+
+      routeControls+
       '<div class="prevention-program-item-actions">'+editButton+statusSelect+'</div></article>';
   }).join("");
 }
