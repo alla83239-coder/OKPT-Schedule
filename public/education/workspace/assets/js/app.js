@@ -1144,7 +1144,10 @@ function renderPreventionProgramGroupGenerator(plan,editable) {
     const generated=preventionProgramPlans.some((p)=>p.source_plan_id===plan.id && p.group_id===g.id);
     return '<option value="'+esc(g.id)+'" '+(existingSelection.includes(g.id)?"selected":"")+'>'+esc(g.code)+' · '+esc(g.specialty||"")+(generated?" · план уже сформирован":"")+'</option>';
   }).join("");
-  $("generate-prevention-group-plans").disabled=!allowed || !available.length;
+  $("generate-prevention-group-plans").disabled=!allowed || !available.length || !preventionProgramItems.length;
+  if(allowed && !preventionProgramItems.length) {
+    $("prevention-program-generate-status").textContent="Сначала добавь хотя бы одно мероприятие в общий план.";
+  }
 }
 async function generatePreventionGroupPlans() {
   const source=activePreventionProgramPlan();
