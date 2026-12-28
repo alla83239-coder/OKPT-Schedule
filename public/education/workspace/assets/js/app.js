@@ -954,7 +954,8 @@ async function loadPreventionProgramRpvOptions() {
   chosenGroups.forEach((g)=>{
     const dept=departments.find((d)=>d.id===g.department_id);
     const key=(dept?.code||"")+"|"+(g.specialty||"");
-    if(!uniquePrograms.has(key))uniquePrograms.set(key,{group:g,department:dept,key});
+    if(!uniquePrograms.has(key))uniquePrograms.set(key,{groups:[],department:dept,key});
+    uniquePrograms.get(key).groups.push(g);
   });
   let savedPrograms=0,missingPrograms=0,variableCount=0,extraCount=0,invariantCount=0;
   for(const entry of uniquePrograms.values()) {
@@ -976,52 +977,54 @@ async function loadPreventionProgramRpvOptions() {
       missingPrograms++;
       console.warn("RPV lookup failed",entry.group.code,error);
     }
-    const source={
-      group_id:entry.group.id,group_code:entry.group.code,
-      department_code:entry.department.code,department_name:entry.department.name||"",
-      specialty_name:entry.group.specialty,academic_year:academicYear,
-      revision,saved_program:!!program,updated_at:updatedAt
-    };
-    preventionProgramRpvSources.push(source);
+    for(const group of entry.groups) {
+      const source={
+        group_id:group.id,group_code:group.code,
+        department_code:entry.department.code,department_name:entry.department.name||"",
+        specialty_name:group.specialty,academic_year:academicYear,
+        revision,saved_program:!!program,updated_at:updatedAt
+      };
+      preventionProgramRpvSources.push(source);
 
-    // Invariant target orientations are part of the base RPV and do not depend
-    // on whether a group-specific saved program record already exists.
-    INV_CO.forEach((row,index)=>{
-      const dir=DIRS.find((d)=>d.k===row[0]);
-      preventionProgramRpvOptions.push({
-        id:entry.group.id+"::inv::"+index,source_kind:"invariant_target",
-        source_code:"INV-"+String(index+1),source_label:"Инвариантный целевой ориентир",
-        group_id:entry.group.id,group_code:entry.group.code,
-        direction:dir?.n||row[0],text:row[1],invariant:true,revision:0,
-        saved_program:!!program
-      });
-      invariantCount++;
-    });
-
-    // Specialty-specific target orientations are loaded only from a saved RPV.
-    if(!program)continue;
-    (program.vco||[]).filter((x)=>String(x.t||"").trim()).forEach((x,index)=>{
-      const dir=DIRS.find((d)=>d.k===x.d);
-      preventionProgramRpvOptions.push({
-        id:entry.group.id+"::vco::"+index,source_kind:"variable_target",
-        source_code:"ВЦО-"+String(index+1),source_label:"Вариативный целевой ориентир",
-        group_id:entry.group.id,group_code:entry.group.code,
-        direction:dir?.n||x.d||"",text:String(x.t).trim(),invariant:false,revision
-      });
-      variableCount++;
-    });
-    EXTRA_MODS.filter((m)=>program.extras?.[m.k]?.on).forEach((m)=>{
-      const goal=String(program.extras?.[m.k]?.goal||m.goal||"").trim();
-      if(goal) {
+      // One saved RPV belongs to every active group with the same department
+      // and specialty, not only to the first group in the selected list.
+      INV_CO.forEach((row,index)=>{
+        const dir=DIRS.find((d)=>d.k===row[0]);
         preventionProgramRpvOptions.push({
-          id:entry.group.id+"::extra::"+m.k,source_kind:"additional_module_goal",
-          source_code:m.k,source_label:"Цель дополнительного модуля",
-          group_id:entry.group.id,group_code:entry.group.code,
-          direction:m.n,text:goal,invariant:false,revision
+          id:group.id+"::inv::"+index,source_kind:"invariant_target",
+          source_code:"INV-"+String(index+1),source_label:"Инвариантный целевой ориентир",
+          group_id:group.id,group_code:group.code,
+          direction:dir?.n||row[0],text:row[1],invariant:true,revision:0,
+          saved_program:!!program
         });
-        extraCount++;
-      }
-    });
+        invariantCount++;
+      });
+
+      // Specialty-specific target orientations are loaded only from a saved RPV.
+      if(!program)continue;
+      (program.vco||[]).filter((x)=>String(x.t||"").trim()).forEach((x,index)=>{
+        const dir=DIRS.find((d)=>d.k===x.d);
+        preventionProgramRpvOptions.push({
+          id:group.id+"::vco::"+index,source_kind:"variable_target",
+          source_code:"ВЦО-"+String(index+1),source_label:"Вариативный целевой ориентир",
+          group_id:group.id,group_code:group.code,
+          direction:dir?.n||x.d||"",text:String(x.t).trim(),invariant:false,revision
+        });
+        variableCount++;
+      });
+      EXTRA_MODS.filter((m)=>program.extras?.[m.k]?.on).forEach((m)=>{
+        const goal=String(program.extras?.[m.k]?.goal||m.goal||"").trim();
+        if(goal) {
+          preventionProgramRpvOptions.push({
+            id:group.id+"::extra::"+m.k,source_kind:"additional_module_goal",
+            source_code:m.k,source_label:"Цель дополнительного модуля",
+            group_id:group.id,group_code:group.code,
+            direction:m.n,text:goal,invariant:false,revision
+          });
+          extraCount++;
+        }
+      });
+    }
   }
   $("prevention-program-rpv-outcomes").innerHTML=preventionProgramRpvOptions.map((x)=>
     '<option value="'+esc(x.id)+'">'+esc(x.group_code+" · "+x.source_label+" · "+x.direction+" — "+x.text)+'</option>'
