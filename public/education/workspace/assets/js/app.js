@@ -1930,10 +1930,21 @@ function renderDemoTesting(){
 function renderDemoRoute(){
   $("demo-route-list").innerHTML=demoRouteSteps.map((x,i)=>'<div class="route-step"><div class="route-step-number">'+(i+1)+'</div><div><strong>'+esc(x.stage)+'</strong><small>'+esc(x.action)+'</small></div><div><strong>'+esc(x.owner||"Ответственный не назначен")+'</strong><small>Срок: '+esc(x.due||"не указан")+'</small></div><div class="muted">Ожидаемый результат:<small>'+esc(x.result||"не указан")+'</small></div></div>').join("");
 }
+function renderDemoPreventionPlan(){
+  const examples=[
+    {level:"Общая профилактика",context:"Адаптация первокурсников",target:"Все первокурсники",activity:"Наставничество и адаптационная программа",roles:"Куратор, педагог-организатор",result:"Понимание правил колледжа и знание маршрута помощи."},
+    {level:"Общая профилактика",context:"Цифровые угрозы",target:"Все учебные группы",activity:"Практикум по цифровой безопасности и онлайн-манипуляциям",roles:"Педагог-организатор, преподаватель информатики",result:"Знание безопасных действий и способов сообщить о проблеме."},
+    {level:"Адресная профилактика",context:"Учебные трудности и пропуски",target:"Группы с ростом пропусков и академических затруднений",activity:"Команда ранней поддержки посещаемости",roles:"Куратор, социальный педагог",result:"Снижение учебных барьеров и восстановление учебного маршрута."},
+    {level:"Адресная профилактика",context:"Травля и конфликты",target:"Участники конфликтных ситуаций и группа в целом",activity:"Программа безопасной группы и профилактики травли",roles:"Педагог-психолог, куратор",result:"Прекращение вреда и повышение психологической безопасности."},
+    {level:"Адресная профилактика",context:"Профилактика ПАВ",target:"Все обучающиеся; адресная консультация по запросу",activity:"Навыки отказа и информированное обращение за помощью",roles:"Педагог-психолог, социальный педагог",result:"Повышение грамотности и доступ к профильной помощи."},
+    {level:"Индивидуально-ориентированная поддержка",context:"Жизненный кризис / эмоциональный дистресс",target:"Ситуации, требующие профессиональной оценки",activity:"Безопасная маршрутизация к специалистам и контроль поддержки",roles:"Педагог-психолог, социальный педагог, администрация",result:"Определены ответственные, безопасный контакт и дальнейшая помощь."}
+  ];
+  $("demo-prevention-plan-items").innerHTML=examples.map((x,i)=>'<article class="prevention-program-item"><div class="prevention-program-item-header"><div><span class="prevention-program-badge">'+esc(x.level)+'</span><span class="prevention-program-context">'+esc(x.context)+'</span><h4>'+(i+1)+'. '+esc(x.activity)+'</h4><p class="muted">'+esc(x.target)+'</p></div></div><div class="prevention-program-item-details"><div class="prevention-program-item-detail"><b>Ответственные</b>'+esc(x.roles)+'</div><div class="prevention-program-item-detail"><b>Ожидаемый результат</b>'+esc(x.result)+'</div></div></article>').join("");
+}
 function openDemo(){
   show("auth-view",false);show("password-recovery-view",false);show("access-view",false);show("app-view",false);show("demo-view",true);
   $("session-name").textContent="Демонстрационный режим";
-  renderDemoTesting();renderDemoRoute();
+  renderDemoTesting();renderDemoRoute();renderDemoPreventionPlan();
 }
 $("open-demo").addEventListener("click",openDemo);
 $("demo-exit").addEventListener("click",()=>{
@@ -1946,6 +1957,8 @@ document.querySelectorAll("#demo-tabs [data-demo-tab]").forEach((button)=>button
   $("demo-tab-testing").classList.toggle("hidden",tab!=="testing");
   $("demo-tab-route").classList.toggle("active",tab==="route");
   $("demo-tab-route").classList.toggle("hidden",tab!=="route");
+  $("demo-tab-plan").classList.toggle("active",tab==="plan");
+  $("demo-tab-plan").classList.toggle("hidden",tab!=="plan");
 }));
 $("demo-test-form").addEventListener("submit",(e)=>{
   e.preventDefault();
