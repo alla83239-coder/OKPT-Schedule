@@ -1,58 +1,5 @@
-// Fictional student directory for the public OKPT project demo.
-// These records are generated in the browser and are not real student data.
-const maleSurnames = [
-  "Агафонов","Алексеев","Андреев","Антонов","Баранов","Белов","Блинов","Борисов",
-  "Васильев","Виноградов","Власов","Гаврилов","Голубев","Горбунов","Григорьев",
-  "Данилов","Демидов","Дорофеев","Егоров","Елисеев","Жуков","Зайцев","Захаров",
-  "Иванов","Калинин","Капустин","Карпов","Киселёв","Ковалёв","Козлов","Комаров",
-  "Кондратьев","Королёв","Котов","Крылов","Кузнецов","Лазарев","Лебедев","Логинов",
-  "Макаров","Максимов","Медведев","Мельников","Миронов","Михайлов","Морозов",
-  "Назаров","Никитин","Новиков","Орлов","Осипов","Павлов","Петров","Поляков",
-  "Романов","Савельев","Семёнов","Сергеев","Сидоров","Смирнов","Соколов","Соловьёв",
-  "Степанов","Тарасов","Титов","Фёдоров","Фомин","Харитонов","Чернов","Шестаков"
-];
-const femaleSurnames = [
-  "Агафонова","Алексеева","Андреева","Антонова","Баранова","Белова","Блинова","Борисова",
-  "Васильева","Виноградова","Власова","Гаврилова","Голубева","Горбунова","Григорьева",
-  "Данилова","Демидова","Дорофеева","Егорова","Елисеева","Жукова","Зайцева","Захарова",
-  "Иванова","Калинина","Капустина","Карпова","Киселёва","Ковалёва","Козлова","Комарова",
-  "Кондратьева","Королёва","Котова","Крылова","Кузнецова","Лазарева","Лебедева","Логинова",
-  "Макарова","Максимова","Медведева","Мельникова","Миронова","Михайлова","Морозова",
-  "Назарова","Никитина","Новикова","Орлова","Осипова","Павлова","Петрова","Полякова",
-  "Романова","Савельева","Семёнова","Сергеева","Сидорова","Смирнова","Соколова","Соловьёва",
-  "Степанова","Тарасова","Титова","Фёдорова","Фомина","Харитонова","Чернова","Шестакова"
-];
-const maleNames = [
-  "Александр","Алексей","Андрей","Антон","Артём","Богдан","Вадим","Валерий",
-  "Василий","Виктор","Владимир","Георгий","Глеб","Григорий","Даниил","Денис",
-  "Дмитрий","Евгений","Егор","Иван","Игорь","Илья","Кирилл","Константин",
-  "Лев","Максим","Матвей","Михаил","Никита","Олег","Павел","Роман","Руслан",
-  "Савелий","Семён","Сергей","Тимофей","Фёдор","Эдуард","Юрий"
-];
-const femaleNames = [
-  "Александра","Алина","Анастасия","Анна","Валерия","Варвара","Вера","Вероника",
-  "Виктория","Дарья","Диана","Ева","Екатерина","Елена","Елизавета","Жанна",
-  "Злата","Ирина","Карина","Кира","Кристина","Ксения","Лилия","Любовь",
-  "Маргарита","Мария","Милана","Надежда","Наталья","Полина","Светлана","София",
-  "Таисия","Ульяна","Юлия","Яна"
-];
-const malePatronymics = [
-  "Александрович","Алексеевич","Андреевич","Антонович","Богданович","Вадимович",
-  "Валерьевич","Васильевич","Викторович","Владимирович","Георгиевич","Глебович",
-  "Григорьевич","Данилович","Денисович","Дмитриевич","Евгеньевич","Егорович",
-  "Иванович","Игоревич","Ильич","Кириллович","Константинович","Максимович",
-  "Матвеевич","Михайлович","Никитич","Олегович","Павлович","Романович",
-  "Сергеевич","Тимофеевич","Фёдорович","Юрьевич"
-];
-const femalePatronymics = [
-  "Александровна","Алексеевна","Андреевна","Антоновна","Богдановна","Вадимовна",
-  "Валерьевна","Васильевна","Викторовна","Владимировна","Георгиевна","Глебовна",
-  "Григорьевна","Даниловна","Денисовна","Дмитриевна","Евгеньевна","Егоровна",
-  "Ивановна","Игоревна","Ильинична","Кирилловна","Константиновна","Максимовна",
-  "Матвеевна","Михайловна","Никитична","Олеговна","Павловна","Романовна",
-  "Сергеевна","Тимофеевна","Фёдоровна","Юрьевна"
-];
-
+// Anonymous student placeholders for the public OKPT project demo.
+// Real student names and individual social categories are available only in the authenticated staff workspace.
 function hashCode(value) {
   let hash = 2166136261;
   for (const char of String(value || "")) {
@@ -64,37 +11,19 @@ function hashCode(value) {
 
 export function demoRosterForGroup(group) {
   const code = String(group?.code || "DEMO");
-  const countRaw = Number(group?.summary_total || group?.roster_total || 25);
+  const countRaw = Number(group?.roster_total || group?.summary_total || 25);
   const count = Number.isFinite(countRaw) ? Math.max(1, Math.min(60, Math.round(countRaw))) : 25;
-  const seed = hashCode(code);
   const slug = code.toLowerCase().replace(/[^a-zа-я0-9]+/giu, "-").replace(/^-|-$/g, "");
-  const minorCount = Math.max(1, Math.round(count * 0.28));
-
-  return Array.from({ length: count }, (_, index) => {
-    const isFemale = index % 2 === 0;
-    const surnameList = isFemale ? femaleSurnames : maleSurnames;
-    const nameList = isFemale ? femaleNames : maleNames;
-    const patronymicList = isFemale ? femalePatronymics : malePatronymics;
-    const surname = surnameList[(seed + index * 7) % surnameList.length];
-    const firstName = nameList[(seed * 3 + index * 11) % nameList.length];
-    const patronymic = patronymicList[(seed * 5 + index * 13) % patronymicList.length];
-    return {
-      id: `demo-${slug}-${String(index + 1).padStart(3, "0")}`,
-      full_name: `ДЕМО · ${surname} ${firstName} ${patronymic}`,
-      age_label: index < minorCount ? "До 18 лет" : "18 лет и старше",
-      record_label: "Вымышленная запись"
-    };
-  });
+  const seed = hashCode(code);
+  return Array.from({ length: count }, (_, index) => ({
+    id: "demo-" + slug + "-" + String(index + 1).padStart(3, "0") + "-" + seed.toString(36),
+    full_name: "Обучающийся №" + String(index + 1).padStart(2, "0"),
+    age_label: "Не раскрывается в открытой версии",
+    record_label: "Обезличенная демонстрационная запись"
+  }));
 }
 
-export function demoSocialSamplesForGroup(group) {
-  const roster = demoRosterForGroup(group);
-  const picks = (indexes) => indexes.map((index) => roster[index]).filter(Boolean);
-  return [
-    { code: "largeFamily", title: "Пример: многодетная семья", students: picks([0, 4, 8]) },
-    { code: "lowIncome", title: "Пример: малообеспеченная семья", students: picks([2, 10]) },
-    { code: "socialStipend", title: "Пример: социальная стипендия", students: picks([1, 6, 12]) },
-    { code: "dormOct", title: "Пример: проживание в общежитии", students: picks([3, 7, 11]) },
-    { code: "clubs", title: "Пример: участие в кружках и секциях", students: picks([0, 5, 9, 14, 18]) }
-  ];
+export function demoSocialSamplesForGroup() {
+  // Individual social-category names are intentionally not simulated in the public demo.
+  return [];
 }
