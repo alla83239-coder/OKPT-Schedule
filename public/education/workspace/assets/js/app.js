@@ -631,6 +631,98 @@ async function loadAdminData() {
   if (pRes.error) throw pRes.error;
   allAdminData={students:sRes.data||[],categories:cRes.data||[],passport:pRes.data||[]};
 }
+function getAdminCategoryStats(d) {
+  const departmentList = departments.slice().sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+  const groupById = new Map(groups.map((g)=>[g.id,g]));
+  const studentById = new Map(d.students.map((s)=>[s.id,s]));
+  const peopleByCategoryDepartment = new Map();
+
+  // A student is counted once per category and department.
+  // If duplicate source rows exist, a verified row takes precedence.
+  d.categories.forEach((category)=>{
+    const student = studentById.get(category.student_id);
+    if (!student) return;
+    const group = groupById.get(student.group_id);
+    if (!group) return;
+    const departmentId = group.department_id;
+    const key = category.category_code + "::" + departmentId;
+    if (!peopleByCategoryDepartment.has(key)) peopleByCategoryDepartment.set(key,new Map());
+    const people = peopleByCategoryDepartment.get(key);
+    people.set(student.id,Boolean(people.get(student.id)) || Boolean(category.is_verified));
+  });
+
+  const categoryCodes = Array.from(new Set(d.categories.map((x)=>x.category_code)))
+    .sort((a,b)=>(categoryLabels[a]||a).localeCompare(categoryLabels[b]||b,"ru"));
+  const rows = categoryCodes.map((code)=>{
+    const cells = departmentList.map((department)=>{
+      const people = peopleByCategoryDepartment.get(code + "::" + department.id) || new Map();
+      let confirmed = 0;
+      people.forEach((isVerified)=>{if(isVerified) confirmed++;});
+      const total = people.size;
+      return {departmentId:department.id,total,confirmed,pending:total-confirmed};
+    });
+    return {
+      code,
+      label:categoryLabels[code]||code,
+      cells,
+      total:cells.reduce((sum,x)=>sum+x.total,0)
+    };
+  });
+  const totals = rows.reduce((acc,row)=>{
+    row.cells.forEach((cell)=>{
+      acc.total += cell.total;
+      acc.confirmed += cell.confirmed;
+      acc.pending += cell.pending;
+    });
+    return acc;
+  },{total:0,confirmed:0,pending:0});
+  return {departmentList,rows,totals};
+}
+
+function renderAdminCategoryChart(d) {
+  const node = $("admin-category-chart");
+  if (!node) return;
+  const summary = getAdminCategoryStats(d);
+  const {departmentList,rows,totals} = summary;
+  if (!rows.length) {
+    node.innerHTML = "<h4>Особые категории обучающихся · по отделениям</h4><div class='empty'>Индивидуальные отметки пока не загружены.</div>";
+    return;
+  }
+
+  const departmentColors = ["#2563a6","#16836e","#bd812b","#8064a8","#b15d72"];
+  const maxValue = Math.max(1,...rows.flatMap((row)=>row.cells.map((cell)=>cell.total)));
+  const headers = departmentList.map((department,index)=>
+    "<div class='category-matrix-department'><span class='category-dot' style='background:"+departmentColors[index%departmentColors.length]+"'></span>"+esc(department.name)+"</div>"
+  ).join("");
+  const body = rows.map((row)=>{
+    const cells = row.cells.map((cell,index)=>{
+      const max = maxValue;
+      const confirmedWidth = cell.confirmed / max * 100;
+      const pendingWidth = cell.pending / max * 100;
+      return "<div class='category-matrix-cell'>"+
+        "<div class='category-matrix-value'><strong>"+fmt(cell.total)+"</strong><small>подтв. "+fmt(cell.confirmed)+" · проверка "+fmt(cell.pending)+"</small></div>"+
+        "<div class='category-matrix-track' aria-label='"+esc(departmentList[index].name)+": "+fmt(cell.total)+" студентов'>"+
+          "<span class='category-matrix-confirmed' style='width:"+confirmedWidth.toFixed(2)+"%;background:"+departmentColors[index%departmentColors.length]+"'></span>"+
+          "<span class='category-matrix-pending' style='width:"+pendingWidth.toFixed(2)+"%;background:"+departmentColors[index%departmentColors.length]+"'></span>"+
+        "</div></div>";
+    }).join("");
+    return "<div class='category-matrix-row'><div class='category-matrix-label'>"+esc(row.label)+"</div>"+cells+"</div>";
+  }).join("");
+
+  node.innerHTML = "<div class='section-title'><div><h3>Особые категории обучающихся · по отделениям</h3>"+
+    "<p class='muted'>Количество уникальных студентов в каждой категории. Один студент может учитываться в нескольких разных категориях.</p></div>"+
+    "<span class='pill'>"+fmt(rows.length)+" категорий</span></div>"+
+    "<div class='category-chart-summary'><span class='pill'>Всего отметок: "+fmt(totals.total)+"</span>"+
+    "<span class='pill category-pill-confirmed'>Подтверждено: "+fmt(totals.confirmed)+"</span>"+
+    "<span class='pill category-pill-pending'>Требует проверки: "+fmt(totals.pending)+"</span></div>"+
+    "<div class='category-matrix-scroll'><div class='category-matrix'>"+
+      "<div class='category-matrix-header'><div>Категория</div>"+headers+"</div>"+
+      body+
+    "</div></div>"+
+    "<div class='category-chart-legend'><span><i class='legend-solid'></i>Подтверждённые записи</span><span><i class='legend-soft'></i>Записи на проверке</span></div>"+
+    (totals.pending ? "<p class='notice category-chart-notice'>В диаграмме есть предварительные социальные отметки. Они не считаются подтверждёнными до проверки основания ответственным сотрудником.</p>" : "");
+}
+
 function renderAdmin() {
   if (profileRole()!=="admin") return;
   const d=allAdminData||{students:[],categories:[],passport:[]};
@@ -640,6 +732,7 @@ function renderAdmin() {
     stat("Социальных категорий",counts,"поимённые отметки")+
     stat("Записей паспорта",d.passport.length,"агрегированные показатели")+
     stat("Профилактических случаев",adminPrevention?.cases_total||0,"всего в системе");
+  renderAdminCategoryChart(d);
   $("admin-prevention").innerHTML = "<h4>Профилактическая работа · агрегировано</h4>"+
     detail("Активные случаи",adminPrevention?.active||0)+
     detail("На контроле",adminPrevention?.monitoring||0)+
