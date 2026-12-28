@@ -82,20 +82,59 @@
 
       <section id="demo-tab-plan" class="demo-panel hidden">
         <div class="panel">
-          <div class="section-title"><div><h3>Комплексный план профилактики · ДЕМО-колледж</h3><p class="muted">Пример годового плана с общими и адресными направлениями. Все сведения вымышлены.</p></div><span class="pill">2026–2027</span></div>
-          <p><b>Цель:</b> создание безопасной и поддерживающей образовательной среды, развитие факторов защиты, своевременное выявление потребностей и координация помощи.</p>
-          <div class="stats-grid">
-            <div class="stat"><span>Уровень</span><strong>Колледж</strong><small>Общий план</small></div>
-            <div class="stat"><span>Направлений</span><strong>6</strong><small>В демопримере</small></div>
-            <div class="stat"><span>Уровней работы</span><strong>3</strong><small>Общая · адресная · индивидуально-ориентированная</small></div>
-          </div>
-          <div id="demo-prevention-plan-items" class="case-list"></div>
+          <div class="section-title"><div><h3>Рабочий конструктор профилактического плана · демо</h3><p class="muted">Здесь можно пройти весь сценарий на синтетических данных: общий план колледжа → планы групп → мероприятие → выбранные обучающиеся → индивидуальный маршрут.</p></div><span class="pill">Только локальные демо-данные</span></div>
+          <div class="notice">Демонстрация не обращается к реестру колледжа и не сохраняет ничего в Supabase. Группы, обучающиеся и ориентиры РПВ вымышлены; в рабочем кабинете используются реальные доступные по роли записи.</div>
+          <form id="demo-prevention-plan-form" class="form-grid">
+            <div class="full"><label for="demo-prevention-plan-title">Название плана</label><input id="demo-prevention-plan-title" required value="Комплексный план профилактики"></div>
+            <div><label for="demo-prevention-plan-year">Учебный год</label><input id="demo-prevention-plan-year" required value="2026–2027"></div>
+            <div><label for="demo-prevention-plan-scope">Уровень плана</label><select id="demo-prevention-plan-scope"><option value="college">Весь колледж</option><option value="department">Отделение</option><option value="group">Учебная группа</option></select></div>
+            <div id="demo-prevention-plan-department-wrap" class="hidden"><label for="demo-prevention-plan-department">Отделение</label><select id="demo-prevention-plan-department"><option value="it">Отделение информационных технологий</option><option value="economy">Экономическое отделение</option></select></div>
+            <div id="demo-prevention-plan-group-wrap" class="hidden"><label for="demo-prevention-plan-group">Учебная группа</label><select id="demo-prevention-plan-group"></select></div>
+            <div class="full toolbar"><button type="submit" class="btn primary">Создать план</button><span id="demo-prevention-plan-status" class="muted"></span></div>
+          </form>
         </div>
-        <div class="notice">В настоящем конструкторе можно создавать планы для колледжа, отделения или группы, выбирать шаблоны, редактировать мероприятия, назначать сроки и ответственных, фиксировать результаты и выгружать план в Word.</div>
+        <div class="panel">
+          <div class="form-grid">
+            <div><label for="demo-prevention-plan-select">Открыть созданный план</label><select id="demo-prevention-plan-select"></select></div>
+            <div><label>Текущий план</label><div id="demo-prevention-plan-summary" class="muted">Выбери план.</div></div>
+          </div>
+        </div>
+        <div id="demo-prevention-group-generator" class="panel hidden">
+          <div class="section-title"><div><h4>Сформировать планы групп</h4><p class="muted">Выбери группы: для каждой будет создан отдельный план на основе мероприятий общего плана, отмеченных для этой группы или для всех групп уровня.</p></div></div>
+          <div class="form-grid">
+            <div class="full"><label for="demo-prevention-groups-to-create">Учебные группы</label><select id="demo-prevention-groups-to-create" multiple size="4"></select></div>
+            <div class="full toolbar"><button type="button" class="btn secondary" id="demo-prevention-generate-plans">Сформировать планы групп</button><span id="demo-prevention-generate-status" class="muted"></span></div>
+          </div>
+        </div>
+        <section id="demo-prevention-builder" class="hidden">
+          <div class="panel">
+            <div class="section-title"><div><h4>Добавить мероприятие</h4><p class="muted">Укажи содержание, участников, связь с РПВ и ожидаемый результат.</p></div><span class="pill">Редактор мероприятия</span></div>
+            <form id="demo-prevention-item-form" class="form-grid">
+              <div><label for="demo-prevention-item-title">Мероприятие</label><input id="demo-prevention-item-title" required placeholder="Название мероприятия"></div>
+              <div><label for="demo-prevention-item-format">Форма работы</label><input id="demo-prevention-item-format" placeholder="Тренинг, классный час, консультация"></div>
+              <div class="full"><label for="demo-prevention-item-target">Целевая аудитория / потребность</label><input id="demo-prevention-item-target" required placeholder="Например, все обучающиеся группы или участники конфликтной ситуации"></div>
+              <div class="full" id="demo-prevention-item-groups-wrap"><label for="demo-prevention-item-groups">Выбрать группы — участники мероприятия</label><select id="demo-prevention-item-groups" multiple size="4"></select><p class="muted">Для нескольких групп используй Ctrl + щелчок (Cmd на Mac). Пустой выбор означает все группы соответствующего уровня плана.</p></div>
+              <div class="full hidden" id="demo-prevention-students-wrap"><label for="demo-prevention-students">Выбрать отдельных обучающихся</label><select id="demo-prevention-students" multiple size="5"></select><p class="muted">Только обезличенные демо-идентификаторы. В рабочем плане ФИО доступны только в пределах прав на конкретную группу.</p></div>
+              <div class="full">
+                <label for="demo-prevention-rpv-outcomes">Ожидаемые результаты рабочей программы воспитания (демо)</label>
+                <select id="demo-prevention-rpv-outcomes" multiple size="5"></select>
+                <div class="toolbar"><button type="button" class="btn secondary" id="demo-prevention-load-rpv">Загрузить ориентиры РПВ</button><button type="button" class="btn ghost" id="demo-prevention-apply-rpv">Добавить выбранные результаты</button><span id="demo-prevention-rpv-status" class="muted"></span></div>
+              </div>
+              <div class="full"><label for="demo-prevention-item-result">Ожидаемый результат мероприятия</label><textarea id="demo-prevention-item-result" rows="3" placeholder="Проверяемое изменение, связанное с выбранными результатами РПВ"></textarea></div>
+              <div><label for="demo-prevention-item-roles">Ответственные</label><input id="demo-prevention-item-roles" placeholder="Куратор, психолог, социальный педагог"></div>
+              <div><label for="demo-prevention-item-date">Срок</label><input id="demo-prevention-item-date" type="date"></div>
+              <div class="full toolbar"><button type="submit" class="btn primary">Добавить мероприятие в план</button><button type="reset" class="btn ghost">Очистить поля</button></div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="section-title"><div><h4>Мероприятия текущего плана</h4><p class="muted">После сохранения мероприятия можно перейти к формированию индивидуального маршрута для выбранного обучающегося.</p></div><span id="demo-prevention-item-count" class="pill">0 мероприятий</span></div>
+            <div id="demo-prevention-plan-items" class="case-list"></div>
+          </div>
+        </section>
       </section>
       <section id="demo-tab-route" class="demo-panel hidden">
         <div class="panel">
-          <div class="section-title"><div><h3>Маршрут профилактической работы</h3><p class="muted">Пример этапов, ответственных, сроков и ожидаемых результатов.</p></div><span class="pill">Без ФИО</span></div>
+          <div class="section-title"><div><h3>Маршрут профилактической работы</h3><p id="demo-route-title" class="muted">Демонстрационный пример этапов, ответственных, сроков и ожидаемых результатов.</p></div><span class="pill">Только синтетические данные</span></div>
           <div id="demo-route-list" class="route-steps-list"></div>
         </div>
         <div class="panel">
@@ -287,6 +326,7 @@
             <div class="level-card"><b>Индивидуально-ориентированная</b><span>Прицельная поддержка по результатам профессиональной оценки; персональный случай оформляется в отдельном защищённом маршруте.</span></div>
           </article>
         </div>
+        <div class="notice"><b>Порядок работы.</b> 1) Создай план колледжа, отделения или группы. 2) После сохранения выбери его в списке «Мои планы и доступные планы» — откроется редактор мероприятий. 3) Добавь мероприятие, отметь группы-участники, загрузи ориентиры РПВ и перенеси выбранные ожидаемые результаты в карточку. 4) Для плана группы можно отметить отдельных обучающихся; после сохранения мероприятия в его карточке появится действие для формирования индивидуального маршрута. 5) Из общего плана колледжа или отделения можно сформировать отдельные планы групп. Маршрут создаётся при наличии защищённой активной карточки профилактического случая.</div>
         <div class="panel">
           <div class="section-title"><div><h4>Паспорт плана</h4><p class="muted">Создай план колледжа, отделения или учебной группы. Для каждого уровня доступ определяется ролью сотрудника.</p></div><span id="prevention-program-access" class="pill"></span></div>
           <form id="prevention-program-plan-form" class="form-grid">
@@ -369,7 +409,7 @@
               <div class="full" id="prevention-program-students-wrap">
                 <label for="prevention-program-students">Отдельные обучающиеся (только для плана выбранной группы)</label>
                 <select id="prevention-program-students" multiple size="7"></select>
-                <p class="muted">Для выбора нескольких обучающихся используй Ctrl + щелчок (Cmd на Mac). Персональный список доступен только уполномоченным сотрудникам в рамках конкретной группы. Эти сведения хранятся отдельно и не выводятся в общий план, Word или PDF.</p>
+                <p class="muted">Для выбора нескольких обучающихся используй Ctrl + щелчок (Cmd на Mac). Персональный список доступен только уполномоченным сотрудникам в рамках конкретной группы. Эти сведения хранятся отдельно и не выводятся в общий план, Word или PDF. После сохранения мероприятия его карточка покажет действие «Сформировать маршрут» для каждого выбранного обучающегося; для этого у него должна быть открыта защищённая карточка профилактического случая.</p>
               </div>
               <div class="full"><label for="prevention-program-result">Ожидаемый результат по рабочей программе воспитания</label><textarea id="prevention-program-result" rows="3" placeholder="Выбери целевые ориентиры из РПВ выше или сформулируй проверяемый результат, связанный с ними."></textarea></div>
               <div class="full"><label for="prevention-program-indicator">Показатель эффективности / как проверяем</label><textarea id="prevention-program-indicator" rows="2" placeholder="Охват, участие, динамика посещаемости, климат, обращения за помощью, выполнение этапов и др."></textarea></div>
