@@ -1133,7 +1133,7 @@ function fillPreventionProgramPlanForm(plan) {
 }
 
 function renderPreventionProgramGroupGenerator(plan,editable) {
-  const allowed=!!plan && plan.scope_type!=="group" && editable && preventionProgramItems.length>0;
+  const allowed=!!plan && plan.scope_type!=="group" && editable;
   show("prevention-program-generate-panel",allowed);
   const select=$("prevention-program-generate-groups");
   if(!select)return;
@@ -1177,20 +1177,36 @@ async function generatePreventionGroupPlans() {
       if(planResult.error)throw planResult.error;
       const childItems=preventionProgramItems
         .filter((item)=>!Array.isArray(item.target_group_ids) || !item.target_group_ids.length || item.target_group_ids.includes(group.id))
-        .map((item,index)=>({
-          plan_id:planResult.data.id,source_item_id:item.id,order_no:index+1,
-          prevention_level:item.prevention_level,context_code:item.context_code,
-          target_group:item.target_group,support_need:item.support_need,
-          assessment_basis:item.assessment_basis,risk_factors:item.risk_factors,
-          protective_factors:item.protective_factors,activity_title:item.activity_title,
-          activity_content:item.activity_content,activity_format:item.activity_format,
-          responsible_roles:item.responsible_roles,partners:item.partners,
-          start_on:item.start_on,end_on:item.end_on,expected_result:item.expected_result,
-          performance_indicator:item.performance_indicator,
-          referral_or_safety_note:item.referral_or_safety_note,
-          target_group_ids:[group.id],rpv_basis:item.rpv_basis||{},
-          status:"planned",created_by:profile.id,updated_by:profile.id
-        }));
+        .map((item,index)=>{
+          const sourceOutcomes=item.rpv_basis?.selected_outcomes||[];
+          const compatibleOutcomes=sourceOutcomes.filter((outcome)=>{
+            const outcomeGroup=groups.find((g)=>g.id===outcome.group_id);
+            return outcomeGroup && outcomeGroup.department_id===group.department_id && outcomeGroup.specialty===group.specialty;
+          });
+          const compatibleSources=(item.rpv_basis?.sources||[]).filter((source)=>{
+            const sourceGroup=groups.find((g)=>g.id===source.group_id);
+            return sourceGroup && sourceGroup.department_id===group.department_id && sourceGroup.specialty===group.specialty;
+          });
+          const generatedRpvLines=sourceOutcomes.map((outcome)=>"• "+outcome.text+" ["+(outcome.direction||"")+"]");
+          const manualResultLines=String(item.expected_result||"").split("\n").filter((line)=>line.trim() && !generatedRpvLines.includes(line.trim()));
+          const groupRpvLines=compatibleOutcomes.map((outcome)=>"• "+outcome.text+" ["+(outcome.direction||"")+"]");
+          return {
+            plan_id:planResult.data.id,source_item_id:item.id,order_no:index+1,
+            prevention_level:item.prevention_level,context_code:item.context_code,
+            target_group:item.target_group,support_need:item.support_need,
+            assessment_basis:item.assessment_basis,risk_factors:item.risk_factors,
+            protective_factors:item.protective_factors,activity_title:item.activity_title,
+            activity_content:item.activity_content,activity_format:item.activity_format,
+            responsible_roles:item.responsible_roles,partners:item.partners,
+            start_on:item.start_on,end_on:item.end_on,
+            expected_result:[...manualResultLines,...groupRpvLines].join("\n"),
+            performance_indicator:item.performance_indicator,
+            referral_or_safety_note:item.referral_or_safety_note,
+            target_group_ids:[group.id],
+            rpv_basis:{sources:compatibleSources,selected_outcomes:compatibleOutcomes},
+            status:"planned",created_by:profile.id,updated_by:profile.id
+          };
+        });
       if(childItems.length) {
         const itemsResult=await db.schema("okpt").from("prevention_program_items").insert(childItems);
         if(itemsResult.error)throw itemsResult.error;
