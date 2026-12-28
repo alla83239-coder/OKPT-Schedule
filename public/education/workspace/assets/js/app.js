@@ -1572,13 +1572,21 @@ function buildPreventionProgramReport() {
   const dept=departments.find((x)=>x.id===plan.department_id)?.name||"";
   const group=groups.find((x)=>x.id===plan.group_id)?.code||"";
   const scope=plan.scope_type==="college"?"Колледж":(plan.scope_type==="department"?"Отделение: "+dept:"Группа: "+group+" · "+dept);
+  const sourcePlan=plan.source_plan_id?preventionProgramPlans.find((x)=>x.id===plan.source_plan_id):null;
   const items=preventionProgramItems.slice().sort((a,b)=>a.order_no-b.order_no);
   let body="<h1>"+esc(plan.title)+"</h1><h2>План профилактической работы · "+esc(plan.academic_year)+"</h2>";
   body+="<p><b>Уровень:</b> "+esc(scope)+"<br><b>Координатор:</b> "+esc(plan.coordinator||"—")+"<br><b>Статус:</b> "+esc(preventionProgramStatusLabels[plan.status]||plan.status)+"</p>";
+  if(sourcePlan)body+="<p><b>Сформирован на основе:</b> "+esc(sourcePlan.title)+"</p>";
   body+="<h2>Цель</h2><p>"+esc(plan.goal)+"</p><h2>Задачи</h2><p>"+esc((plan.tasks||"").replace(/\n/g,"<br>"))+"</p><h2>Нормативная и методическая основа</h2><p>"+esc(plan.legal_basis||"—")+"</p>";
-  body+="<h2>Мероприятия плана</h2><table><thead><tr><th>№</th><th>Уровень / ситуация</th><th>Целевая аудитория и потребность</th><th>Основание, риски и защита</th><th>Мероприятие и содержание</th><th>Ответственные, партнёры, сроки</th><th>Результат и показатели</th></tr></thead><tbody>";
-  body+=items.map((x,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(preventionProgramLevelLabels[x.prevention_level])+"<br>"+esc(preventionProgramContextLabels[x.context_code])+"</td><td>"+esc(x.target_group)+"<br>"+esc(x.support_need||"")+"</td><td><b>Основание:</b> "+esc(x.assessment_basis||"—")+"<br><b>Риски:</b> "+esc(x.risk_factors||"—")+"<br><b>Защита:</b> "+esc(x.protective_factors||"—")+"</td><td><b>"+esc(x.activity_title)+"</b><br>"+esc(x.activity_content||"")+"<br><b>Форма:</b> "+esc(x.activity_format||"—")+"</td><td>"+esc(x.responsible_roles||"—")+"<br>"+esc(x.partners||"")+"<br>"+esc(x.start_on||"—")+" — "+esc(x.end_on||"—")+"</td><td>"+esc(x.expected_result||"—")+"<br><b>Показатель:</b> "+esc(x.performance_indicator||"—")+"<br><b>Маршрут помощи:</b> "+esc(x.referral_or_safety_note||"—")+"</td></tr>").join("");
-  body+="</tbody></table><p><b>Итого мероприятий:</b> "+items.length+"</p><p><i>В общий план не включаются ФИО, диагнозы, индивидуальные результаты СПТ и иные персональные сведения. Индивидуальное сопровождение ведётся в защищённых карточках.</i></p>";
+  body+="<h2>Мероприятия плана</h2><table><thead><tr><th>№</th><th>Уровень / ситуация</th><th>Группы-участники</th><th>Целевая аудитория и потребность</th><th>Основание, риски и защита</th><th>Мероприятие и содержание</th><th>Ответственные, партнёры, сроки</th><th>Ожидаемый результат и показатели</th><th>Связь с РПВ</th></tr></thead><tbody>";
+  body+=items.map((x,i)=>{
+    const targetGroups=(x.target_group_ids||[]).map((id)=>groups.find((g)=>g.id===id)?.code).filter(Boolean);
+    const groupLabel=targetGroups.length?targetGroups.join(", "):(plan.scope_type==="group"?group:"Все группы уровня плана");
+    const rpv=(x.rpv_basis?.selected_outcomes||[]).map((o)=>o.text+" ["+(o.direction||o.source_label||"") +"]");
+    const rpvSource=(x.rpv_basis?.sources||[]).map((o)=>o.specialty_name+" / "+o.group_code+" / версия "+o.revision);
+    return "<tr><td>"+(i+1)+"</td><td>"+esc(preventionProgramLevelLabels[x.prevention_level])+"<br>"+esc(preventionProgramContextLabels[x.context_code])+"</td><td>"+esc(groupLabel)+"</td><td>"+esc(x.target_group)+"<br>"+esc(x.support_need||"")+"</td><td><b>Основание:</b> "+esc(x.assessment_basis||"—")+"<br><b>Риски:</b> "+esc(x.risk_factors||"—")+"<br><b>Защита:</b> "+esc(x.protective_factors||"—")+"</td><td><b>"+esc(x.activity_title)+"</b><br>"+esc(x.activity_content||"")+"<br><b>Форма:</b> "+esc(x.activity_format||"—")+"</td><td>"+esc(x.responsible_roles||"—")+"<br>"+esc(x.partners||"")+"<br>"+esc(x.start_on||"—")+" — "+esc(x.end_on||"—")+"</td><td>"+esc(x.expected_result||"—")+"<br><b>Показатель:</b> "+esc(x.performance_indicator||"—")+"<br><b>Маршрут помощи:</b> "+esc(x.referral_or_safety_note||"—")+"</td><td>"+esc(rpv.join("; ")||"Не выбрано")+(rpvSource.length?"<br><small>Источник: "+esc(rpvSource.join("; "))+"</small>":"")+"</td></tr>";
+  }).join("");
+  body+="</tbody></table><p><b>Итого мероприятий:</b> "+items.length+"</p><p><i>В общую печатную выгрузку не включаются ФИО, идентификаторы обучающихся, диагнозы, индивидуальные результаты СПТ и иные персональные сведения. Список выбранных обучающихся хранится отдельно в защищённом контуре. Индивидуальные маршруты формируются в защищённых карточках.</i></p>";
   return wrapDocument(body);
 }
 
