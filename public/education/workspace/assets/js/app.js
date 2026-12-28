@@ -956,10 +956,11 @@ async function loadPreventionProgramRpvOptions() {
     const key=(dept?.code||"")+"|"+(g.specialty||"");
     if(!uniquePrograms.has(key))uniquePrograms.set(key,{group:g,department:dept,key});
   });
-  let loaded=0;
+  let savedPrograms=0,missingPrograms=0,variableCount=0,extraCount=0,invariantCount=0;
   for(const entry of uniquePrograms.values()) {
     if(!entry.department?.code||!entry.group.specialty)continue;
     const academicYear=String($("prevention-program-year").value||"2026-2027").replace(/[–—]/g,"-");
+    let program=null,revision=0,updatedAt=null;
     try {
       const {data,error}=await db.schema("public").rpc("okpt_rpv_get_program",{
         p_department_code:entry.department.code,
@@ -967,53 +968,70 @@ async function loadPreventionProgramRpvOptions() {
         p_academic_year:academicYear
       });
       if(error)throw error;
-      const program=data?.program_data;
-      if(!program)continue;
-      loaded++;
-      const source={
+      program=data?.program_data||null;
+      revision=Number(data?.revision)||0;
+      updatedAt=data?.updated_at||null;
+      if(program)savedPrograms++; else missingPrograms++;
+    } catch(error) {
+      missingPrograms++;
+      console.warn("RPV lookup failed",entry.group.code,error);
+    }
+    const source={
+      group_id:entry.group.id,group_code:entry.group.code,
+      department_code:entry.department.code,department_name:entry.department.name||"",
+      specialty_name:entry.group.specialty,academic_year:academicYear,
+      revision,saved_program:!!program,updated_at:updatedAt
+    };
+    preventionProgramRpvSources.push(source);
+
+    // Invariant target orientations are part of the base RPV and do not depend
+    // on whether a group-specific saved program record already exists.
+    INV_CO.forEach((row,index)=>{
+      const dir=DIRS.find((d)=>d.k===row[0]);
+      preventionProgramRpvOptions.push({
+        id:entry.group.id+"::inv::"+index,source_kind:"invariant_target",
+        source_code:"INV-"+String(index+1),source_label:"Инвариантный целевой ориентир",
         group_id:entry.group.id,group_code:entry.group.code,
-        department_code:entry.department.code,department_name:entry.department.name||"",
-        specialty_name:entry.group.specialty,academic_year:academicYear,
-        revision:Number(data.revision)||0
-      };
-      preventionProgramRpvSources.push(source);
-      INV_CO.forEach((row,index)=>{
-        const dir=DIRS.find((d)=>d.k===row[0]);
-        preventionProgramRpvOptions.push({
-          id:entry.group.id+"::inv::"+index,source_kind:"invariant_target",
-          source_code:"INV-"+String(index+1),source_label:"Инвариантный целевой ориентир",
-          group_id:entry.group.id,group_code:entry.group.code,
-          direction:dir?.n||row[0],text:row[1],invariant:true,revision:source.revision
-        });
+        direction:dir?.n||row[0],text:row[1],invariant:true,revision:0,
+        saved_program:!!program
       });
-      (program.vco||[]).filter((x)=>String(x.t||"").trim()).forEach((x,index)=>{
-        const dir=DIRS.find((d)=>d.k===x.d);
-        preventionProgramRpvOptions.push({
-          id:entry.group.id+"::vco::"+index,source_kind:"variable_target",
-          source_code:"ВЦО-"+String(index+1),source_label:"Вариативный целевой ориентир",
-          group_id:entry.group.id,group_code:entry.group.code,
-          direction:dir?.n||x.d||"",text:String(x.t).trim(),invariant:false,revision:source.revision
-        });
+      invariantCount++;
+    });
+
+    // Specialty-specific target orientations are loaded only from a saved RPV.
+    if(!program)continue;
+    (program.vco||[]).filter((x)=>String(x.t||"").trim()).forEach((x,index)=>{
+      const dir=DIRS.find((d)=>d.k===x.d);
+      preventionProgramRpvOptions.push({
+        id:entry.group.id+"::vco::"+index,source_kind:"variable_target",
+        source_code:"ВЦО-"+String(index+1),source_label:"Вариативный целевой ориентир",
+        group_id:entry.group.id,group_code:entry.group.code,
+        direction:dir?.n||x.d||"",text:String(x.t).trim(),invariant:false,revision
       });
-      EXTRA_MODS.filter((m)=>program.extras?.[m.k]?.on).forEach((m)=>{
-        const goal=String(program.extras?.[m.k]?.goal||m.goal||"").trim();
-        if(goal)preventionProgramRpvOptions.push({
+      variableCount++;
+    });
+    EXTRA_MODS.filter((m)=>program.extras?.[m.k]?.on).forEach((m)=>{
+      const goal=String(program.extras?.[m.k]?.goal||m.goal||"").trim();
+      if(goal) {
+        preventionProgramRpvOptions.push({
           id:entry.group.id+"::extra::"+m.k,source_kind:"additional_module_goal",
           source_code:m.k,source_label:"Цель дополнительного модуля",
           group_id:entry.group.id,group_code:entry.group.code,
-          direction:m.n,text:goal,invariant:false,revision:source.revision
+          direction:m.n,text:goal,invariant:false,revision
         });
-      });
-    } catch(error) {
-      console.warn("RPV lookup failed",entry.group.code,error);
-    }
+        extraCount++;
+      }
+    });
   }
   $("prevention-program-rpv-outcomes").innerHTML=preventionProgramRpvOptions.map((x)=>
     '<option value="'+esc(x.id)+'">'+esc(x.group_code+" · "+x.source_label+" · "+x.direction+" — "+x.text)+'</option>'
   ).join("");
-  $("prevention-program-rpv-status").textContent=loaded
-    ?"Загружено программ: "+loaded+" · доступно ориентиров/результатов: "+preventionProgramRpvOptions.length
-    :"Для выбранных специальностей рабочая программа воспитания пока не найдена. Проверь отделение, специальность и учебный год.";
+  const baseMessage="Инвариантных ориентиров: "+invariantCount+" · вариативных ориентиров: "+variableCount+" · целей дополнительных модулей: "+extraCount+".";
+  const coverageMessage=missingPrograms
+    ?" Для "+missingPrograms+" вариантов специальности сохранённая РПВ не найдена: доступны только инвариантные ориентиры."
+    :" Все выбранные варианты специальности имеют сохранённую РПВ.";
+  $("prevention-program-rpv-status").textContent=
+    "Программ с сохранённой индивидуальной частью: "+savedPrograms+". "+baseMessage+coverageMessage;
 }
 function applyPreventionProgramRpvOutcomes() {
   const selected=new Set(selectedMultiValues("prevention-program-rpv-outcomes"));
@@ -1356,7 +1374,7 @@ function renderPreventionProgramItems() {
       '<div class="prevention-program-item-detail"><b>Показатель эффективности</b>'+esc(item.performance_indicator||"Не указан")+'</div>'+
       '</div>'+
       (rpvText.length?'<p class="prevention-program-source"><b>Связь с РПВ:</b> '+esc(rpvText.join(" · "))+'</p>':"")+
-      (item.rpv_basis?.sources?.length?'<p class="prevention-program-source">Источник: '+esc(item.rpv_basis.sources.map((x)=>x.specialty_name+" / "+x.group_code+" / версия "+x.revision).join("; "))+'</p>':"")+
+      (item.rpv_basis?.sources?.length?'<p class="prevention-program-source">Источник: '+esc(item.rpv_basis.sources.map((x)=>x.specialty_name+" / "+x.group_code+" / "+(x.saved_program?"сохранённая РПВ, версия "+x.revision:"только инвариантный блок; РПВ специальности не сохранена")).join("; "))+'</p>':"")+
       (item.referral_or_safety_note?'<p><b>Маршрут помощи / безопасность:</b> '+esc(item.referral_or_safety_note)+'</p>':"")+
       routeControls+
       '<div class="prevention-program-item-actions">'+editButton+statusSelect+'</div></article>';
@@ -1613,7 +1631,7 @@ function buildPreventionProgramReport() {
     const targetGroups=(x.target_group_ids||[]).map((id)=>groups.find((g)=>g.id===id)?.code).filter(Boolean);
     const groupLabel=targetGroups.length?targetGroups.join(", "):(plan.scope_type==="group"?group:"Все группы уровня плана");
     const rpv=(x.rpv_basis?.selected_outcomes||[]).map((o)=>o.text+" ["+(o.direction||o.source_label||"") +"]");
-    const rpvSource=(x.rpv_basis?.sources||[]).map((o)=>o.specialty_name+" / "+o.group_code+" / версия "+o.revision);
+    const rpvSource=(x.rpv_basis?.sources||[]).map((o)=>o.specialty_name+" / "+o.group_code+" / "+(o.saved_program?"сохранённая РПВ, версия "+o.revision:"только инвариантный блок; РПВ специальности не сохранена"));
     return "<tr><td>"+(i+1)+"</td><td>"+esc(preventionProgramLevelLabels[x.prevention_level])+"<br>"+esc(preventionProgramContextLabels[x.context_code])+"</td><td>"+esc(groupLabel)+"</td><td>"+esc(x.target_group)+"<br>"+esc(x.support_need||"")+"</td><td><b>Основание:</b> "+esc(x.assessment_basis||"—")+"<br><b>Риски:</b> "+esc(x.risk_factors||"—")+"<br><b>Защита:</b> "+esc(x.protective_factors||"—")+"</td><td><b>"+esc(x.activity_title)+"</b><br>"+esc(x.activity_content||"")+"<br><b>Форма:</b> "+esc(x.activity_format||"—")+"</td><td>"+esc(x.responsible_roles||"—")+"<br>"+esc(x.partners||"")+"<br>"+esc(x.start_on||"—")+" — "+esc(x.end_on||"—")+"</td><td>"+esc(x.expected_result||"—")+"<br><b>Показатель:</b> "+esc(x.performance_indicator||"—")+"<br><b>Маршрут помощи:</b> "+esc(x.referral_or_safety_note||"—")+"</td><td>"+esc(rpv.join("; ")||"Не выбрано")+(rpvSource.length?"<br><small>Источник: "+esc(rpvSource.join("; "))+"</small>":"")+"</td></tr>";
   }).join("");
   body+="</tbody></table><p><b>Итого мероприятий:</b> "+items.length+"</p><p><i>В общую печатную выгрузку не включаются ФИО, идентификаторы обучающихся, диагнозы, индивидуальные результаты СПТ и иные персональные сведения. Список выбранных обучающихся хранится отдельно в защищённом контуре. Индивидуальные маршруты формируются в защищённых карточках.</i></p>";
