@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
+import { METHOD_SOURCES, METHOD_ROLE_CARDS, PREVENTION_ALGORITHMS, PREVENTION_GUARDRAILS } from "./data/prevention-sources.js";
 import { DIRS, INV_CO } from "../../../program-constructor/assets/js/data/core.js";
 import { EXTRA_MODS } from "../../../program-constructor/assets/js/data/okpt.js";
 
@@ -195,7 +196,7 @@ function setTab(tab) {
   renderTab();
 }
 function renderTab() {
-  if (!selectedGroup && !["admin"].includes(currentTab)) return;
+  if (!selectedGroup && !["admin","method-library"].includes(currentTab)) return;
   if (currentTab === "overview") renderOverview();
   if (currentTab === "students") renderStudents();
   if (currentTab === "passport") renderPassport();
@@ -204,8 +205,61 @@ function renderTab() {
   if (currentTab === "testing") renderTesting();
   if (currentTab === "routes") renderRoutes();
   if (currentTab === "prevention-plan") renderPreventionProgram();
+  if (currentTab === "method-library") renderMethodLibrary();
   if (currentTab === "reports") renderReports();
   if (currentTab === "admin") renderAdmin();
+}
+
+
+function methodTextMatches(item, query) {
+  if (!query) return true;
+  return JSON.stringify(item).toLocaleLowerCase("ru").includes(query);
+}
+
+function renderMethodLibrary() {
+  const query = ($("method-search")?.value || "").trim().toLocaleLowerCase("ru");
+  const role = profileRole();
+  const roleCards = [...METHOD_ROLE_CARDS].sort((a,b) => Number(b.role === role) - Number(a.role === role));
+  const visibleRoles = roleCards.filter((item) => methodTextMatches(item, query));
+  const visibleSources = METHOD_SOURCES.filter((item) => methodTextMatches(item, query));
+  const visibleAlgorithms = PREVENTION_ALGORITHMS.filter((item) => methodTextMatches(item, query));
+  const visibleGuardrails = PREVENTION_GUARDRAILS.filter((item) => methodTextMatches(item, query));
+
+  $("method-role-cards").innerHTML = visibleRoles.map((item) =>
+    '<article class="method-card '+(item.role===role?'method-current-role':'')+'">'+
+      '<div class="method-card-heading"><h4>'+esc(item.title)+'</h4>'+(item.role===role?'<span class="pill">Ваша роль</span>':'')+'</div>'+
+      '<p class="muted">'+esc(item.focus)+'</p>'+
+      '<ul>'+item.actions.map((line)=>'<li>'+esc(line)+'</li>').join("")+'</ul>'+
+      '<p class="method-guard"><b>Ограничение:</b> '+esc(item.guard)+'</p>'+
+    '</article>'
+  ).join("") || '<div class="empty">По запросу не найдено рекомендаций для ролей.</div>';
+
+  $("method-source-cards").innerHTML = visibleSources.map((item) =>
+    '<article class="method-card">'+
+      '<div class="method-card-heading"><h4>'+esc(item.title)+'</h4><span class="method-tag">'+esc(item.type)+'</span></div>'+
+      '<p class="muted">'+esc(item.channel)+'</p><p>'+esc(item.summary)+'</p>'+
+      '<p><b>Применение в ОКПТ:</b> '+esc(item.use)+'</p>'+
+      '<a class="method-link" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Открыть источник ↗</a>'+
+    '</article>'
+  ).join("") || '<div class="empty">По запросу не найдено источников.</div>';
+
+  $("method-algorithm-cards").innerHTML = visibleAlgorithms.map((item) =>
+    '<details class="method-algorithm"><summary>'+esc(item.title)+'</summary>'+
+      '<div class="method-algorithm-body">'+
+        '<p><b>Сигнал:</b> '+esc(item.signal)+'</p>'+
+        '<p><b>Первый шаг:</b> '+esc(item.first)+'</p>'+
+        '<p><b>Маршрут:</b> '+esc(item.route)+'</p>'+
+        '<p class="method-guard"><b>Не допускается:</b> '+esc(item.avoid)+'</p>'+
+      '</div></details>'
+  ).join("") || '<div class="empty">По запросу алгоритмы не найдены.</div>';
+
+  $("method-guardrails").innerHTML = visibleGuardrails.map((item) =>
+    '<li>'+esc(item)+'</li>'
+  ).join("") || '<li>По запросу правила не найдены.</li>';
+
+  $("method-results-caption").textContent =
+    'Источников: '+visibleSources.length+' · ролевых карточек: '+visibleRoles.length+
+    ' · алгоритмов: '+visibleAlgorithms.length+' · правил: '+visibleGuardrails.length;
 }
 
 async function loadProfile() {
