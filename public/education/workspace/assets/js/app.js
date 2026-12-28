@@ -174,6 +174,7 @@ function canManageGlobalPreventionProgram(r) { return ["admin","deputy_director_
 function canEditPreventionProgramPlanUI(plan) {
   if(!plan)return true;
   const role=profileRole();
+  if(plan.status==="approved" && !["admin","deputy_director_education"].includes(role))return false;
   if(canManageGlobalPreventionProgram(role))return true;
   if(["department_head","department_curator"].includes(role))return plan.scope_type!=="college" && profile.department_id===plan.department_id;
   if(role==="class_leader")return plan.scope_type==="group" && groups.some((g)=>g.id===plan.group_id);
