@@ -97,7 +97,7 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
     <div class="field"><label for="event-place">Место проведения</label><input id="event-place" placeholder="Аудитория, колледж, внешняя площадка"></div>
     <div class="field"><label for="event-format">Форма проведения</label><select id="event-format"><option>Очная</option><option>Дистанционная</option><option>Смешанная</option><option>Выездная</option></select></div>
     <div class="field full"><label for="event-participants">Кто участвует</label><select id="event-participants"><option value="leader">Классный руководитель</option><option value="leader_group">Классный руководитель и вся учебная группа</option><option value="leader_selected">Классный руководитель и отдельные обучающиеся</option><option value="selected">Отдельные обучающиеся</option></select></div>
-    <div class="field full hidden" id="event-students-wrap"><label for="event-students">Выбери отдельных участников из демо-списка</label><select id="event-students" multiple size="7"></select><div class="muted">ФИО помечены «ДЕМО» и сгенерированы для показа. В общей базе сохраняются только синтетические идентификаторы.</div></div>
+    <div class="field full hidden" id="event-students-wrap"><label for="event-students">Выбери отдельных участников из обезличенного списка</label><select id="event-students" multiple size="7"></select><div class="muted">ФИО помечены «ДЕМО» и сгенерированы для показа. В общей базе сохраняются только синтетические идентификаторы.</div></div>
     <div class="field full"><label for="event-goal">Цель / задачи</label><textarea id="event-goal" placeholder="Для чего проводится мероприятие, какие задачи решает"></textarea></div>
     <div class="field full"><label for="event-result">Ожидаемый результат / итог</label><textarea id="event-result" placeholder="Планируемый результат или вывод по итогам"></textarea></div>
    </div>
@@ -201,14 +201,14 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
     <li>Открой <b>«План · 14 глав»</b>.</li>
     <li>Перемещайся кнопками <b>«Назад»</b> и <b>«Далее»</b> или выбери нужную главу из списка.</li>
     <li>Заполняй текстовые поля. Черновик сохраняется автоматически при вводе; кнопка <b>«Сохранить главу»</b> фиксирует текущую главу дополнительно.</li>
-    <li>Глава 11 содержит агрегированные показатели и отдельный пример именных приложений на вымышленных данных. Глава 14 показывает сгенерированный демо-список группы.</li>
+    <li>Глава 11 содержит реальные агрегированные показатели. Именные приложения доступны только в закрытом кабинете. Глава 14 в публичном просмотре показывает обезличенный список группы.</li>
    </ol><button class="small" data-help-go="plan" data-help-role="teacher">Открыть план</button></details>
    <details><summary>3. Добавление записей и мероприятий прямо в главу плана</summary><ol>
     <li>Открой нужную главу. В главах для планирования мероприятий и работы доступны блок <b>«Записи и мероприятия этой главы»</b> и кнопка <b>«Добавить запись / мероприятие»</b>.</li>
     <li>Выбери тип: мероприятие, рабочая запись или контрольная точка; укажи направление и название.</li>
     <li>Заполни дату, время, место и форму проведения. Дата обязательна.</li>
     <li>В поле <b>«Кто участвует»</b> выбери классного руководителя, всю группу, классного руководителя с отдельными обучающимися или только отдельных обучающихся. Для выборочного состава можно отметить людей в тестовом списке группы.</li>
-    <li>При выборе отдельных обучающихся появится список с вымышленными ФИО, помеченными «ДЕМО». Выбери участников мышью с Ctrl или Shift.</li>
+    <li>При выборе отдельных обучающихся появится список нейтральных идентификаторов «Обучающийся №…» без ФИО. Выбери участников мышью с Ctrl или Shift.</li>
     <li>Добавь цель / содержание и ожидаемый или фактический результат, затем нажми <b>«Добавить в план»</b>.</li>
     <li>Существующую запись можно изменить или удалить кнопками в её карточке.</li>
    </ol><div class="notice">Одна запись связана с конкретной группой и главой. Она включается в экспорт плана, календарь и отчёт — повторно создавать её в другом разделе не нужно.</div><button class="small" data-help-go="plan" data-help-role="teacher">Перейти к записям плана</button></details>
@@ -246,7 +246,7 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
    <details><summary>8. Важные ограничения открытой демонстрации</summary><ul>
     <li>Переключение ролей доступно всем посетителям и не подтверждает личность сотрудника.</li>
     <li>Планы и мероприятия сохраняются в общей демо-базе Supabase. Доступ открыт всем посетителям портала и не является разграниченным доступом сотрудников.</li>
-    <li>В списках группы и в именных приложениях отображаются только вымышленные демо-записи с префиксом «ДЕМО». Они не связаны с реальными студентами.</li>
+    <li>В публичных списках используются только обезличенные идентификаторы без ФИО. Реальные списки и индивидуальные социальные отметки доступны сотрудникам в закрытом кабинете.</li>
    </ul></details>
   </div>
   <div class="help-dialog-foot"><span class="muted">Подсказка: инструкцию можно открыть в любой момент кнопкой «? Инструкция» в шапке кабинета.</span><button id="close-help-bottom" class="alt">Понятно, закрыть</button></div>
@@ -949,7 +949,7 @@ function renderChapter(){
    html+=rpvCompetencyMatrixHtml(basis,'screen');
   }
  }
- if(chapterIndex===9)html+=demoAssetHtml(g)+'<div class="notice">Актив и распределение ролей показаны на вымышленных демо-записях.</div>';
+ if(chapterIndex===9)html+=demoAssetHtml(g)+'<div class="notice">Именной состав актива скрыт в публичной версии; реальные назначения доступны в закрытом кабинете.</div>';
  if(chapterIndex===10)html+=passportHtml(g,true)+demoSocialAppendixHtml(g);
  if(chapterIndex===13)html+=demoRosterHtml(g);
  if(chapterIndex===12)html+='<div class="notice">Мероприятия и записи, внесённые в другие главы, автоматически включаются в календарь и итоговый отчёт.</div>';
@@ -967,7 +967,7 @@ function renderChapter(){
   }
   html+='</div>';
  }
- if(chapterIndex===10)html+='<div class="notice">Сводные показатели выше получены из Supabase. Именные демо-приложения ниже полностью вымышлены и не являются расшифровкой реальных показателей.</div>';
+ if(chapterIndex===10)html+='<div class="notice">Сводные показатели выше получены из Supabase. Именные приложения не раскрываются в публичной версии и доступны сотрудникам в закрытом кабинете.</div>';
  if(chapterIndex===13)html+='<div class="notice">Демо-список не является официальным реестром и не может использоваться для служебной отчётности.</div>';
  $('chapter-content').innerHTML=html;
  $('chapter-content').querySelectorAll('[data-plan-field]').forEach(el=>el.addEventListener('input',()=>{const field=el.dataset.planField;const d=groupData();d.plan=d.plan||{};d.plan[chapterIndex]=d.plan[chapterIndex]||{};d.plan[chapterIndex][field]=el.value;persistWorkspace();}));
