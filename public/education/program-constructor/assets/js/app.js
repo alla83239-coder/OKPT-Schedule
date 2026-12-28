@@ -411,7 +411,7 @@ function step7(){
  </div></div>
  <div class="card"><header><h4>Методическое покрытие профилактики</h4><span class="cnt">${methodCoverage.filter(x=>x.ok).length}/${methodCoverage.length}</span></header><div class="pad">
   <p style="font-size:12px;color:var(--mut);margin:0 0 10px">Подсказка для эксперта: отметки показывают только наличие тематических мероприятий в календарном плане. Они не оценивают качество сопровождения и не являются условием утверждения РПВ.</p>
-  <div class="checklist">${methodCoverage.map(x=>\`<div class="ci">${x.ok?ic('check','icok'):ic('warn','icerr')}<div><b>${x.label}</b><p>${x.ok?'Тема представлена в календарном плане.':'Рекомендуется проверить, требуется ли мероприятие для данного колледжа, отделения или группы.'}</p></div></div>\`).join('')}</div>
+  <div class="checklist">${methodCoverage.map(x=>`<div class="ci">${x.ok?ic('check','icok'):ic('warn','icerr')}<div><b>${x.label}</b><p>${x.ok?'Тема представлена в календарном плане.':'Рекомендуется проверить, требуется ли мероприятие для данного колледжа, отделения или группы.'}</p></div></div>`).join('')}</div>
  </div></div>
  <div class="card"><header><h4>Матрица: направления воспитания × модули (по календарному плану)</h4></header><div class="pad">
   <table class="matrix"><tr><th></th>${MODULES.concat(EXTRA_MODS).map(m=>`<th title="${m.n}">${m.n.split('«')[1]?m.n.split('«')[1].replace('»','').slice(0,8):m.n.slice(0,8)}</th>`).join('')}</tr>
