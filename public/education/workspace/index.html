@@ -172,6 +172,7 @@
         <button data-tab="testing" id="testing-tab" class="hidden">СПТ / МБОС</button>
         <button data-tab="routes" id="routes-tab" class="hidden">Маршруты профилактики</button>
         <button data-tab="prevention-plan" id="prevention-program-tab" class="hidden">Конструктор плана профилактики</button>
+        <button data-tab="method-library">Методическая библиотека</button>
         <button data-tab="reports">Отчёты</button>
         <button data-tab="admin" id="admin-tab" class="hidden">Своды администратора</button>
       </nav>
@@ -423,6 +424,36 @@
             <div id="prevention-program-items" class="case-list"></div>
           </div>
         </section>
+      </section>
+
+      <section id="tab-method-library" class="tab-panel">
+        <div class="section-title">
+          <div><span class="eyebrow dark">Методическая поддержка ОКПТ</span><h3>Библиотека профилактики и сопровождения</h3>
+            <p class="muted">Материалы трёх профильных каналов, рекомендации по ролям и алгоритмы сопровождения. Используй их как методические ориентиры с проверкой применимости к СПО и локальным документам колледжа.</p></div>
+          <span class="pill">Общий методический доступ</span>
+        </div>
+        <div class="notice"><b>Важно.</b> Материал Telegram-канала или методическая программа не заменяет нормативный акт, клиническую рекомендацию или решение уполномоченного специалиста. Жизненная ситуация не доказывает склонность к девиантному поведению. Не ставь диагнозы, не создавай случаи автоматически и учитывай различия между несовершеннолетними и совершеннолетними студентами.</div>
+        <div class="panel method-search-panel">
+          <label for="method-search">Поиск по источникам, ролям и алгоритмам</label>
+          <input id="method-search" type="search" placeholder="Например: кибербуллинг, тревога, медиация, профориентация">
+          <p id="method-results-caption" class="muted">Загрузка методических материалов…</p>
+        </div>
+        <div class="panel">
+          <div class="section-title"><div><h4>Рекомендации по ролям</h4><p class="muted">Ваша роль выделяется первой. Остальные карточки доступны для междисциплинарной координации.</p></div></div>
+          <div id="method-role-cards" class="method-grid"></div>
+        </div>
+        <div class="panel">
+          <div class="section-title"><div><h4>Источники и методические программы</h4><p class="muted">Переходи к оригинальным каналам и материалам, проверяй дату публикации и актуальность.</p></div></div>
+          <div id="method-source-cards" class="method-grid"></div>
+        </div>
+        <div class="panel">
+          <div class="section-title"><div><h4>Алгоритмы по жизненным ситуациям</h4><p class="muted">Сигнал → первый безопасный шаг → профильная помощь → контроль результата.</p></div></div>
+          <div id="method-algorithm-cards" class="method-algorithm-list"></div>
+        </div>
+        <div class="panel">
+          <h4>Общие правила безопасности и прав человека</h4>
+          <ul id="method-guardrails" class="method-guardrails"></ul>
+        </div>
       </section>
 
       <section id="tab-reports" class="tab-panel">
