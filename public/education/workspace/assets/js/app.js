@@ -975,9 +975,11 @@ function renderPreventionProgramPlans() {
   const plan=preventionProgramPlans.find((p)=>p.id===selected);
   show("prevention-program-builder",!!plan);
   $("download-prevention-program").disabled=!plan;
+  $("print-prevention-program").disabled=!plan;
   if(plan) {
     fillPreventionProgramPlanForm(plan);
-    $("prevention-program-summary").textContent=preventionProgramScopeLabels[plan.scope_type]+" · "+plan.academic_year+" · мероприятий: "+preventionProgramItems.length;
+    const levels=preventionProgramItems.reduce((acc,item)=>{acc[item.prevention_level]=(acc[item.prevention_level]||0)+1;return acc;},{});
+    $("prevention-program-summary").textContent=preventionProgramScopeLabels[plan.scope_type]+" · "+plan.academic_year+" · всего мероприятий: "+preventionProgramItems.length+" · общая: "+(levels.universal||0)+" · адресная: "+(levels.selective||0)+" · индивидуально-ориентированная: "+(levels.indicated||0);
   } else {
     $("prevention-program-summary").textContent="Создай новый план, чтобы добавлять и редактировать мероприятия.";
     if(!$("prevention-program-plan-id").value) populatePreventionProgramSelects();
@@ -1220,7 +1222,7 @@ function buildPreventionProgramReport() {
   body+="<p><b>Уровень:</b> "+esc(scope)+"<br><b>Координатор:</b> "+esc(plan.coordinator||"—")+"<br><b>Статус:</b> "+esc(preventionProgramStatusLabels[plan.status]||plan.status)+"</p>";
   body+="<h2>Цель</h2><p>"+esc(plan.goal)+"</p><h2>Задачи</h2><p>"+esc((plan.tasks||"").replace(/\n/g,"<br>"))+"</p><h2>Нормативная и методическая основа</h2><p>"+esc(plan.legal_basis||"—")+"</p>";
   body+="<h2>Мероприятия плана</h2><table><thead><tr><th>№</th><th>Уровень / ситуация</th><th>Целевая аудитория и потребность</th><th>Основание, риски и защита</th><th>Мероприятие и содержание</th><th>Ответственные, партнёры, сроки</th><th>Результат и показатели</th></tr></thead><tbody>";
-  body+=items.map((x,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(preventionProgramLevelLabels[x.prevention_level])+"<br>"+esc(preventionProgramContextLabels[x.context_code])+"<br><b>Риски:</b> "+esc(x.risk_factors||"—")+"<br><b>Защита:</b> "+esc(x.protective_factors||"—")+"</td><td>"+esc(x.target_group)+"<br>"+esc(x.support_need||"")+"</td><td><b>Основание:</b> "+esc(x.assessment_basis||"—")+"<br><b>Риски:</b> "+esc(x.risk_factors||"—")+"<br><b>Защита:</b> "+esc(x.protective_factors||"—")+"</td><td><b>"+esc(x.activity_title)+"</b><br>"+esc(x.activity_content||"")+"<br><b>Форма:</b> "+esc(x.activity_format||"—")+"</td><td>"+esc(x.responsible_roles||"—")+"<br>"+esc(x.partners||"")+"<br>"+esc(x.start_on||"—")+" — "+esc(x.end_on||"—")+"</td><td>"+esc(x.expected_result||"—")+"<br><b>Показатель:</b> "+esc(x.performance_indicator||"—")+"<br><b>Маршрут помощи:</b> "+esc(x.referral_or_safety_note||"—")+"</td></tr>").join("");
+  body+=items.map((x,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(preventionProgramLevelLabels[x.prevention_level])+"<br>"+esc(preventionProgramContextLabels[x.context_code])+"</td><td>"+esc(x.target_group)+"<br>"+esc(x.support_need||"")+"</td><td><b>Основание:</b> "+esc(x.assessment_basis||"—")+"<br><b>Риски:</b> "+esc(x.risk_factors||"—")+"<br><b>Защита:</b> "+esc(x.protective_factors||"—")+"</td><td><b>"+esc(x.activity_title)+"</b><br>"+esc(x.activity_content||"")+"<br><b>Форма:</b> "+esc(x.activity_format||"—")+"</td><td>"+esc(x.responsible_roles||"—")+"<br>"+esc(x.partners||"")+"<br>"+esc(x.start_on||"—")+" — "+esc(x.end_on||"—")+"</td><td>"+esc(x.expected_result||"—")+"<br><b>Показатель:</b> "+esc(x.performance_indicator||"—")+"<br><b>Маршрут помощи:</b> "+esc(x.referral_or_safety_note||"—")+"</td></tr>").join("");
   body+="</tbody></table><p><b>Итого мероприятий:</b> "+items.length+"</p><p><i>В общий план не включаются ФИО, диагнозы, индивидуальные результаты СПТ и иные персональные сведения. Индивидуальное сопровождение ведётся в защищённых карточках.</i></p>";
   return wrapDocument(body);
 }
@@ -1253,6 +1255,10 @@ function bindPreventionProgramHandlers() {
     const edit=e.target.closest("[data-edit-prevention-program-item]");
     if(edit)editPreventionProgramItem(edit.dataset.editPreventionProgramItem);
     else updatePreventionProgramItemStatus(e);
+  });
+  $("print-prevention-program").addEventListener("click",()=>{
+    if(!selectedPreventionProgramPlanId)return;
+    printHtml(buildPreventionProgramReport());
   });
   $("download-prevention-program").addEventListener("click",()=>{
     if(!selectedPreventionProgramPlanId)return;
