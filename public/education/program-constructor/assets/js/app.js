@@ -1,5 +1,5 @@
 import { DIRS, dirOf, OKS, GOAL, TASKS, INV_CO } from './data/core.js';
-import { ORG_FULL, ORG_SHORT, SPECS, TRADS_BANK, UNITS_BANK, COLLS_BANK, SPORTS_BANK, PARTNERS_BANK, MODULES, EXTRA_MODS, LOCALACTS_BANK, INCENTIVES_BANK, STAFF_ROLES, NORMATIV } from './data/okpt.js';
+import { ORG_FULL, ORG_SHORT, SPECS, TRADS_BANK, UNITS_BANK, COLLS_BANK, SPORTS_BANK, PARTNERS_BANK, MODULES, EXTRA_MODS, LOCALACTS_BANK, INCENTIVES_BANK, STAFF_ROLES, NORMATIV, METHOD_GUIDANCE } from './data/okpt.js';
 import { VARCO_BANK, PLAN_BANK } from './data/plans.js';
 import { LSKEY, STEPS, defaultState, demoState, substSpecIn } from './state.js';
 import { buildDocumentBody } from './document.js';
@@ -323,6 +323,11 @@ function step5(){
  <div class="card"><header><h4>3.2 Нормативно-методическое обеспечение</h4></header><div class="pad">
   <details class="acc"><summary>${ic('lock')} Нормативные правовые документы <span class="tag" style="margin-left:auto;font-size:10px;color:var(--golddk)">включаются автоматически</span><span class="arr">${ic('arr')}</span></summary>
    <div class="acc-b"><ol style="font-size:12.5px;margin:0 0 0 20px;line-height:1.55">${NORMATIV.map(n=>`<li style="margin-bottom:4px">${n};</li>`).join('')}</ol></div></details>
+  <details class="acc"><summary>Методические письма и рекомендации <span class="tag" style="margin-left:auto">справочно · не НПА</span><span class="arr">${ic('arr')}</span></summary>
+   <div class="acc-b">
+    <p style="font-size:12px;color:var(--mut);margin:0 0 10px">Эти документы помогают разрабатывать локальные процедуры, но не заменяют нормативные правовые акты. Проверьте адресата и возрастную аудиторию перед применением в СПО.</p>
+    <ul style="font-size:12.5px;line-height:1.55;padding-left:20px">${METHOD_GUIDANCE.map(d=>`<li style="margin:0 0 10px"><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a><br><span>${esc(d.scope)}</span><br><b>Применимость:</b> ${esc(d.note)}</li>`).join('')}</ul>
+   </div></details>
   <div class="subh">Локальные нормативные акты организации</div>
   <div class="chips">${LOCALACTS_BANK.map((a,i)=>`<button class="chip ${o.la[i]?'on':''}" data-la="${i}">${esc(a)}</button>`).join('')}</div>
  </div></div>
