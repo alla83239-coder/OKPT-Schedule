@@ -26,8 +26,75 @@
         <input id="password" type="password" autocomplete="current-password" required>
         <button class="btn primary full" type="submit">Войти в кабинет</button>
       </form>
+      <div class="auth-actions">
+        <button id="forgot-password" type="button" class="btn ghost full">Не помню пароль — отправить ссылку для сброса</button>
+        <button id="open-demo" type="button" class="btn secondary full">Открыть демонстрационный доступ</button>
+      </div>
       <div id="auth-message" class="notice hidden" role="status"></div>
       <p class="footnote">Доступ к сведениям определяется назначенной ролью и группами сотрудника. Персональные данные не передаются в открытую демонстрацию.</p>
+    </section>
+
+    <section id="password-recovery-view" class="auth-card hidden">
+      <div class="auth-icon">ОК</div>
+      <h2>Новый пароль</h2>
+      <p class="muted">Укажи новый пароль для своей подтверждённой учётной записи.</p>
+      <form id="password-recovery-form">
+        <label for="new-password">Новый пароль</label>
+        <input id="new-password" type="password" minlength="10" autocomplete="new-password" required>
+        <label for="confirm-password">Повтори пароль</label>
+        <input id="confirm-password" type="password" minlength="10" autocomplete="new-password" required>
+        <button type="submit" class="btn primary full">Сохранить новый пароль</button>
+      </form>
+      <div id="recovery-message" class="notice hidden" role="status"></div>
+    </section>
+
+    <section id="demo-view" class="hidden">
+      <div class="section-title">
+        <div><span class="eyebrow dark">Только учебные данные</span><h2>Демонстрационный кабинет ОКПТ</h2>
+          <p class="muted">Все названия групп, числовые показатели и примеры маршрутов ниже вымышлены. Записи остаются только в текущем окне браузера и не попадают в рабочую базу.</p></div>
+        <button id="demo-exit" class="btn ghost">Вернуться ко входу</button>
+      </div>
+      <div class="notice">Демонстрационный режим не открывает реальные списки обучающихся, социальные категории и индивидуальные профилактические карточки.</div>
+      <nav class="tabs" id="demo-tabs">
+        <button type="button" data-demo-tab="testing" class="active">СПТ и МБОС</button>
+        <button type="button" data-demo-tab="route">Маршрут профилактики</button>
+      </nav>
+      <section id="demo-tab-testing" class="demo-panel active">
+        <div class="panel">
+          <div class="section-title"><div><h3>Результаты тестирования группы</h3><p class="muted">Пример агрегированного ввода по СПТ и мониторингу безопасности образовательной среды.</p></div><span class="pill">Демо-данные</span></div>
+          <div id="demo-session-list" class="case-list"></div>
+        </div>
+        <div class="panel">
+          <h4>Добавить демонстрационную запись</h4>
+          <form id="demo-test-form" class="form-grid">
+            <div><label for="demo-test-kind">Вид обследования</label><select id="demo-test-kind"><option value="spt">СПТ</option><option value="mbos">МБОС</option></select></div>
+            <div><label for="demo-test-period">Период</label><input id="demo-test-period" value="Весна 2027" required></div>
+            <div><label for="demo-test-date">Дата</label><input id="demo-test-date" type="date" required></div>
+            <div><label for="demo-test-group">Учебная группа</label><input id="demo-test-group" value="ДЕМО-1" required></div>
+            <div><label for="demo-test-total">Подлежало тестированию</label><input id="demo-test-total" type="number" min="0" value="24" required></div>
+            <div><label for="demo-test-count">Прошли тестирование</label><input id="demo-test-count" type="number" min="0" value="22" required></div>
+            <div class="full"><label for="demo-test-note">Обобщённый результат</label><textarea id="demo-test-note" rows="2" placeholder="Только агрегированная информация"></textarea></div>
+            <div class="full"><button type="submit" class="btn primary">Добавить в демо-список</button></div>
+          </form>
+        </div>
+      </section>
+      <section id="demo-tab-route" class="demo-panel hidden">
+        <div class="panel">
+          <div class="section-title"><div><h3>Маршрут профилактической работы</h3><p class="muted">Пример этапов, ответственных, сроков и ожидаемых результатов.</p></div><span class="pill">Без ФИО</span></div>
+          <div id="demo-route-list" class="route-steps-list"></div>
+        </div>
+        <div class="panel">
+          <h4>Добавить этап в демонстрационный маршрут</h4>
+          <form id="demo-route-step-form" class="form-grid">
+            <div><label for="demo-route-stage">Этап</label><input id="demo-route-stage" required placeholder="Например, мониторинг динамики"></div>
+            <div><label for="demo-route-deadline">Срок</label><input id="demo-route-deadline" type="date"></div>
+            <div class="full"><label for="demo-route-action">Действие</label><input id="demo-route-action" required placeholder="Что необходимо организовать"></div>
+            <div><label for="demo-route-owner">Ответственный</label><input id="demo-route-owner" placeholder="Роль специалиста"></div>
+            <div><label for="demo-route-result">Ожидаемый результат</label><input id="demo-route-result"></div>
+            <div class="full"><button type="submit" class="btn primary">Добавить этап</button></div>
+          </form>
+        </div>
+      </section>
     </section>
 
     <section id="access-view" class="panel hidden">
@@ -48,6 +115,8 @@
         <button data-tab="passport">Социальный паспорт</button>
         <button data-tab="plan">План группы</button>
         <button data-tab="prevention">Профилактическая работа</button>
+        <button data-tab="testing" id="testing-tab" class="hidden">СПТ / МБОС</button>
+        <button data-tab="routes" id="routes-tab" class="hidden">Маршруты профилактики</button>
         <button data-tab="reports">Отчёты</button>
         <button data-tab="admin" id="admin-tab" class="hidden">Своды администратора</button>
       </nav>
@@ -128,6 +197,51 @@
         <div id="prevention-cases" class="case-list"></div>
       </section>
 
+      <section id="tab-testing" class="tab-panel">
+        <div class="section-title"><div><h3>СПТ и мониторинг безопасности образовательной среды</h3>
+          <p class="muted">Ввод результатов обследований на уровне учебной группы: охват, период, обобщённые показатели и уровни по выбранным индикаторам.</p></div><span class="pill">Защищённый модуль</span></div>
+        <div class="notice">В этом разделе фиксируются только сводные показатели группы. Не загружай индивидуальные ответы, сырые протоколы или персональные диагностические профили.</div>
+        <div id="testing-summary" class="stats-grid"></div>
+        <div id="test-session-form-wrap" class="panel hidden">
+          <h4>Добавить результаты обследования</h4>
+          <form id="test-session-form" class="form-grid">
+            <div><label for="test-kind">Вид обследования</label><select id="test-kind"><option value="spt">Социально-психологическое тестирование (СПТ)</option><option value="mbos">Мониторинг безопасности образовательной среды (МБОС)</option></select></div>
+            <div><label for="test-period">Учебный период / волна</label><input id="test-period" required placeholder="Например, 2026–2027 · осень"></div>
+            <div><label for="test-date">Дата проведения / обработки</label><input id="test-date" type="date" required></div>
+            <div><label for="test-eligible">Подлежало обследованию</label><input id="test-eligible" type="number" min="0" value="0" required></div>
+            <div><label for="test-participants">Приняли участие</label><input id="test-participants" type="number" min="0" value="0" required></div>
+            <div class="full"><label for="test-general-result">Обобщённый вывод по группе</label><textarea id="test-general-result" rows="3" placeholder="Только агрегированная интерпретация без указания ФИО"></textarea></div>
+            <div><label for="test-source">Источник / протокол</label><input id="test-source" placeholder="Название документа или номер протокола"></div>
+            <div><label for="test-notes">Примечание</label><input id="test-notes" placeholder="При необходимости"></div>
+            <div class="full"><button type="submit" class="btn primary">Сохранить результаты обследования</button></div>
+          </form>
+        </div>
+        <div id="test-sessions" class="case-list"></div>
+      </section>
+
+      <section id="tab-routes" class="tab-panel">
+        <div class="section-title"><div><h3>Разработка маршрута профилактической работы</h3>
+          <p class="muted">Последовательный план сопровождения, привязанный к защищённому профилактическому случаю.</p></div><span class="pill">Индивидуальный доступ</span></div>
+        <div class="notice">Маршруты доступны социальному педагогу, педагогу-психологу и классному руководителю в пределах назначенной группы. Администратор видит только агрегированные показатели профилактики.</div>
+        <div id="route-form-wrap" class="panel hidden">
+          <h4>Сформировать маршрут</h4>
+          <form id="prevention-route-form">
+            <div class="form-grid">
+              <div><label for="route-case">Профилактический случай</label><select id="route-case" required></select></div>
+              <div><label for="route-title">Название маршрута</label><input id="route-title" required placeholder="Индивидуальный маршрут сопровождения"></div>
+              <div class="full"><label for="route-target">Цель и ожидаемое изменение</label><textarea id="route-target" rows="2" required></textarea></div>
+              <div class="full"><label for="route-basis">Основание и исходная ситуация</label><textarea id="route-basis" rows="2"></textarea></div>
+              <div><label for="route-start">Дата начала</label><input id="route-start" type="date" required></div>
+              <div><label for="route-review">Дата пересмотра</label><input id="route-review" type="date"></div>
+            </div>
+            <div class="section-title route-editor-heading"><div><h4>Этапы маршрута</h4><p class="muted">Для каждого этапа укажи действие, ответственного, срок и ожидаемый результат.</p></div><button id="add-route-step" type="button" class="btn secondary">Добавить этап</button></div>
+            <div id="route-step-rows" class="route-step-editor"></div>
+            <div class="toolbar"><button type="submit" class="btn primary">Сохранить маршрут</button></div>
+          </form>
+        </div>
+        <div id="routes-list" class="case-list"></div>
+      </section>
+
       <section id="tab-reports" class="tab-panel">
         <div class="section-title"><div><h3>Отчётность классного руководителя</h3><p class="muted">Отчёт формируется на основе плана, мероприятий, списка группы и социального паспорта.</p></div></div>
         <div class="panel report-options">
@@ -145,6 +259,7 @@
         <div id="admin-kpis" class="stats-grid"></div>
         <div id="admin-category-chart" class="panel"></div>
         <div id="admin-prevention" class="panel"></div>
+        <div id="admin-testing-summary" class="panel"></div>
         <div id="admin-groups" class="panel"></div>
         <div class="panel">
           <div class="section-title"><div><h3>Доступ сотрудников</h3><p class="muted">Приглашения отправляются на рабочую почту. Права берутся из утверждённой карточки сотрудника.</p></div></div>
