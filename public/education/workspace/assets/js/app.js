@@ -1158,8 +1158,7 @@ async function savePreventionProgramItem(event) {
     if(result.error)throw result.error;
     resetPreventionProgramItemForm();
     await loadPreventionProgramItems();
-    renderPreventionProgramItems();
-    $("prevention-program-summary").textContent="Мероприятий в плане: "+preventionProgramItems.length;
+    renderPreventionProgramPlans();
     setMessage("app-message",id?"Мероприятие обновлено.":"Мероприятие добавлено в план.");
   } catch(error) {
     setMessage("app-message",error.message||"Не удалось сохранить мероприятие.",true);
