@@ -160,7 +160,7 @@ class LocalDatabase {
     this.storage=storage;
     this.remote=remote;
     this.persistQueue=Promise.resolve();
-    this.localProfile={id:"windows-local-user",full_name:"Локальный пользователь Windows",role:"admin",department_id:null,is_active:true};
+    this.localProfile={id:"windows-local-user",full_name:"Локальный администратор Windows",role:"admin",department_id:null,is_active:true};
     this.auth={
       getUser:async()=>({data:{user:{id:this.localProfile.id,email:null}},error:null}),
       getSession:async()=>({data:{session:{user:{id:this.localProfile.id},access_token:"local-desktop-session"}},error:null}),
