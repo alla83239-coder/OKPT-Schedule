@@ -94,3 +94,30 @@
 .method-guardrails{padding-left:20px;line-height:1.6}
 .method-guardrails li{margin:7px 0}
 @media(max-width:760px){.method-grid{grid-template-columns:1fr}.method-card-heading{flex-direction:column}}
+
+
+/* Monthly preventive communication hours and reporting */
+.prevention-hour-card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px}
+.prevention-hour-card+.prevention-hour-card{margin-top:11px}
+.prevention-hour-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.prevention-hour-header h4{margin:4px 0;color:var(--navy);font-size:14px}
+.prevention-hour-meta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.prevention-hour-meta span{font-size:10px;color:#49677f;background:#eef4f8;border-radius:20px;padding:5px 8px}
+.prevention-hour-body{font-size:12px;line-height:1.55;color:#42586c;margin-top:8px}
+.prevention-hour-source{display:inline-block;margin-top:6px;color:var(--blue);font-weight:700;font-size:11px;text-decoration:none}
+.prevention-hour-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.prevention-delivery{margin-top:12px;padding:12px;border:1px solid #e4ebf1;border-radius:10px;background:#f8fbfd}
+.prevention-delivery h5{margin:0 0 8px;color:var(--navy)}
+.monthly-direction-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.monthly-direction-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:7px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff}
+.monthly-direction-row label{font-size:11px;line-height:1.35;margin:0;color:var(--navy)}
+.monthly-direction-row input{min-width:0;padding:7px 8px;font-size:12px}
+.monthly-direction-row textarea{grid-column:1/-1;min-height:44px;padding:7px 8px;font-size:11px}
+.monthly-review-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+.monthly-review-card+.monthly-review-card{margin-top:9px}
+.monthly-review-header{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.monthly-review-card h4{margin:0 0 4px;color:var(--navy)}
+.monthly-review-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.monthly-review-actions textarea{max-width:520px;min-height:48px}
+.monthly-report-note{font-size:11px;line-height:1.5;color:var(--muted)}
+@media(max-width:760px){.monthly-direction-grid{grid-template-columns:1fr}.prevention-hour-header,.monthly-review-header{flex-direction:column}.monthly-direction-row{grid-template-columns:minmax(0,1fr) 76px 76px}}
