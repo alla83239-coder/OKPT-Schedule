@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ОКПТ · Социальный паспорт — актуальная демонстрация</title>
+<meta name="description" content="Обезличенный каталог учебных групп и сводные показатели социального паспорта БПОУ ОКПТ на 25.12.2026">
+<style>
+:root{--navy:#163653;--navy2:#214f75;--blue:#397eaf;--pale:#eaf2f8;--bg:#f3f6f9;--ink:#243646;--muted:#758596;--line:#dce5ed;--white:#fff;--green:#34765e;--amber:#9a6b27;--red:#a44d4d;--shadow:0 6px 20px rgba(27,59,86,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit}button{border:0;border-radius:9px;padding:10px 14px;cursor:pointer;background:var(--blue);color:#fff;font-weight:650}button.secondary{background:#edf3f8;border:1px solid var(--line);color:var(--navy)}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;gap:12px;align-items:center}.crest{height:42px;width:42px;border-radius:11px;background:linear-gradient(145deg,#173e63,#4b91c3);display:grid;place-items:center;color:#fff;font-weight:850}.brand b{font-size:15px;color:var(--navy);display:block}.brand small{font-size:11px;color:var(--muted)}
+main{max-width:1450px;margin:auto;padding:24px}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}.heading h1{font-size:25px;line-height:1.2;color:var(--navy);margin:0}.heading p{margin:6px 0 0;color:var(--muted);font-size:13px}.notice{border:1px solid #d5e4ef;background:#f4f9fd;color:#345a78;padding:11px 14px;border-radius:10px;font-size:12px;margin:0 0 17px}
+.status{font-size:11px;color:var(--muted);padding:6px 10px;border-radius:20px;background:#edf3f8}.status.error{background:#fff0ef;color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.stat{padding:14px 16px}.stat .label{font-size:11px;color:var(--muted)}.stat strong{font-size:26px;display:block;color:var(--navy);line-height:1.3;margin:4px 0}.stat small{font-size:10px;color:var(--muted)}
+.toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;background:#fff;border:1px solid var(--line);padding:13px 15px;border-radius:12px;margin-bottom:16px;box-shadow:var(--shadow)}.field{display:grid;gap:4px;min-width:170px}.field label{font-size:10px;color:var(--muted);font-weight:750;text-transform:uppercase}.field select,.field input{border:1px solid #cbd8e3;border-radius:8px;padding:9px 10px;color:var(--ink);background:#fff;min-width:170px}.grow{flex:1}
+.columns{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(330px,.95fr);gap:14px}.panel{padding:16px;margin-bottom:14px;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.panel h2{font-size:15px;color:var(--navy);margin:0}.panelhead small{color:var(--muted);font-size:10px}
+.departments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.department{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;cursor:pointer}.department.active,.department:hover{border-color:#78a7ce;background:#f4f9fd}.department b{font-size:13px;color:var(--navy)}.department .sub{font-size:10px;color:var(--muted);margin-top:5px}.department .figures{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:#52687d}
+.group-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.group-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;cursor:pointer;text-align:left;color:var(--ink);width:100%}.group-card:hover,.group-card.selected{border-color:#78a7ce;background:#f4f9fd}.gtitle{font-weight:800;color:var(--navy);font-size:14px;display:flex;justify-content:space-between}.gsub{font-size:10px;color:var(--muted);margin-top:5px}.gcounts{display:flex;gap:9px;flex-wrap:wrap;margin-top:9px;font-size:10px;color:#52687d}
+.passport-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.passport{border:1px solid var(--line);border-radius:10px;overflow:hidden}.passport h3{margin:0;padding:10px 12px;font-size:11px;color:var(--navy);background:#f4f7fa}.passport table{width:100%;border-collapse:collapse;min-width:0}.passport td{border-bottom:1px solid #edf1f4;padding:7px 10px;font-size:10px}.passport td:last-child{text-align:right;font-weight:800;color:var(--navy);width:95px}
+.small{font-size:10px;color:var(--muted)}.muted{color:var(--muted)}.empty{border:1px dashed #cbd8e3;border-radius:10px;padding:28px;text-align:center;color:var(--muted)}.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:750;background:#eaf1f7;color:#335875}
+footer{max-width:1450px;padding:0 24px 24px;margin:auto;color:var(--muted);font-size:11px}.footlink{color:var(--blue);text-decoration:none;font-weight:700}
+@media(max-width:980px){.columns{grid-template-columns:1fr}}
+@media(max-width:650px){.top{padding:13px 12px}main{padding:16px 12px}.heading h1{font-size:21px}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:12px}.group-list,.passport-grid,.departments{grid-template-columns:1fr}.toolbar{align-items:stretch}.field,.field select{width:100%}}
+@media print{.top,.toolbar,.notice button,footer{display:none!important}body{background:#fff}main{padding:0}.panel,.stat{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="crest">ОК</div><div><b>БПОУ ОКПТ · Социальный паспорт</b><small>Обезличенная демонстрация · 2026–2027</small></div></div>
+ <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><span id="connection" class="status">Подключение к актуальному каталогу…</span><a class="footlink" href="https://alla83239-coder.github.io/OKPT-Schedule/education/">Основной кабинет ↗</a></div>
+</header>
+<main>
+ <div class="heading"><div><h1>Социальные паспорта учебных групп</h1><p>Действующий каталог ОКПТ и подтверждённые агрегированные показатели. Без ФИО и индивидуальных социальных отметок.</p></div><button class="secondary" id="print">Печать / PDF</button></div>
+ <div class="notice"><b>Открытая демонстрация.</b> Данные загружаются из сводной базы ОКПТ. Группы, специальности и агрегаты соответствуют доступному рабочему срезу. Малые значения (1–4) скрываются; поимённые записи обучающихся не передаются.</div>
+ <div id="load-error" class="empty hidden"></div>
+ <div id="dashboard" class="hidden">
+  <div class="stats" id="kpis"></div>
+  <div class="toolbar">
+   <div class="field"><label>Отделение</label><select id="department"></select></div>
+   <div class="field"><label>Учебная группа</label><select id="group"></select></div>
+   <div class="field grow"><label>Поиск по коду или специальности</label><input id="search" placeholder="Например, 272-9 или Физическая культура"></div>
+   <span class="pill" id="period"></span>
+  </div>
+  <div class="columns">
+   <section class="panel"><div class="panelhead"><h2>Отделения</h2><small>59 действующих групп</small></div><div id="departments" class="departments"></div></section>
+   <section class="panel"><div class="panelhead"><h2>Выбранная группа</h2><small id="group-meta"></small></div><div id="group-summary" class="empty">Выберите группу из каталога.</div></section>
+  </div>
+  <section class="panel"><div class="panelhead"><h2>Каталог учебных групп</h2><small id="group-count"></small></div><div id="groups" class="group-list"></div></section>
+ </div>
+</main>
+<footer>
+ <div>Источники среза: сводные социальные паспорта ОКПТ и списки на 23–25.12.2026. Численность по строкам групп — 1 298; по четырём спискам обучающихся — 1 275. Расхождение 23 записи не дополняется вымышленными карточками.</div>
+ <div style="margin-top:6px">Обезличенные данные · ОКПТ · срез на 25.12.2026</div>
+</footer>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.121.0';
+const SUPABASE_URL='https://myasyolkvsiskbpjfkjl.supabase.co';
+const SUPABASE_KEY='sb_publishable_nqw-KD7Osx065qZGzusVBw_V5iTr6ov';
+const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>Number(v||0).toLocaleString('ru-RU');
+const defs=[
+ ['total','Всего обучающихся'],['girls','Девушки'],['boys','Юноши'],['under18','Несовершеннолетние'],['over18','Совершеннолетние'],
+ ['withParents','Проживают с родителями'],['dormOct','Общежитие — сводная ведомость'],['dormBoys','Общежитие — юноши'],['dormGirls','Общежитие — девушки'],
+ ['relatives','Проживают у родственников'],['guardians','Проживают у опекунов / попечителей'],['rent','Проживают на съёмном жилье'],
+ ['fullFamily','Из полных семей'],['singleParent','Из неполных семей'],['lowIncome','Из малообеспеченных семей'],['largeFamily','Из многодетных семей'],
+ ['orphansGuardians','Сироты и опекаемые — совместная категория'],['orphansList','Отдельный список сирот / оставшихся без попечения родителей'],
+ ['socialStipend','Государственная социальная стипендия'],['socialStipendJan','Плановое назначение с 01.01.2027'],
+ ['invalid','Инвалидность'],['ovz','ОВЗ'],['invalidOvz','Инвалидность + ОВЗ'],
+ ['ovzMealCompStudent','Компенсация питания по ОВЗ — обучающемуся'],['ovzMealCompParent','Компенсация питания по ОВЗ — родителю / законному представителю'],
+ ['svoMealCompStudent','Компенсация питания по СВО — обучающемуся'],['svoMealCompParent','Компенсация питания по СВО — родителю / законному представителю'],
+ ['svoFamilies','Обучающиеся из семей участников СВО'],['internalRegister','Внутренний профилактический учёт'],['kdn','Учёт КДН'],['police','Учёт ОВД / УВД'],
+ ['conviction','Судимость — сводный показатель'],['narcologist','Наблюдение врача-нарколога'],['suspected','Подозреваемые / обвиняемые'],
+ ['clubsAdults','Кружки и секции — совершеннолетние'],['clubsMinors','Кружки и секции — несовершеннолетние'],['externalPreventiveRegister','Внешний профилактический учёт']
+];
+let snapshot=null, selectedCode='';
+function metricMap(group){return Object.fromEntries((group.social_passport||[]).map(x=>[x.metric_code,x]));}
+function metricValue(x){if(!x)return '<span class="muted">Нет значения в опубликованном срезе</span>';if(x.suppressed||x.metric_value===null)return '<span class="muted">Скрыто (малое значение)</span>';return fmt(x.metric_value);}
+function stat(label,value,note){const shown=value===null||value===undefined?'—':fmt(value);return '<div class="stat"><div class="label">'+esc(label)+'</div><strong>'+esc(shown)+'</strong><small>'+esc(note||'')+'</small></div>';}
+function currentGroups(){let dep=$('department').value,q=$('search').value.trim().toLowerCase();return (snapshot.groups||[]).filter(g=>(!dep||g.department_name===dep)&&(!q||(g.code+' '+g.specialty).toLowerCase().includes(q)));}
+function renderKpis(){
+ const t=snapshot.totals||{},s=snapshot.social_totals||{};
+ const visible=(key)=>s[key]?.suppressed?null:s[key]?.metric_value;
+ $('kpis').innerHTML=stat('Отделений',t.departments,'По действующему справочнику')+
+ stat('Учебных групп',t.groups,'Активные группы ОКПТ')+
+ stat('Обучающихся по ведомости',t.summary_students,'Сумма по 59 группам')+
+ stat('Карточек в списках',t.roster_cards,'По четырём спискам отделений')+
+ stat('Расхождение численности',t.roster_gap,'Без вымышленных карточек')+
+ stat('Несовершеннолетних',t.minors,'Возраст на 25.12.2026')+
+ stat('Совершеннолетних',t.adults,'Возраст на 25.12.2026')+
+ stat('Семьи участников СВО',visible('svoFamilies'),'Список на 25.12.2026')+
+ stat('Внешний профилактический учёт',visible('externalPreventiveRegister'),'ВКУ на 25.12.2026')+
+ stat('Юноши в общежитии',visible('dormBoys'),'Список на 23.12.2026')+
+ stat('Наблюдение нарколога',visible('narcologist'),'Малые значения скрываются');
+}
+function renderDepartments(){
+ const list=snapshot.departments||[];
+ $('departments').innerHTML=list.map(d=>'<button class="department '+($('department').value===d.name?'active':'')+'" data-dep="'+esc(d.name)+'"><b>'+esc(d.name)+'</b><div class="sub">'+fmt(d.groups)+' учебных групп</div><div class="figures"><span>'+fmt(d.summary_students)+' по ведомости</span><span>'+fmt(d.roster_cards)+' карточек</span></div></button>').join('');
+ $('departments').querySelectorAll('[data-dep]').forEach(b=>b.addEventListener('click',()=>{$('department').value=b.dataset.dep;selectedCode='';render();}));
+}
+function renderGroups(){
+ const list=currentGroups();$('group-count').textContent=list.length+' групп в выборке';
+ $('groups').innerHTML=list.map(g=>'<button class="group-card '+(selectedCode===g.code?'selected':'')+'" data-code="'+esc(g.code)+'"><div class="gtitle">'+esc(g.code)+' <span class="pill">'+(g.funding==='commercial'?'Внебюджетная':'Бюджетная')+'</span></div><div class="gsub">'+esc(g.specialty)+'</div><div class="gcounts"><span>Курс '+esc(g.course||'—')+'</span><span>'+fmt(g.summary_total)+' по ведомости</span><span>'+fmt(g.roster_total)+' карточек</span></div></button>').join('')||'<div class="empty">По выбранному фильтру групп нет.</div>';
+ $('groups').querySelectorAll('[data-code]').forEach(b=>b.addEventListener('click',()=>{selectedCode=b.dataset.code;renderGroup();renderGroups();$('group').value=selectedCode;}));
+}
+function renderGroup(){
+ const g=(snapshot.groups||[]).find(x=>x.code===selectedCode);
+ if(!g){$('group-summary').className='empty';$('group-summary').textContent='Выберите группу из каталога.';$('group-meta').textContent='';return;}
+ $('group-meta').textContent=g.department_name+' · '+g.specialty;
+ const p=metricMap(g);
+ const values=[
+ ['Численность по сводной ведомости',g.summary_total],
+ ['Карточек в списке обучающихся',g.roster_total],
+ ['Несовпадение источников',g.roster_gap],
+ ['Несовершеннолетние',g.minors],
+ ['Совершеннолетние',g.adults]
+ ];
+ let html='<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0">'+values.map(x=>stat(x[0],x[1]===null?'—':x[1],'Публикуется агрегированно')).join('')+'</div>';
+ html+='<div class="passport-grid">';
+ for(const [code,label] of defs){const x=p[code];if(!x)continue;html+='<div class="passport"><h3>'+esc(label)+'</h3><table><tbody><tr><td>'+esc(x.source_label||'Источник в сводном социальном паспорте')+'</td><td>'+metricValue(x)+'</td></tr></tbody></table></div>';}
+ html+='</div><p class="small" style="margin-top:12px">Показатели группы — агрегаты. Индивидуальные записи, ФИО и подробности социальных обстоятельств в открытой демонстрации отсутствуют. Значения от 1 до 4 скрываются.</p>';
+ $('group-summary').className='';$('group-summary').innerHTML=html;
+}
+function render(){
+ renderDepartments();renderGroups();
+ const groups=snapshot.groups||[];
+ $('group').innerHTML=groups.map(g=>'<option value="'+esc(g.code)+'">'+esc(g.code)+' · '+esc(g.department_name)+'</option>').join('');
+ if(selectedCode&&!groups.some(g=>g.code===selectedCode))selectedCode='';
+ if(!selectedCode&&currentGroups().length)selectedCode=currentGroups()[0].code;
+ $('group').value=selectedCode;
+ renderGroup();
+}
+async function load(){
+ try{
+  const {data,error}=await sb.schema('public').rpc('okpt_demo_snapshot');
+  if(error)throw error;
+  snapshot=data;
+  $('connection').textContent='Supabase подключён · '+(data.groups||[]).length+' групп';
+  $('connection').classList.remove('error');
+  $('period').textContent='Срез на '+String(data.period_end||'').split('-').reverse().join('.');
+  $('department').innerHTML='<option value="">Все отделения</option>'+(data.departments||[]).map(d=>'<option>'+esc(d.name)+'</option>').join('');
+  renderKpis();$('dashboard').classList.remove('hidden');render();
+ }catch(e){
+  $('connection').textContent='Данные временно недоступны';$('connection').classList.add('error');
+  $('load-error').classList.remove('hidden');$('load-error').innerHTML='<b>Не удалось загрузить актуальные данные.</b><br>'+esc(e.message||'Ошибка подключения')+'<br><button class="secondary" id="retry" style="margin-top:12px">Повторить подключение</button>';
+  $('retry').addEventListener('click',load);
+ }
+}
+$('department').addEventListener('change',()=>{selectedCode='';render();});
+$('group').addEventListener('change',()=>{selectedCode=$('group').value;renderGroup();renderGroups();});
+$('search').addEventListener('input',()=>{selectedCode='';render();});
+$('print').addEventListener('click',()=>window.print());
+load();
+</script>
+</body></html>
