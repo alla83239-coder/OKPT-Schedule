@@ -3493,13 +3493,27 @@ async function renderRosterHistory() {
       if(!archived.length)archiveNode.innerHTML='<div class="empty">Архивных записей пока нет.</div>';
       else{
         const studentIds=archived.map(student=>student.id);
-        const categoryResult=await db.schema("okpt").from("student_categories")
-          .select("student_id,category_code").in("student_id",studentIds);
+        const [categoryResult,caseResult]=await Promise.all([
+          db.schema("okpt").from("student_categories").select("student_id,category_code").in("student_id",studentIds),
+          db.schema("okpt").from("prevention_cases").select("id,student_id").in("student_id",studentIds)
+        ]);
         if(categoryResult.error)throw categoryResult.error;
-        const categoryCounts=new Map();
+        if(caseResult.error)throw caseResult.error;
+        const categoryCounts=new Map(),caseCounts=new Map(),actionCounts=new Map();
         (categoryResult.data||[]).forEach(item=>categoryCounts.set(item.student_id,(categoryCounts.get(item.student_id)||0)+1));
-        archiveNode.innerHTML='<div class="table-wrap"><table class="data-table"><thead><tr><th>ФИО</th><th>Группа</th><th>Возраст</th><th>Социальных отметок</th><th>Статус</th></tr></thead><tbody>'+
-          archived.map(student=>'<tr><td><strong>'+esc(student.full_name)+'</strong></td><td>'+esc(groups.find(group=>group.id===student.group_id)?.code||"Группа не найдена")+'</td><td>'+esc(({minor:"Несовершеннолетний",adult:"Совершеннолетний",unknown:"Не указано"})[student.age_status]||"Не указано")+'</td><td>'+fmt(categoryCounts.get(student.id)||0)+'</td><td><span class="status">В архиве · история сохранена</span></td></tr>').join("")+
+        const caseIds=(caseResult.data||[]).map(item=>item.id);
+        (caseResult.data||[]).forEach(item=>caseCounts.set(item.student_id,(caseCounts.get(item.student_id)||0)+1));
+        if(caseIds.length){
+          const actionResult=await db.schema("okpt").from("prevention_actions").select("case_id").in("case_id",caseIds);
+          if(actionResult.error)throw actionResult.error;
+          const ownerByCase=new Map((caseResult.data||[]).map(item=>[item.id,item.student_id]));
+          (actionResult.data||[]).forEach(item=>{
+            const owner=ownerByCase.get(item.case_id);
+            if(owner)actionCounts.set(owner,(actionCounts.get(owner)||0)+1);
+          });
+        }
+        archiveNode.innerHTML='<div class="table-wrap"><table class="data-table"><thead><tr><th>ФИО</th><th>Группа</th><th>Возраст</th><th>Социальных отметок</th><th>Случаев сопровождения</th><th>Действий</th><th>Статус</th></tr></thead><tbody>'+
+          archived.map(student=>'<tr><td><strong>'+esc(student.full_name)+'</strong></td><td>'+esc(groups.find(group=>group.id===student.group_id)?.code||"Группа не найдена")+'</td><td>'+esc(({minor:"Несовершеннолетний",adult:"Совершеннолетний",unknown:"Не указано"})[student.age_status]||"Не указано")+'</td><td>'+fmt(categoryCounts.get(student.id)||0)+'</td><td>'+fmt(caseCounts.get(student.id)||0)+'</td><td>'+fmt(actionCounts.get(student.id)||0)+'</td><td><span class="status">В архиве · история сохранена</span></td></tr>').join("")+
           '</tbody></table></div>';
       }
     }
