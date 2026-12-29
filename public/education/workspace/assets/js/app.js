@@ -4100,23 +4100,30 @@ function bindDesktopLocalControls() {
   show("desktop-local-tools",true);
   $("desktop-local-status").textContent=db.catalogStatus||"Локальная база зашифрована средствами Windows.";
   $("desktop-backup-export").addEventListener("click",async()=>{
+    const passphrase=prompt("Придумай пароль для резервной копии (не менее 10 символов). Он не используется для входа в приложение.");
+    if(!passphrase)return;
+    if(passphrase.length<10){alert("Пароль резервной копии должен содержать не менее 10 символов.");return;}
+    const repeated=prompt("Повтори пароль резервной копии.");
+    if(passphrase!==repeated){alert("Пароли не совпадают. Копия не создана.");return;}
     const button=$("desktop-backup-export");
     button.disabled=true;
-    $("desktop-local-status").textContent="Создаю зашифрованную резервную копию…";
+    $("desktop-local-status").textContent="Создаю переносимую зашифрованную резервную копию…";
     try{
-      const result=await window.okptDesktop.storage.exportBackup();
-      $("desktop-local-status").textContent=result?.canceled?"Создание копии отменено.":"Резервная копия сохранена: "+result.filePath;
+      const result=await window.okptDesktop.storage.exportBackup(passphrase);
+      $("desktop-local-status").textContent=result?.canceled?"Создание копии отменено.":"Зашифрованная копия сохранена: "+result.filePath;
     }catch(error){
       $("desktop-local-status").textContent="Не удалось создать резервную копию: "+(error?.message||"ошибка");
     }finally{button.disabled=false;}
   });
   $("desktop-backup-import").addEventListener("click",async()=>{
     if(!confirm("Восстановить локальную базу из резервной копии? Текущие данные на этом компьютере будут заменены."))return;
+    const passphrase=prompt("Введи пароль, который использовался при создании резервной копии.");
+    if(!passphrase)return;
     const button=$("desktop-backup-import");
     button.disabled=true;
     $("desktop-local-status").textContent="Проверяю резервную копию…";
     try{
-      const result=await window.okptDesktop.storage.importBackup();
+      const result=await window.okptDesktop.storage.importBackup(passphrase);
       if(result?.canceled){$("desktop-local-status").textContent="Восстановление отменено.";return;}
       $("desktop-local-status").textContent="Копия восстановлена. Перезапускаю рабочую область…";
       window.location.reload();
