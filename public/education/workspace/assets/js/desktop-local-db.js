@@ -191,7 +191,7 @@ class LocalDatabase {
   }
   persist() {
     const snapshot=clone(this.state);
-    this.persistQueue=this.persistQueue.then(()=>this.storage.write(snapshot));
+    this.persistQueue=this.persistQueue.catch(()=>{}).then(()=>this.storage.write(snapshot));
     return this.persistQueue;
   }
   schema() {return this;}
