@@ -3192,7 +3192,7 @@ function importRowsFromWorkbook(workbook,fileName,XLSX) {
       const group=groupByCode.get(importHeaderKey(groupText));
       if(!group){errors.push(sheetName+" · строка "+(index+2)+": группа «"+groupText+"» не найдена в каталоге ОКПТ.");continue;}
       const ageStatus=importAgeStatus(importField(row,["Возрастная категория","Возрастной статус","age_status","age status","совершеннолетие"]),importField(row,["Возраст","age"]));
-      const sourceLabel=String(importField(row,["Основание","Источник категории","Основание категории","source_label","category source"])||("Импорт локального реестра: "+fileName)).trim();
+      const sourceLabel=String(importField(row,["Основание","Источник категории","Основание категории","source_label","category source"])||("Импорт локального реестра")).trim();
       const sourceDateRaw=importField(row,["Дата основания","Дата документа","Дата категории","Дата постановки на учет","source_date","category date","дата"]);
       const sourceDate=importDateValue(sourceDateRaw);
       if(String(sourceDateRaw??"").trim()&&!sourceDate)warnings.push(sheetName+" · строка "+(index+2)+": дата основания «"+String(sourceDateRaw)+"» не распознана, дата не будет записана.");
@@ -3344,7 +3344,7 @@ async function importDesktopStudentFile() {
       ].join("::")));
     }
     const categoryRows=[];
-    const defaultSource="Импорт локального реестра: "+data.fileName;
+    const defaultSource="Импорт локального реестра";
     for(const person of data.people){
       const student=studentByKey.get(person.group_id+"::"+importNameKey(person.full_name));
       if(!student)continue;
