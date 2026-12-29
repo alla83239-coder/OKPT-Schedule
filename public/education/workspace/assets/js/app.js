@@ -361,6 +361,7 @@ function renderPreventionHours() {
     const approved=hour.status==="approved";
     const sourceUrl=/^https?:\/\//i.test(String(hour.source_url||""))?hour.source_url:"";
     const materialUrl=/^https?:\/\//i.test(String(hour.material_url||""))?hour.material_url:"";
+    const materialUrl=/^https?:\/\//i.test(String(hour.material_url||""))?hour.material_url:"";
     const groupLabel=hourScopeLabel(hour)+(Array.isArray(hour.target_group_ids)&&hour.target_group_ids.length?" · ограниченный список групп":"");
     const approvalButton=canApproveCommunicationHours()&&hour.status==="draft"
       ?'<button type="button" class="btn primary" data-approve-hour="'+esc(hour.id)+'">Утвердить тему</button>':"";
@@ -384,9 +385,9 @@ function renderPreventionHours() {
     return '<article class="prevention-hour-card">'+
       '<div class="prevention-hour-header"><div><span class="eyebrow dark">'+esc(monthLabel(hour.month_start))+' · '+esc(monthlyPreventionDirectionLabels[hour.direction_code]||hour.direction_code)+'</span><h4>'+esc(hour.title)+'</h4></div><span class="pill">'+esc(preventionStatusLabel(hour.status))+'</span></div>'+
       '<div class="prevention-hour-meta"><span>'+esc(groupLabel)+'</span><span>'+esc(hour.scheduled_on||"Дата будет назначена")+'</span><span>'+fmt(hour.duration_minutes||45)+' мин.</span><span>'+esc(hour.format||"Час общения")+'</span></div>'+
-      '<div class="prevention-hour-body"><b>Цель:</b> '+esc(hour.purpose||"—")+'<br><b>Содержание:</b> '+esc(hour.outline||"—")+'<br><b>Адаптация по курсам:</b> '+esc(hour.course_adaptation||"—")+'<br><b>Ответственные:</b> '+esc((hour.responsible_roles||[]).join(", ")||"Не назначены")+'<br><b>Ожидаемый результат:</b> '+esc(hour.expected_result||"—")+'</div>'+
+      '<div class="prevention-hour-body"><b>Целевая аудитория:</b> '+esc(hour.audience_note||"Все учебные группы")+'<br><b>Цель:</b> '+esc(hour.purpose||"—")+'<br><b>Содержание:</b> '+esc(hour.outline||"—")+'<br><b>Адаптация по курсам:</b> '+esc(hour.course_adaptation||"—")+'<br><b>Ответственные:</b> '+esc((hour.responsible_roles||[]).join(", ")||"Не назначены")+'<br><b>Ожидаемый результат:</b> '+esc(hour.expected_result||"—")+'</div>'+
       (sourceUrl?'<a class="prevention-hour-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Методический источник ↗</a>':"")+
-      (materialUrl?'<a class="prevention-hour-source" href="'+esc(materialUrl)+'" target="_blank" rel="noopener">Открыть методический материал ↗</a>':"")+
+      (materialUrl&&materialUrl!==sourceUrl?'<a class="prevention-hour-source" href="'+esc(materialUrl)+'" target="_blank" rel="noopener">Открыть методический материал ↗</a>':"")+
       '<div class="prevention-hour-actions">'+editButton+approvalButton+
       (applies&&delivery?'<span class="pill">'+esc(preventionStatusLabel(delivery.status))+' · '+fmt(delivery.participants_count)+'/'+fmt(delivery.eligible_count)+' участников</span>':"")+
       '</div>'+deliveryForm+'</article>';
