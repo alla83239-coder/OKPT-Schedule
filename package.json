@@ -9,7 +9,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "desktop": "electron .",
     "desktop:dev": "vite build --base=./ && electron .",
-    "desktop:build": "vite build --base=./ && electron-builder --win nsis portable --publish never"
+    "desktop:build": "node --check public/education/workspace/assets/js/app.js && node --check public/education/workspace/assets/js/desktop-local-db.js && node --check public/education/workspace/assets/js/data/prevention-sources.js && vite build --base=./ && electron-builder --win nsis portable --publish never"
   },
   "devDependencies": {
     "vite": "^6.4.1",
