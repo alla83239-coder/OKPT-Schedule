@@ -254,7 +254,12 @@
             <div><button id="desktop-student-template" type="button" class="btn ghost">Скачать шаблон Excel</button></div>
           </div>
           <div id="desktop-student-import-preview-panel" class="desktop-import-preview hidden"></div>
-          <div class="toolbar"><button id="desktop-student-import-confirm" type="button" class="btn primary" disabled>Импортировать в локальную базу</button><span id="desktop-student-import-status" class="muted" role="status"></span></div>
+          <label class="roster-reconcile-toggle"><input id="desktop-roster-reconcile" type="checkbox"> <span><b>Сверить полный состав и архивировать отсутствующих</b><small>Только для групп, включённых в эту выгрузку. Используй лишь тогда, когда файл содержит полный актуальный список каждой указанной группы. По умолчанию выключено.</small></span></label>
+          <div class="toolbar"><button id="desktop-student-import-confirm" type="button" class="btn primary" disabled>Импортировать и обновить контингент</button><span id="desktop-student-import-status" class="muted" role="status"></span></div>
+        </div>
+        <div id="desktop-roster-history-panel" class="panel hidden">
+          <div class="section-title"><div><h4>Журнал движения контингента</h4><p id="desktop-roster-history-caption" class="muted">Переводы, восстановление и архивирование без удаления истории сопровождения.</p></div><button id="desktop-roster-history-refresh" type="button" class="btn ghost">Обновить журнал</button></div>
+          <div id="desktop-roster-history-list"></div>
         </div>
         <div id="student-list" class="table-wrap"></div>
       </section>
