@@ -238,8 +238,9 @@ function renderGroupPicker() {
   const filtered=groups.filter(groupPickerFilterMatches);
   const options=[];
   const selectedIsOutside=selectedGroup&&!filtered.some(g=>g.id===selectedGroup.id);
-  if(selectedGroup&&selectedIsOutside) {
-    options.push('<option value="'+esc(selectedGroup.id)+'">Текущая: '+esc(selectedGroup.code)+' · '+esc(groupDepartment(selectedGroup))+' (вне фильтра)</option>');
+  if(selectedGroup&&groups.some(g=>g.id===selectedGroup.id)) {
+    options.push('<option value="'+esc(selectedGroup.id)+'">Текущая: '+esc(selectedGroup.code)+' · '+esc(groupDepartment(selectedGroup))+
+      (selectedIsOutside?' (вне фильтра)':'')+'</option>');
   }
   filtered.filter(g=>g.id!==selectedGroup?.id).forEach(g=>{
     options.push('<option value="'+esc(g.id)+'">'+esc(g.code)+' · '+esc(groupDepartment(g))+
@@ -772,9 +773,10 @@ function currentMonthlyDirections(reportId) {
 }
 function renderMonthlyReportCoverage(monthStart,scope) {
   const visibleGroups=groups.filter(g=>
-    scope.scope_type==="college" ||
+    (scope.scope_type==="college" ||
     (scope.scope_type==="department"&&g.department_id===scope.department_id) ||
-    (scope.scope_type==="group"&&g.id===scope.group_id)
+    (scope.scope_type==="group"&&g.id===scope.group_id)) &&
+    groupPickerFilterMatches(g)
   );
   const reports=preventionMonthlyReports.filter(r=>
     r.report_month===monthStart&&r.scope_type==="group"&&r.author_role==="class_leader"
