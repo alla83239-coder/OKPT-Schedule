@@ -1415,23 +1415,33 @@ async function loadPrevention() {
   preventionCases = [];
   preventionActions = [];
   if (!canWorkPrevention(profileRole())) return;
-  const { data, error } = await db.schema("okpt").from("prevention_cases").select("*")
-    .eq("group_id", selectedGroup.id).order("opened_on", {ascending:false});
-  if (error) {
-    if (error.code !== "42501") throw error;
+  let caseResult;
+  if(isDesktopLocal){
+    caseResult=await db.schema("okpt").from("prevention_cases").select("*").order("opened_on",{ascending:false});
+    if(!caseResult.error){
+      const currentStudentIds=new Set(students.map(student=>student.id));
+      caseResult.data=(caseResult.data||[]).filter(item=>item.group_id===selectedGroup.id||currentStudentIds.has(item.student_id));
+    }
+  }else{
+    caseResult=await db.schema("okpt").from("prevention_cases").select("*")
+      .eq("group_id",selectedGroup.id).order("opened_on",{ascending:false});
+  }
+  if(caseResult.error){
+    if(caseResult.error.code!=="42501")throw caseResult.error;
     return;
   }
-  preventionCases = data || [];
-  if (!preventionCases.length) return;
-  const caseIds = preventionCases.map((x) => x.id);
-  const aRes = await db.schema("okpt").from("prevention_actions").select("*")
-    .eq("group_id", selectedGroup.id).in("case_id", caseIds).order("action_date", {ascending:false});
-  if (aRes.error && aRes.error.code !== "42501") throw aRes.error;
-  preventionActions = aRes.data || [];
+  preventionCases=caseResult.data||[];
+  if(!preventionCases.length)return;
+  const caseIds=preventionCases.map(item=>item.id);
+  const actionQuery=db.schema("okpt").from("prevention_actions").select("*");
+  const aRes=isDesktopLocal
+    ?await actionQuery.in("case_id",caseIds).order("action_date",{ascending:false})
+    :await actionQuery.eq("group_id",selectedGroup.id).in("case_id",caseIds).order("action_date",{ascending:false});
+  if(aRes.error&&aRes.error.code!=="42501")throw aRes.error;
+  preventionActions=aRes.data||[];
 }
 
-
-async function loadTesting() {
+async function loadTesting()async function loadTesting() {
   testSessions = [];
   testIndicators = [];
   if (!canViewTesting(profileRole()) || !selectedGroup) return;
@@ -1478,25 +1488,34 @@ function renderTesting() {
 }
 
 async function loadRoutes() {
-  preventionRoutes = [];
-  preventionRouteSteps = [];
-  if (!canWorkPrevention(profileRole()) || !selectedGroup) return;
-  const {data,error} = await db.schema("okpt").from("prevention_routes").select("*")
-    .eq("group_id",selectedGroup.id).order("start_on",{ascending:false});
-  if (error) {
-    if (error.code !== "42501") throw error;
+  preventionRoutes=[];
+  preventionRouteSteps=[];
+  if(!canWorkPrevention(profileRole())||!selectedGroup)return;
+  const caseIds=preventionCases.map(item=>item.id);
+  let result;
+  if(isDesktopLocal&&caseIds.length){
+    result=await db.schema("okpt").from("prevention_routes").select("*")
+      .in("case_id",caseIds).order("start_on",{ascending:false});
+  }else{
+    result=await db.schema("okpt").from("prevention_routes").select("*")
+      .eq("group_id",selectedGroup.id).order("start_on",{ascending:false});
+  }
+  if(result.error){
+    if(result.error.code!=="42501")throw result.error;
     return;
   }
-  preventionRoutes = data || [];
-  if (!preventionRoutes.length) return;
-  const routeIds = preventionRoutes.map((x)=>x.id);
-  const stepsResult = await db.schema("okpt").from("prevention_route_steps").select("*")
-    .eq("group_id",selectedGroup.id).in("route_id",routeIds).order("step_no");
-  if (stepsResult.error) throw stepsResult.error;
-  preventionRouteSteps = stepsResult.data || [];
+  preventionRoutes=result.data||[];
+  if(!preventionRoutes.length)return;
+  const routeIds=preventionRoutes.map(item=>item.id);
+  const stepsQuery=db.schema("okpt").from("prevention_route_steps").select("*");
+  const stepsResult=isDesktopLocal
+    ?await stepsQuery.in("route_id",routeIds).order("step_no")
+    :await stepsQuery.eq("group_id",selectedGroup.id).in("route_id",routeIds).order("step_no");
+  if(stepsResult.error)throw stepsResult.error;
+  preventionRouteSteps=stepsResult.data||[];
 }
 
-function addRouteStepRow() {
+function addRouteStepRow()function addRouteStepRow() {
   const target = $("route-step-rows");
   if (!target) return;
   const row = document.createElement("div");
@@ -3449,22 +3468,48 @@ async function importDesktopStudentFile() {
 }
 
 async function renderRosterHistory() {
-  const node=$("desktop-roster-history-list"),caption=$("desktop-roster-history-caption");
+  const node=$("desktop-roster-history-list");
+  const archiveNode=$("desktop-roster-archive-list");
+  const caption=$("desktop-roster-history-caption");
   if(!node||!isDesktopLocal)return;
   try{
-    const result=await db.schema("okpt").from("student_roster_history").select("*").order("changed_at",{ascending:false}).limit(100);
-    if(result.error)throw result.error;
-    const rows=result.data||[];
-    if(caption)caption.textContent="Записей в журнале: "+fmt(rows.length)+" · последние 100 событий";
-    if(!rows.length){node.innerHTML='<div class="empty">Переводов и архивирований пока нет.</div>';return;}
-    const labels={transfer:"Перевод",archive:"Архивирование",reactivate:"Восстановление"};
-    node.innerHTML='<div class="table-wrap"><table class="data-table"><thead><tr><th>Дата</th><th>Студент</th><th>Операция</th><th>Откуда</th><th>Куда</th><th>Источник</th></tr></thead><tbody>'+
-      rows.map(row=>'<tr><td>'+esc(new Date(row.changed_at||row.created_at||Date.now()).toLocaleString("ru-RU"))+'</td><td>'+esc(row.full_name||"")+'</td><td>'+esc(labels[row.change_type]||row.change_type)+'</td><td>'+esc(row.from_group_code||"—")+'</td><td>'+esc(row.to_group_code||"—")+'</td><td>'+esc(row.source_file||"")+'</td></tr>').join("")+
-      '</tbody></table></div>';
-  }catch(error){node.innerHTML='<div class="empty">Не удалось загрузить журнал: '+esc(error?.message||"ошибка")+'</div>';}
+    const [historyResult,archiveResult]=await Promise.all([
+      db.schema("okpt").from("student_roster_history").select("*").order("changed_at",{ascending:false}).limit(100),
+      db.schema("okpt").from("students").select("id,group_id,full_name,age_status").eq("is_active",false).order("full_name")
+    ]);
+    if(historyResult.error)throw historyResult.error;
+    if(archiveResult.error)throw archiveResult.error;
+    const rows=historyResult.data||[];
+    const archived=archiveResult.data||[];
+    if(caption)caption.textContent="Записей в журнале: "+fmt(rows.length)+" · архивных записей: "+fmt(archived.length)+" · последние 100 событий";
+    if(!rows.length)node.innerHTML='<div class="empty">Переводов и архивирований пока нет.</div>';
+    else{
+      const labels={transfer:"Перевод",archive:"Архивирование",reactivate:"Восстановление"};
+      node.innerHTML='<div class="table-wrap"><table class="data-table"><thead><tr><th>Дата</th><th>Студент</th><th>Операция</th><th>Откуда</th><th>Куда</th><th>Источник</th></tr></thead><tbody>'+
+        rows.map(row=>'<tr><td>'+esc(new Date(row.changed_at||row.created_at||Date.now()).toLocaleString("ru-RU"))+'</td><td>'+esc(row.full_name||"")+'</td><td>'+esc(labels[row.change_type]||row.change_type)+'</td><td>'+esc(row.from_group_code||"—")+'</td><td>'+esc(row.to_group_code||"—")+'</td><td>'+esc(row.source_file||"")+'</td></tr>').join("")+
+        '</tbody></table></div>';
+    }
+    if(archiveNode){
+      if(!archived.length)archiveNode.innerHTML='<div class="empty">Архивных записей пока нет.</div>';
+      else{
+        const studentIds=archived.map(student=>student.id);
+        const categoryResult=await db.schema("okpt").from("student_categories")
+          .select("student_id,category_code").in("student_id",studentIds);
+        if(categoryResult.error)throw categoryResult.error;
+        const categoryCounts=new Map();
+        (categoryResult.data||[]).forEach(item=>categoryCounts.set(item.student_id,(categoryCounts.get(item.student_id)||0)+1));
+        archiveNode.innerHTML='<div class="table-wrap"><table class="data-table"><thead><tr><th>ФИО</th><th>Группа</th><th>Возраст</th><th>Социальных отметок</th><th>Статус</th></tr></thead><tbody>'+
+          archived.map(student=>'<tr><td><strong>'+esc(student.full_name)+'</strong></td><td>'+esc(groups.find(group=>group.id===student.group_id)?.code||"Группа не найдена")+'</td><td>'+esc(({minor:"Несовершеннолетний",adult:"Совершеннолетний",unknown:"Не указано"})[student.age_status]||"Не указано")+'</td><td>'+fmt(categoryCounts.get(student.id)||0)+'</td><td><span class="status">В архиве · история сохранена</span></td></tr>').join("")+
+          '</tbody></table></div>';
+      }
+    }
+  }catch(error){
+    node.innerHTML='<div class="empty">Не удалось загрузить журнал: '+esc(error?.message||"ошибка")+'</div>';
+    if(archiveNode)archiveNode.innerHTML='<div class="empty">Архив не загружен.</div>';
+  }
 }
 
-async function downloadStudentImportTemplate() {
+async function downloadStudentImportTemplate()async function downloadStudentImportTemplate() {
   try{
     const XLSX=await import("xlsx");
     const workbook=XLSX.utils.book_new();
