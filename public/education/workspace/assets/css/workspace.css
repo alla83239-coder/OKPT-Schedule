@@ -150,3 +150,12 @@
 .protocol-document .protocol-signatures{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:36px}
 .protocol-document .protocol-signatures div{border-top:1px solid #555;padding-top:7px;text-align:center;font-size:12px}
 @media print{.prevention-protocol-form,.prevention-protocol-actions{display:none!important}}
+
+
+/* Source links attached to monthly preventive communication topics */
+.prevention-hour-methods{margin:10px 0;padding:10px 12px;border:1px solid #dce5ed;border-radius:9px;background:#f7fafc;font-size:11px;line-height:1.55}
+.prevention-hour-methods>b{display:block;color:#284d70;margin-bottom:5px}
+.prevention-hour-methods>div{display:flex;flex-wrap:wrap;gap:6px 12px}
+.prevention-hour-methods a{color:var(--blue);font-weight:700;text-decoration:none}
+.prevention-hour-methods a:hover{text-decoration:underline}
+.method-source-links{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:8px}
