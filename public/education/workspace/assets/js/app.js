@@ -3447,6 +3447,12 @@ async function importDesktopStudentFile() {
       historyRows.push({student_id:student.id,full_name:student.full_name,change_type:"archive",from_group_id:student.group_id,to_group_id:null,from_group_code:groups.find(group=>group.id===student.group_id)?.code||"",to_group_code:"",source_file:data.fileName,changed_at:new Date().toISOString(),note:"Отсутствовал в подтверждённой полной выгрузке группы; запись архивирована без удаления истории."});
       archivedStudents++;
     }
+    if(historyRows.length){
+      for(let i=0;i<historyRows.length;i+=200){
+        const result=await db.schema("okpt").from("student_roster_history").insert(historyRows.slice(i,i+200));
+        if(result.error)throw result.error;
+      }
+    }
     const studentsResult=groupIds.length?await db.schema("okpt").from("students").select("id,group_id,full_name,is_active").in("group_id",groupIds):{data:[],error:null};
     if(studentsResult.error)throw studentsResult.error;
     const studentByKey=new Map((studentsResult.data||[]).filter(student=>student.is_active!==false).map(student=>[student.group_id+"::"+importNameKey(student.full_name),student]));
@@ -3473,12 +3479,6 @@ async function importDesktopStudentFile() {
       const result=await db.schema("okpt").from("student_categories").insert(categoryRows.slice(i,i+200));
       if(result.error)throw result.error;
       addedCategories+=result.data?.length??Math.min(200,categoryRows.length-i);
-    }
-    if(historyRows.length){
-      for(let i=0;i<historyRows.length;i+=200){
-        const result=await db.schema("okpt").from("student_roster_history").insert(historyRows.slice(i,i+200));
-        if(result.error)throw result.error;
-      }
     }
     const importedPeople=data.people.length;
     pendingStudentImport=null;renderStudentImportPreview();
