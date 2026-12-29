@@ -3090,7 +3090,7 @@ $("plan-event-form").addEventListener("submit", (e) => {
 
 const importHeaderKey = (value) => String(value??"").toLocaleLowerCase("ru-RU")
   .replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/gi,"");
-const importNameKey = (value) => String(value??"").trim().replace(/\\s+/g," ").toLocaleLowerCase("ru-RU").replace(/ё/g,"е");
+const importNameKey = (value) => String(value??"").trim().replace(/\s+/g," ").toLocaleLowerCase("ru-RU").replace(/ё/g,"е");
 const importCategoryLookup = (() => {
   const map=new Map();
   Object.entries(categoryLabels).forEach(([code,label])=>{
@@ -3137,9 +3137,9 @@ function importDateValue(value) {
   if(value instanceof Date&&!Number.isNaN(value.getTime()))return value.toISOString().slice(0,10);
   const text=String(value??"").trim();
   if(!text)return null;
-  let match=text.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);
+  let match=text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if(match){const year=+match[1],month=+match[2],day=+match[3],d=new Date(Date.UTC(year,month-1,day));if(d.getUTCFullYear()!==year||d.getUTCMonth()!==month-1||d.getUTCDate()!==day)return null;return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");}
-  match=text.match(/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})$/);
+  match=text.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
   if(match){
     const day=+match[1],month=+match[2],year=+match[3],d=new Date(Date.UTC(year,month-1,day));
     if(d.getUTCFullYear()!==year||d.getUTCMonth()!==month-1||d.getUTCDate()!==day)return null;
@@ -3158,7 +3158,7 @@ function importAgeStatus(value,ageValue="") {
   return "unknown";
 }
 function importCategoryTokens(value) {
-  return String(value??"").split(/[;|,\\n]+/).map(x=>x.trim()).filter(Boolean);
+  return String(value??"").split(/[;|,\n]+/).map(x=>x.trim()).filter(Boolean);
 }
 function importCategoryFlag(value) {
   if(value===true||value===1)return true;
@@ -3183,7 +3183,7 @@ function importRowsFromWorkbook(workbook,fileName,XLSX) {
         importField(row,["Фамилия","surname","last name"]),
         importField(row,["Имя","first name","given name"]),
         importField(row,["Отчество","patronymic","middle name"])
-      ].filter(Boolean).join(" ")).trim().replace(/\\s+/g," ");
+      ].filter(Boolean).join(" ")).trim().replace(/\s+/g," ");
       if(!fullName){errors.push(sheetName+" · строка "+(index+2)+": не найдено ФИО.");continue;}
       let rawGroup=importField(row,["Код группы","Группа","Учебная группа","group_code","group code","group"]);
       if(!String(rawGroup||"").trim())rawGroup=groupByCode.has(importHeaderKey(sheetName))?sheetName:(selectedGroup?.code||"");
@@ -3199,7 +3199,7 @@ function importRowsFromWorkbook(workbook,fileName,XLSX) {
       const rowEntries=Object.entries(row);
       for(const [header,value] of rowEntries){
         const headerKey=importHeaderKey(header);
-        if(genericCategoryHeaders.has(headerKey)||/^категория\\d+$/.test(headerKey)||/^category\\d+$/.test(headerKey)){
+        if(genericCategoryHeaders.has(headerKey)||/^категория\d+$/.test(headerKey)||/^category\d+$/.test(headerKey)){
           for(const token of importCategoryTokens(value)){
             const code=importCategoryLookup.get(importHeaderKey(token));
             if(code)categoryItems.push({category_code:code,source_label:sourceLabel,source_date:sourceDate});
