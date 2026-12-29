@@ -163,6 +163,8 @@ let reportHtml = "";
 let allAdminData = null;
 let preventionCommunicationHours = [];
 let preventionCommunicationDeliveries = [];
+let preventionCommunicationProtocols = [];
+let editingProtocolDeliveryId = null;
 let preventionMonthlyReports = [];
 let preventionMonthlyReportDirections = [];
 let currentMonthlyReport = null;
@@ -206,6 +208,54 @@ function canEditPreventionProgramPlanUI(plan) {
 }
 function fullStudentName(id) { return students.find((s) => s.id === id)?.full_name || "Обучающийся не найден"; }
 function groupDepartment(g) { return departments.find((d) => d.id === g.department_id)?.name || "Отделение не определено"; }
+function groupPickerFilterMatches(group) {
+  const departmentId=$("department-filter")?.value||"all";
+  if(departmentId!=="all"&&group.department_id!==departmentId)return false;
+  const query=String($("group-search")?.value||"").trim().toLocaleLowerCase("ru-RU");
+  if(!query)return true;
+  const haystack=[
+    group.code,
+    group.specialty,
+    group.course?String(group.course)+" курс":"",
+    groupDepartment(group)
+  ].filter(Boolean).join(" ").toLocaleLowerCase("ru-RU");
+  return haystack.includes(query);
+}
+function renderGroupPicker() {
+  const departmentFilter=$("department-filter");
+  const search=$("group-search");
+  const groupSelect=$("group-select");
+  const status=$("group-picker-status");
+  if(!departmentFilter||!search||!groupSelect)return;
+
+  const oldDepartment=departmentFilter.value||"all";
+  const availableDepartmentIds=[...new Set(groups.map(g=>g.department_id))];
+  const availableDepartments=departments.filter(d=>availableDepartmentIds.includes(d.id));
+  departmentFilter.innerHTML='<option value="all">Все доступные отделения</option>'+
+    availableDepartments.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join("");
+  departmentFilter.value=availableDepartmentIds.includes(oldDepartment)?oldDepartment:"all";
+
+  const filtered=groups.filter(groupPickerFilterMatches);
+  const options=[];
+  const selectedIsOutside=selectedGroup&&!filtered.some(g=>g.id===selectedGroup.id);
+  if(selectedGroup&&selectedIsOutside) {
+    options.push('<option value="'+esc(selectedGroup.id)+'">Текущая: '+esc(selectedGroup.code)+' · '+esc(groupDepartment(selectedGroup))+' (вне фильтра)</option>');
+  }
+  filtered.filter(g=>g.id!==selectedGroup?.id).forEach(g=>{
+    options.push('<option value="'+esc(g.id)+'">'+esc(g.code)+' · '+esc(groupDepartment(g))+
+      (g.course?' · '+esc(g.course)+' курс':'')+'</option>');
+  });
+  groupSelect.innerHTML=options.length?options.join(""):'<option value="">Нет совпадений</option>';
+  if(selectedGroup&&groups.some(g=>g.id===selectedGroup.id))groupSelect.value=selectedGroup.id;
+  else if(filtered[0])groupSelect.value=filtered[0].id;
+
+  if(status) {
+    const currentLabel=selectedGroup
+      ?'Активная: '+selectedGroup.code+(selectedIsOutside?' · не совпадает с фильтром':'')
+      :'Активная группа не выбрана';
+    status.textContent=currentLabel+' · найдено групп: '+filtered.length+' из '+groups.length;
+  }
+}
 function setTab(tab) {
   currentTab = tab;
   document.querySelectorAll(".tabs button[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
@@ -258,19 +308,23 @@ function monthlyReportScope() {
   throw new Error("Для этой роли не настроена область помесячной отчётности.");
 }
 async function loadPreventionMonthlyWorkspace() {
-  const [hoursResult,deliveriesResult,reportsResult]=await Promise.all([
+  const [hoursResult,deliveriesResult,protocolsResult,reportsResult]=await Promise.all([
     db.schema("okpt").from("prevention_communication_hours").select("*")
       .eq("academic_year","2026–2027").order("month_start").order("scheduled_on"),
     db.schema("okpt").from("prevention_communication_deliveries").select("*")
       .order("actual_on",{ascending:false}),
+    db.schema("okpt").from("prevention_communication_protocols").select("*")
+      .order("protocol_date",{ascending:false}),
     db.schema("okpt").from("prevention_monthly_reports").select("*")
       .order("report_month",{ascending:false}).order("created_at",{ascending:false})
   ]);
   if(hoursResult.error)throw hoursResult.error;
   if(deliveriesResult.error)throw deliveriesResult.error;
+  if(protocolsResult.error)throw protocolsResult.error;
   if(reportsResult.error)throw reportsResult.error;
   preventionCommunicationHours=hoursResult.data||[];
   preventionCommunicationDeliveries=deliveriesResult.data||[];
+  preventionCommunicationProtocols=protocolsResult.data||[];
   preventionMonthlyReports=reportsResult.data||[];
   const reportIds=preventionMonthlyReports.map(x=>x.id);
   if(reportIds.length) {
@@ -323,9 +377,10 @@ function renderPreventionHoursYearOverview() {
     return;
   }
   $("prevention-hours-year-overview").innerHTML=list.map(hour=>{
-    const targets=groupIdsForHour(hour);
+    const targets=groupIdsForHour(hour).filter(groupPickerFilterMatches);
+    const targetIds=new Set(targets.map(g=>g.id));
     const completed=preventionCommunicationDeliveries.filter(d=>
-      d.hour_id===hour.id&&d.status==="completed"
+      d.hour_id===hour.id&&d.status==="completed"&&targetIds.has(d.group_id)
     ).length;
     const label=monthlyPreventionDirectionLabels[hour.direction_code]||hour.direction_code;
     const date=hour.scheduled_on||"Дата не назначена";
@@ -387,6 +442,7 @@ function renderPreventionHours() {
     const group=selectedGroup;
     const applies=hourAppliesToGroup(hour,group);
     const delivery=preventionCommunicationDeliveries.find(x=>x.hour_id===hour.id&&x.group_id===group?.id);
+    const protocol=delivery?preventionCommunicationProtocols.find(p=>p.delivery_id===delivery.id):null;
     const approved=hour.status==="approved";
     const sourceUrl=/^https?:\/\//i.test(String(hour.source_url||""))?hour.source_url:"";
     const materialUrl=/^https?:\/\//i.test(String(hour.material_url||""))?hour.material_url:"";
@@ -410,6 +466,17 @@ function renderPreventionHours() {
       :applies&&!approved
         ?'<div class="notice">Тема ещё не утверждена. Отметка проведения станет доступна после утверждения центрального плана.</div>'
         :"";
+    const protocolActions=delivery?.status==="completed"
+      ?(protocol
+        ?'<span class="pill">Протокол сохранён</span>'+
+          (protocol.created_by===profile?.id?'<button type="button" class="btn ghost" data-edit-protocol="'+esc(delivery.id)+'">Редактировать протокол</button>':"")+
+          '<button type="button" class="btn secondary" data-download-protocol="'+esc(protocol.id)+'">Скачать протокол Word</button>'+
+          '<button type="button" class="btn ghost" data-print-protocol="'+esc(protocol.id)+'">Печать протокола</button>'
+        :'<button type="button" class="btn secondary" data-create-protocol="'+esc(delivery.id)+'">Составить протокол</button>')
+      :"";
+    const protocolForm=delivery?.status==="completed"&&editingProtocolDeliveryId===delivery.id
+      ?renderPreventionProtocolEditor(hour,group,delivery,protocol)
+      :"";
     return '<article class="prevention-hour-card">'+
       '<div class="prevention-hour-header"><div><span class="eyebrow dark">'+esc(monthLabel(hour.month_start))+' · '+esc(monthlyPreventionDirectionLabels[hour.direction_code]||hour.direction_code)+'</span><h4>'+esc(hour.title)+'</h4></div><span class="pill">'+esc(preventionStatusLabel(hour.status))+'</span></div>'+
       '<div class="prevention-hour-meta"><span>'+esc(groupLabel)+'</span><span>'+esc(hour.scheduled_on||"Дата будет назначена")+'</span><span>'+fmt(hour.duration_minutes||45)+' мин.</span><span>'+esc(hour.format||"Час общения")+'</span></div>'+
@@ -418,7 +485,7 @@ function renderPreventionHours() {
       (materialUrl&&materialUrl!==sourceUrl?'<a class="prevention-hour-source" href="'+esc(materialUrl)+'" target="_blank" rel="noopener">Открыть методический материал ↗</a>':"")+
       '<div class="prevention-hour-actions">'+editButton+approvalButton+
       (applies&&delivery?'<span class="pill">'+esc(preventionStatusLabel(delivery.status))+' · '+fmt(delivery.participants_count)+'/'+fmt(delivery.eligible_count)+' участников</span>':"")+
-      '</div>'+deliveryForm+'</article>';
+      protocolActions+'</div>'+deliveryForm+protocolForm+'</article>';
   }).join("");
 }
 function editPreventionHour(id) {
@@ -558,6 +625,108 @@ async function savePreventionDelivery(event,form) {
   renderPreventionHours();
   renderMonthlyPreventionReports();
 }
+function renderPreventionProtocolEditor(hour,group,delivery,protocol) {
+  const canEdit=!protocol||protocol.created_by===profile?.id;
+  if(!canEdit)return '<div class="notice">Протокол создан другим ответственным сотрудником. Просмотр и печать доступны; изменение доступно его автору.</div>';
+  const date=delivery.actual_on||"";
+  const agenda=protocol?.agenda_text||hour.title;
+  const heard=protocol?.heard_text||delivery.result_summary||hour.purpose||"";
+  return '<form class="prevention-protocol-form form-grid" data-protocol-form="'+esc(delivery.id)+'">'+
+    '<div class="full"><h5>'+(protocol?"Редактирование протокола":"Протокол часа общения")+'</h5>'+
+    '<p class="prevention-protocol-note">Протокол составляется после отметки «Проведено». Численность участников и дата берутся из подтверждённой записи группы. Не включай ФИО обучающихся, диагнозы, индивидуальные ответы СПТ/МБОС и сведения закрытых случаев.</p></div>'+
+    '<div><label>Номер протокола</label><input name="protocol_number" value="'+esc(protocol?.protocol_number||"")+'" placeholder="Например, 01"></div>'+
+    '<div><label>Дата протокола / проведения</label><input type="date" name="protocol_date" value="'+esc(date)+'" readonly></div>'+
+    '<div><label>Место проведения</label><input name="venue" value="'+esc(protocol?.venue||"")+'" placeholder="Кабинет / актовый зал"></div>'+
+    '<div><label>Председатель</label><input name="chairperson_name" value="'+esc(protocol?.chairperson_name||profile?.full_name||"")+'"></div>'+
+    '<div><label>Секретарь</label><input name="secretary_name" value="'+esc(protocol?.secretary_name||"")+'"></div>'+
+    '<div><label>Приглашено (чел.)</label><input name="invited_count" type="number" min="0" value="'+esc(protocol?.invited_count??delivery.eligible_count??0)+'"></div>'+
+    '<div class="full"><label>Повестка</label><textarea name="agenda_text" rows="2">'+esc(agenda)+'</textarea></div>'+
+    '<div class="full"><label>СЛУШАЛИ</label><textarea name="heard_text" rows="3" placeholder="Краткое содержание выступления / проведённого часа общения">'+esc(heard)+'</textarea></div>'+
+    '<div class="full"><label>ОБСУДИЛИ</label><textarea name="discussion_text" rows="3" placeholder="Основные вопросы, предложения и обобщённая обратная связь">'+esc(protocol?.discussion_text||"")+'</textarea></div>'+
+    '<div class="full"><label>ПОСТАНОВИЛИ / РЕШИЛИ</label><textarea name="resolutions_text" rows="3" placeholder="Решения, ответственные и сроки при необходимости">'+esc(protocol?.resolutions_text||"")+'</textarea></div>'+
+    '<div class="full"><label>Приложения</label><textarea name="attachments_text" rows="2" placeholder="При наличии — материалы, презентация, памятки">'+esc(protocol?.attachments_text||"")+'</textarea></div>'+
+    '<div class="full"><div class="notice">Зафиксировано по группе <b>'+esc(group?.code||"")+'</b>: участвовали <b>'+fmt(delivery.participants_count)+'</b> из <b>'+fmt(delivery.eligible_count)+'</b>. Именной список присутствующих не формируется.</div></div>'+
+    '<div class="full toolbar"><button type="submit" class="btn primary">Сохранить протокол</button><button type="button" class="btn ghost" data-cancel-protocol>Отмена</button></div>'+
+    '</form>';
+}
+function buildPreventionCommunicationProtocolHtml(protocol) {
+  const delivery=preventionCommunicationDeliveries.find(d=>d.id===protocol.delivery_id);
+  const hour=preventionCommunicationHours.find(h=>h.id===protocol.hour_id);
+  const group=groups.find(g=>g.id===protocol.group_id);
+  const department=group?groupDepartment(group):"—";
+  if(!delivery||!hour||!group)return "";
+  const number=protocol.protocol_number?" № "+esc(protocol.protocol_number):"";
+  const body=
+    '<div class="protocol-document">'+
+    '<p style="text-align:center"><b>Омский колледж профессиональных технологий</b></p>'+
+    '<h1>ПРОТОКОЛ'+number+'</h1>'+
+    '<h2>проведения централизованного часа общения</h2>'+
+    '<p><b>Дата:</b> '+esc(protocol.protocol_date)+' &nbsp; <b>Место:</b> '+esc(protocol.venue||"—")+'</p>'+
+    '<p><b>Отделение:</b> '+esc(department)+'<br><b>Группа:</b> '+esc(group.code)+' · '+esc(group.specialty||"")+'<br><b>Курс:</b> '+esc(group.course||"—")+'</p>'+
+    '<p><b>Направление:</b> '+esc(monthlyPreventionDirectionLabels[hour.direction_code]||hour.direction_code)+'<br><b>Тема:</b> '+esc(hour.title)+'<br><b>Формат:</b> '+esc(delivery.format_used||hour.format||"Час общения")+'</p>'+
+    '<p><b>Председатель:</b> '+esc(protocol.chairperson_name||"—")+'<br><b>Секретарь:</b> '+esc(protocol.secretary_name||"—")+'</p>'+
+    '<p><b>Присутствовали:</b> '+fmt(delivery.participants_count)+' из '+fmt(delivery.eligible_count)+' обучающихся группы. <b>Приглашено:</b> '+fmt(protocol.invited_count)+' чел.</p>'+
+    '<h3>Повестка</h3><p>'+esc(protocol.agenda_text||"—").replace(/\\n/g,"<br>")+'</p>'+
+    '<h3>СЛУШАЛИ</h3><p>'+esc(protocol.heard_text||"—").replace(/\\n/g,"<br>")+'</p>'+
+    '<h3>ОБСУДИЛИ</h3><p>'+esc(protocol.discussion_text||"—").replace(/\\n/g,"<br>")+'</p>'+
+    '<h3>ПОСТАНОВИЛИ / РЕШИЛИ</h3><p>'+esc(protocol.resolutions_text||"—").replace(/\\n/g,"<br>")+'</p>'+
+    '<h3>Приложения</h3><p>'+esc(protocol.attachments_text||"—").replace(/\\n/g,"<br>")+'</p>'+
+    '<p><i>Протокол содержит агрегированную информацию о численности. Именной список обучающихся, индивидуальные результаты обследований и сведения закрытых профилактических случаев в документ не включаются.</i></p>'+
+    '<div class="protocol-signatures"><div>Председатель<br><br>'+esc(protocol.chairperson_name||"")+' __________________</div><div>Секретарь<br><br>'+esc(protocol.secretary_name||"")+' __________________</div></div>'+
+    '</div>';
+  return wrapDocument(body);
+}
+async function savePreventionCommunicationProtocol(event,form) {
+  event.preventDefault();
+  const deliveryId=form.dataset.protocolForm;
+  const delivery=preventionCommunicationDeliveries.find(d=>d.id===deliveryId);
+  const hour=delivery?preventionCommunicationHours.find(h=>h.id===delivery.hour_id):null;
+  if(!delivery||delivery.status!=="completed"||!delivery.actual_on||!hour||delivery.group_id!==selectedGroup?.id) {
+    setMessage("app-message","Протокол доступен только для проведённого часа в активной группе.",true);
+    return;
+  }
+  const existing=preventionCommunicationProtocols.find(p=>p.delivery_id===deliveryId);
+  if(existing&&existing.created_by!==profile.id) {
+    setMessage("app-message","Изменять протокол может только его автор. Для просмотра и печати используй сохранённый документ.",true);
+    return;
+  }
+  const fd=new FormData(form);
+  const invited=Math.max(0,Number(fd.get("invited_count")||0));
+  const row={
+    delivery_id:deliveryId,hour_id:delivery.hour_id,group_id:delivery.group_id,
+    protocol_number:String(fd.get("protocol_number")||"").trim(),
+    protocol_date:delivery.actual_on,
+    venue:String(fd.get("venue")||"").trim(),
+    chairperson_name:String(fd.get("chairperson_name")||"").trim(),
+    secretary_name:String(fd.get("secretary_name")||"").trim(),
+    invited_count:invited,
+    agenda_text:String(fd.get("agenda_text")||"").trim(),
+    heard_text:String(fd.get("heard_text")||"").trim(),
+    discussion_text:String(fd.get("discussion_text")||"").trim(),
+    resolutions_text:String(fd.get("resolutions_text")||"").trim(),
+    attachments_text:String(fd.get("attachments_text")||"").trim(),
+    created_by:existing?.created_by||profile.id,
+    updated_by:profile.id
+  };
+  if(!row.agenda_text||!row.heard_text) {
+    setMessage("app-message","Заполни повестку и раздел «СЛУШАЛИ».",true);
+    return;
+  }
+  const {error}=await db.schema("okpt").from("prevention_communication_protocols")
+    .upsert(row,{onConflict:"delivery_id"});
+  if(error) {setMessage("app-message",error.message,true);return;}
+  editingProtocolDeliveryId=null;
+  await loadPreventionMonthlyWorkspace();
+  renderPreventionHours();
+  setMessage("app-message","Протокол по часу общения сохранён.");
+}
+function setProtocolEditor(deliveryId) {
+  editingProtocolDeliveryId=deliveryId;
+  renderPreventionHours();
+  const form=document.querySelector('[data-protocol-form="'+deliveryId+'"]');
+  form?.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
 function renderMonthlyDirectionFields(directions=[]) {
   const map=new Map(directions.map(x=>[x.direction_code,x]));
   $("monthly-report-direction-fields").innerHTML=Object.entries(monthlyPreventionDirectionLabels).map(([code,label])=>{
@@ -809,6 +978,24 @@ function bindPreventionMonthlyWorkspaceHandlers() {
   $("prevention-hour-month").addEventListener("change",()=>renderPreventionHours());
   $("prevention-hours-month").addEventListener("change",()=>renderPreventionHours());
   $("prevention-hours-list").addEventListener("click",async e=>{
+    const createProtocol=e.target.closest("[data-create-protocol]");
+    if(createProtocol){setProtocolEditor(createProtocol.dataset.createProtocol);return;}
+    const editProtocol=e.target.closest("[data-edit-protocol]");
+    if(editProtocol){setProtocolEditor(editProtocol.dataset.editProtocol);return;}
+    const cancelProtocol=e.target.closest("[data-cancel-protocol]");
+    if(cancelProtocol){editingProtocolDeliveryId=null;renderPreventionHours();return;}
+    const downloadProtocol=e.target.closest("[data-download-protocol]");
+    if(downloadProtocol){
+      const protocol=preventionCommunicationProtocols.find(p=>p.id===downloadProtocol.dataset.downloadProtocol);
+      if(protocol)downloadHtml("Протокол_часа_общения_"+protocol.protocol_date+".doc",buildPreventionCommunicationProtocolHtml(protocol));
+      return;
+    }
+    const printProtocol=e.target.closest("[data-print-protocol]");
+    if(printProtocol){
+      const protocol=preventionCommunicationProtocols.find(p=>p.id===printProtocol.dataset.printProtocol);
+      if(protocol)printHtml(buildPreventionCommunicationProtocolHtml(protocol));
+      return;
+    }
     const edit=e.target.closest("[data-edit-hour]");
     if(edit)editPreventionHour(edit.dataset.editHour);
     const button=e.target.closest("[data-approve-hour]");
@@ -832,6 +1019,8 @@ function bindPreventionMonthlyWorkspaceHandlers() {
     if(!$("prevention-hour-id").value)$("prevention-hour-cancel").classList.add("hidden");
   },0));
   $("prevention-hours-list").addEventListener("submit",async e=>{
+    const protocolForm=e.target.closest("[data-protocol-form]");
+    if(protocolForm){await savePreventionCommunicationProtocol(e,protocolForm);return;}
     const form=e.target.closest("[data-delivery-hour]");
     if(form)await savePreventionDelivery(e,form);
   });
@@ -981,16 +1170,13 @@ async function loadBaseData() {
   groups = gRes.data || [];
   departments = dRes.data || [];
   if (!groups.length) {
-    $("group-select").innerHTML = '<option value="">Нет доступных групп</option>';
     selectedGroup = null;
+    renderGroupPicker();
     return;
   }
   const old = selectedGroup?.id;
   selectedGroup = groups.find((g) => g.id === old) || groups[0];
-  $("group-select").innerHTML = groups.map((g) =>
-    '<option value="' + esc(g.id) + '">' + esc(g.code) + " · " + esc(groupDepartment(g)) + "</option>"
-  ).join("");
-  $("group-select").value = selectedGroup.id;
+  renderGroupPicker();
   await loadSelectedGroup();
   if (profile.role === "admin") {
     await loadAdminData();
@@ -3131,9 +3317,17 @@ $("staff-invite-form").addEventListener("submit",async (e)=>{
   await loadStaffDirectory();
 });
 
+$("department-filter").addEventListener("change",renderGroupPicker);
+$("group-search").addEventListener("input",renderGroupPicker);
+$("group-filter-reset").addEventListener("click",()=>{
+  $("department-filter").value="all";
+  $("group-search").value="";
+  renderGroupPicker();
+});
 $("group-select").addEventListener("change",async ()=>{
   selectedGroup=groups.find((g)=>g.id===$("group-select").value)||null;
   if (!selectedGroup) return;
+  renderGroupPicker();
   await loadSelectedGroup();
 });
 document.querySelectorAll(".tabs button[data-tab]").forEach((b)=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
