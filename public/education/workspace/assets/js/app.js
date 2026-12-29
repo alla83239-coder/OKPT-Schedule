@@ -1295,6 +1295,7 @@ async function loadProfile() {
     show("admin-tab",true);
     show("student-import-panel",true);
     show("desktop-file-import-panel",true);
+    show("desktop-roster-history-panel",true);
     show("prevention-form-wrap",true);
     show("testing-tab",true);
     show("routes-tab",true);
