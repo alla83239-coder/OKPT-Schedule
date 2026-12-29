@@ -473,9 +473,14 @@
           </div>
           <div id="prevention-hour-summary" class="stats-grid"></div>
         </div>
+        <div class="panel">
+          <div class="section-title"><div><h4>Годовой цикл централизованных часов</h4><p class="muted">Единая тема месяца для колледжа, отделения или выбранных групп. Открой месяц, чтобы настроить дату, методический материал и статус.</p></div><span class="pill">Сентябрь — июнь</span></div>
+          <div id="prevention-hours-year-overview" class="case-list"></div>
+        </div>
         <div id="prevention-hour-editor" class="panel hidden">
           <div class="section-title"><div><h4>Добавить централизованный час общения</h4><p class="muted">Новый час сначала сохраняется как проект. После проверки содержания и даты его утверждает администратор или заместитель директора по ВР.</p></div></div>
           <form id="prevention-hour-form" class="form-grid">
+            <input id="prevention-hour-id" type="hidden">
             <div><label for="prevention-hour-month">Месяц плана</label><input id="prevention-hour-month" type="month" required></div>
             <div><label for="prevention-hour-date">Дата проведения</label><input id="prevention-hour-date" type="date"></div>
             <div><label for="prevention-hour-scope">Уровень назначения</label><select id="prevention-hour-scope"><option value="college">Весь колледж</option><option value="department">Отделение</option><option value="group">Одна группа</option></select></div>
@@ -493,7 +498,7 @@
             <div class="full"><label for="prevention-hour-result">Ожидаемый результат</label><textarea id="prevention-hour-result" rows="2"></textarea></div>
             <div><label for="prevention-hour-source">Методический источник</label><input id="prevention-hour-source" placeholder="Например: Навигатор профилактики 2026"></div>
             <div><label for="prevention-hour-url">Ссылка на материал</label><input id="prevention-hour-url" type="url" placeholder="https://..."></div>
-            <div class="full toolbar"><button type="submit" class="btn primary">Сохранить проект часа</button><span id="prevention-hour-form-status" class="muted"></span></div>
+            <div class="full toolbar"><button type="submit" class="btn primary">Сохранить проект часа</button><button id="prevention-hour-cancel" class="btn ghost hidden" type="button">Отменить редактирование</button><span id="prevention-hour-form-status" class="muted"></span></div>
           </form>
         </div>
         <div class="section-title"><div><h4>План месяца и отметки групп</h4><p class="muted">Статус «проведено» ставится только после заполнения отчёта группы. Черновики централизованных часов не считаются запланированными к исполнению до утверждения.</p></div></div>
@@ -514,6 +519,10 @@
             <div><label>Автор</label><div id="monthly-report-author-label" class="muted"></div></div>
           </div>
           <div id="monthly-report-summary" class="stats-grid"></div>
+        </div>
+        <div class="panel">
+          <div class="section-title"><div><h4>Состояние ежемесячной отчётности по группам</h4><p class="muted">Для каждого доступного подразделения показывается статус отчёта классного руководителя. Отчёты социального педагога, педагога-психолога, педагога-организатора и руководителей видны ниже в общем перечне поступивших материалов.</p></div></div>
+          <div id="monthly-report-coverage" class="case-list"></div>
         </div>
         <div class="panel">
           <div class="section-title"><div><h4>Мой отчёт за месяц</h4><p class="muted">Заполняется отдельно за каждый календарный месяц. После отправки доступен просмотр; доработать можно после возврата проверяющим.</p></div><span id="monthly-report-status" class="pill"></span></div>
