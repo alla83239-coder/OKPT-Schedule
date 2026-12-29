@@ -14,3 +14,6 @@ Thumbs.db
 *.csv
 data/private/
 imports/private/
+
+# Local encrypted desktop backups
+*.okptbackup
