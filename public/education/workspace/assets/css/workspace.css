@@ -125,7 +125,9 @@
 
 /* Department and searchable group picker */
 .group-picker{width:min(100%,520px);min-width:280px}
-.group-picker-filters{display:grid;grid-template-columns:minmax(135px,.9fr) minmax(180px,1.1fr);gap:8px;align-items:end}
+.group-picker-filters{display:grid;grid-template-columns:minmax(175px,1fr) minmax(120px,.65fr) minmax(190px,1.15fr);gap:8px;align-items:end}
+.group-picker-filters select,.group-picker-filters input{min-width:0}
+.group-picker-filters select:focus,.group-picker-filters input:focus{outline:2px solid rgba(57,115,160,.25);outline-offset:1px}
 .group-picker-filters label,.group-picker-selection label{margin:0 0 5px}
 .group-picker-filters input,.group-picker-filters select,.group-picker-selection select{min-width:0}
 .group-picker-selection{margin-top:7px}
@@ -133,7 +135,8 @@
 .group-picker-footer .muted{font-size:10px}
 .group-picker-footer .mini-button{white-space:nowrap;flex-shrink:0}
 @media(max-width:850px){.group-picker{width:100%;min-width:0}}
-@media(max-width:600px){.group-picker-filters{grid-template-columns:1fr}.group-picker-footer{align-items:flex-start;flex-direction:column}}
+@media(max-width:900px){.group-picker-filters{grid-template-columns:1fr 1fr}.group-picker-filters>div:last-child{grid-column:1/-1}}
+@media(max-width:600px){.group-picker-filters{grid-template-columns:1fr}.group-picker-filters>div:last-child{grid-column:auto}.group-picker-footer{align-items:flex-start;flex-direction:column}}
 
 /* Prevention communication protocol */
 .prevention-protocol-form{margin-top:12px;padding:14px;border:1px solid #cbd9e5;border-radius:10px;background:#f8fbfd}
