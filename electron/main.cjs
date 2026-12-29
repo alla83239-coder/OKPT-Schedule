@@ -117,52 +117,54 @@ ipcMain.handle('okpt-local-store:write', async (event, value) => {
   return writeEncryptedStore(value);
 });
 
-ipcMain.handle('okpt-local-store:backup-export', async (event) => {
+function encryptPortableBackup(value, passphrase) {
+  const salt=crypto.randomBytes(16),iv=crypto.randomBytes(12);
+  const key=crypto.scryptSync(passphrase,salt,32);
+  const cipher=crypto.createCipheriv('aes-256-gcm',key,iv);
+  const encrypted=Buffer.concat([cipher.update(Buffer.from(JSON.stringify(value),'utf8')),cipher.final()]);
+  return {format:'OKPT-PORTABLE-BACKUP',version:1,salt:salt.toString('base64'),iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),data:encrypted.toString('base64')};
+}
+
+function decryptPortableBackup(bundle,passphrase) {
+  if(bundle?.format!=='OKPT-PORTABLE-BACKUP'||bundle?.version!==1)throw new Error('Выбранный файл не является резервной копией ОКПТ.');
+  const key=crypto.scryptSync(passphrase,Buffer.from(bundle.salt,'base64'),32);
+  const decipher=crypto.createDecipheriv('aes-256-gcm',key,Buffer.from(bundle.iv,'base64'));
+  decipher.setAuthTag(Buffer.from(bundle.tag,'base64'));
+  const plain=Buffer.concat([decipher.update(Buffer.from(bundle.data,'base64')),decipher.final()]).toString('utf8');
+  const value=JSON.parse(plain);
+  if(!value||typeof value!=='object'||!value.tables||typeof value.tables!=='object')throw new Error('В резервной копии отсутствует структура локальной базы.');
+  return value;
+}
+
+ipcMain.handle('okpt-local-store:backup-export', async (event, passphrase) => {
   assertTrustedFrame(event);
-  const key = await ensureStorageKey();
-  const state = await readEncryptedStore();
-  if (!state) throw new Error('Локальная база пока пуста.');
-  const envelope = encryptPayload(state, key);
-  const result = await dialog.showSaveDialog(mainWindow, {
-    title: 'Сохранить зашифрованную резервную копию ОКПТ',
-    defaultPath: 'OKPT-local-backup-' + new Date().toISOString().slice(0, 10) + '.okptbackup',
-    filters: [{ name: 'Резервная копия ОКПТ', extensions: ['okptbackup'] }]
+  if(typeof passphrase!=='string'||passphrase.length<10)throw new Error('Пароль резервной копии должен содержать не менее 10 символов.');
+  const state=await readEncryptedStore();
+  if(!state)throw new Error('Локальная база пока пуста.');
+  const bundle=encryptPortableBackup(state,passphrase);
+  const result=await dialog.showSaveDialog(mainWindow,{
+    title:'Сохранить переносимую зашифрованную копию ОКПТ',
+    defaultPath:'OKPT-local-backup-'+new Date().toISOString().slice(0,10)+'.okptbackup',
+    filters:[{name:'Резервная копия ОКПТ',extensions:['okptbackup']}]
   });
-  if (result.canceled || !result.filePath) return { canceled: true };
-  const keyFile = await fs.readFile(KEY_PATH);
-  const bundle = {
-    format: 'OKPT-WINDOWS-LOCAL-BACKUP',
-    version: 1,
-    key: keyFile.toString('base64'),
-    payload: envelope
-  };
-  await fs.writeFile(result.filePath, JSON.stringify(bundle), { mode: 0o600 });
-  return { canceled: false, filePath: result.filePath };
+  if(result.canceled||!result.filePath)return {canceled:true};
+  await fs.writeFile(result.filePath,JSON.stringify(bundle),{mode:0o600});
+  return {canceled:false,filePath:result.filePath};
 });
 
-ipcMain.handle('okpt-local-store:backup-import', async (event) => {
+ipcMain.handle('okpt-local-store:backup-import', async (event, passphrase) => {
   assertTrustedFrame(event);
-  const result = await dialog.showOpenDialog(mainWindow, {
-    title: 'Восстановить резервную копию ОКПТ',
-    properties: ['openFile'],
-    filters: [{ name: 'Резервная копия ОКПТ', extensions: ['okptbackup'] }]
+  if(typeof passphrase!=='string'||passphrase.length<10)throw new Error('Введи пароль резервной копии длиной не менее 10 символов.');
+  const result=await dialog.showOpenDialog(mainWindow,{
+    title:'Восстановить переносимую копию ОКПТ',
+    properties:['openFile'],
+    filters:[{name:'Резервная копия ОКПТ',extensions:['okptbackup']}]
   });
-  if (result.canceled || !result.filePaths?.[0]) return { canceled: true };
-  const bundle = JSON.parse(await fs.readFile(result.filePaths[0], 'utf8'));
-  if (bundle?.format !== 'OKPT-WINDOWS-LOCAL-BACKUP' || bundle?.version !== 1 || !bundle.key || !bundle.payload) {
-    throw new Error('Выбранный файл не является резервной копией ОКПТ.');
-  }
-  const importedKey = safeStorage.decryptString(Buffer.from(bundle.key, 'base64'));
-  decryptPayload(bundle.payload, importedKey);
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const tempKey = KEY_PATH + '.tmp';
-  const tempStore = STORE_PATH + '.tmp';
-  await fs.writeFile(tempKey, Buffer.from(bundle.key, 'base64'), { mode: 0o600 });
-  await fs.writeFile(tempStore, JSON.stringify(bundle.payload), { mode: 0o600 });
-  await fs.rename(tempKey, KEY_PATH);
-  await fs.rename(tempStore, STORE_PATH);
-  cachedKey = importedKey;
-  return { canceled: false, restored: true };
+  if(result.canceled||!result.filePaths?.[0])return {canceled:true};
+  const bundle=JSON.parse(await fs.readFile(result.filePaths[0],'utf8'));
+  const state=decryptPortableBackup(bundle,passphrase);
+  await writeEncryptedStore(state);
+  return {canceled:false,restored:true};
 });
 
 function createWindow() {
