@@ -126,17 +126,24 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
   <div class="section-head"><div><h2>Защищённый рабочий контур системы</h2><p class="muted">Поимённые реестры и социальные паспорта, планы групп, индивидуальное сопровождение, профилактика, централизованные часы общения, методическая библиотека, протоколы и отчётность.</p></div><span class="tag">Требуется персональный вход</span></div>
   <div class="notice">Публичная демонстрация и закрытая рабочая база разделены. Для просмотра ФИО и индивидуальных записей войди в кабинет по учётной записи, выданной администратором. Переключатель ролей на этой странице не предоставляет доступ к персональным данным.</div>
   <div class="panel no-print">
-   <div class="section-head"><div><h3>Быстрый переход к разделам</h3><p class="muted">Откроется нужная вкладка защищённого кабинета. Для работы с персональными данными потребуется персональная учётная запись сотрудника.</p></div></div>
+   <div class="section-head"><div><h3>Быстрый переход к разделам</h3><p class="muted">Демонстрационные разделы открываются без входа и используют обезличенные данные. Для реестров, персональных планов и рабочих записей нажми «Войти в защищённый кабинет».</p></div></div>
    <div class="toolbar">
     <button type="button" class="alt" data-workspace-tab="prevention">Профилактическая работа</button>
     <button type="button" class="alt" data-workspace-tab="prevention-hours">Централизованные часы общения</button>
     <button type="button" class="alt" data-workspace-tab="method-library">Методическая библиотека</button>
     <button type="button" class="alt" data-workspace-tab="monthly-reports">Помесячные отчёты</button>
-    <button type="button" class="ghost" data-workspace-tab="reports">Отчёты</button>
+    <button type="button" class="ghost" data-workspace-tab="reports">Демо-отчёты</button>
+    <button type="button" class="ghost" data-open-secure-workspace>Войти в защищённый кабинет</button>
    </div>
   </div>
   <div style="width:100%;height:min(1100px,calc(100vh - 210px));min-height:720px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff">
    <iframe id="workspace-frame" src="./workspace/" title="Защищённый рабочий контур сотрудников ОКПТ" loading="lazy" referrerpolicy="same-origin" style="width:100%;height:100%;border:0"></iframe>
+  </div>
+ </section>
+ <section id="view-library" class="view">
+  <div class="section-head"><div><h2>Методическая библиотека профилактики и сопровождения</h2><p class="muted">Открытый методический раздел. Не требует доступа к персональным данным. Материалы федеральных и региональных ресурсов, тематические подборки, алгоритмы и ролевые ориентиры.</p></div><span class="tag">Открытый доступ</span></div>
+  <div style="width:100%;height:min(1500px,calc(100vh - 180px));min-height:1000px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff">
+   <iframe id="library-frame" src="./library/" title="Открытая методическая библиотека ОКПТ" loading="lazy" referrerpolicy="same-origin" style="width:100%;height:100%;border:0"></iframe>
   </div>
  </section>
  <section id="view-admin-data" class="view"><div class="notice">Выбери раздел в меню администратора.</div></section>
@@ -642,11 +649,20 @@ if(rpvApplyButton)rpvApplyButton.addEventListener('click',()=>{
 
 const workspaceFrame=$('workspace-frame');
 function openWorkspaceTab(tab){
- if(!workspaceFrame||!tab)return;
+ if(tab==="method-library"){setView("library");return;}
+ const demoTabs={prevention:"plan","prevention-hours":"hours","monthly-reports":"monthly",reports:"monthly"};
+ const demoTab=demoTabs[tab];
+ if(!workspaceFrame||!demoTab)return;
  setView("workspace");
- workspaceFrame.src="./workspace/?tab="+encodeURIComponent(tab);
+ workspaceFrame.src="./workspace/?demo=1&demoTab="+encodeURIComponent(demoTab);
 }
 document.querySelectorAll("[data-workspace-tab]").forEach(button=>button.addEventListener("click",()=>openWorkspaceTab(button.dataset.workspaceTab)));
+const secureWorkspaceButton=document.querySelector("[data-open-secure-workspace]");
+if(secureWorkspaceButton)secureWorkspaceButton.addEventListener("click",()=>{
+ if(!workspaceFrame)return;
+ setView("workspace");
+ workspaceFrame.src="./workspace/";
+});
 
 const rpvFrame=$('rpv-frame');
 if(rpvFrame)rpvFrame.addEventListener('load',()=>{rpvFrameLoaded=true;sendRpvContext();});
@@ -728,8 +744,8 @@ function setView(next){
  renderView();
 }
 function buildNav(){
- const admin=[['overview','Обзор'],['departments','Отделения'],['groups','Группы'],['teachers','Классные руководители'],['passports','Социальные паспорта'],['calendar','Календарь'],['workspace','Защищённый рабочий контур'],['rpv','Конструктор РПВ']];
- const teacher=[['my-group','Моя группа'],['plan','План · 14 глав'],['events','Мероприятия'],['calendar','Календарь'],['passports','Социальный паспорт'],['report','Отчёт'],['workspace','Защищённый рабочий контур'],['rpv','Конструктор РПВ']];
+ const admin=[['overview','Обзор'],['departments','Отделения'],['groups','Группы'],['teachers','Классные руководители'],['passports','Социальные паспорта'],['calendar','Календарь'],['library','Методическая библиотека'],['workspace','Защищённый рабочий контур'],['rpv','Конструктор РПВ']];
+ const teacher=[['my-group','Моя группа'],['plan','План · 14 глав'],['events','Мероприятия'],['calendar','Календарь'],['passports','Социальный паспорт'],['report','Отчёт'],['library','Методическая библиотека'],['workspace','Защищённый рабочий контур'],['rpv','Конструктор РПВ']];
  const items=role==='admin'?admin:teacher;
  $('main-nav').innerHTML=items.map(x=>'<button data-view="'+x[0]+'">'+x[1]+'</button>').join('');
  $('main-nav').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
