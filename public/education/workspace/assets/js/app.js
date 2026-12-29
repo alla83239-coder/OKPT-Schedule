@@ -3163,6 +3163,7 @@ function importCategoryTokens(value) {
 function importCategoryFlag(value) {
   if(value===true||value===1)return true;
   const text=String(value??"").trim().toLocaleLowerCase("ru-RU");
+  if(!text)return false;
   return !["нет","не состоит","не указано","нет данных","false","no","0","-","—"].includes(text);
 }
 function importRowsFromWorkbook(workbook,fileName,XLSX) {
