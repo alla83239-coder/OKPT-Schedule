@@ -123,16 +123,16 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
   <div class="rpv-frame-wrap"><iframe id="rpv-frame" title="Конструктор рабочей программы воспитания" src="./program-constructor/?embedded=1" loading="lazy" referrerpolicy="same-origin"></iframe></div>
  </section>
  <section id="view-workspace" class="view">
-  <div class="section-head"><div><h2>Защищённый рабочий контур системы</h2><p class="muted">Поимённые реестры и социальные паспорта, планы групп, индивидуальное сопровождение, профилактика, централизованные часы общения, методическая библиотека, протоколы и отчётность.</p></div><span class="tag">Требуется персональный вход</span></div>
-  <div class="notice">Публичная демонстрация и закрытая рабочая база разделены. Для просмотра ФИО и индивидуальных записей войди в кабинет по учётной записи, выданной администратором. Переключатель ролей на этой странице не предоставляет доступ к персональным данным.</div>
+  <div class="section-head"><div><h2>Защищённый рабочий контур системы</h2><p class="muted">Поимённые реестры и социальные паспорта, планы групп, индивидуальное сопровождение, профилактика, централизованные часы общения, методическая библиотека, протоколы и отчётность.</p></div><span id="workspace-access-tag" class="tag">Требуется персональный вход</span></div>
+  <div id="workspace-access-note" class="notice">Публичная демонстрация и закрытая рабочая база разделены. Для просмотра ФИО и индивидуальных записей войди в кабинет по учётной записи, выданной администратором. Переключатель ролей на этой странице не предоставляет доступ к персональным данным.</div>
   <div class="panel no-print">
-   <div class="section-head"><div><h3>Быстрый переход к разделам</h3><p class="muted">Демонстрационные разделы открываются без входа и используют обезличенные данные. Для реестров, персональных планов и рабочих записей нажми «Войти в защищённый кабинет».</p></div></div>
+   <div class="section-head"><div><h3>Быстрый переход к разделам</h3><p id="workspace-quick-help" class="muted">Демонстрационные разделы открываются без входа и используют обезличенные данные. Для реестров, персональных планов и рабочих записей нажми «Войти в защищённый кабинет».</p></div></div>
    <div class="toolbar">
-    <button type="button" class="alt" data-workspace-tab="prevention">Профилактическое сопровождение · вход</button>
-    <button type="button" class="alt" data-workspace-tab="prevention-hours">Часы общения · демо-просмотр</button>
+    <button type="button" class="alt" data-workspace-tab="prevention">Профилактическое сопровождение</button>
+    <button type="button" class="alt" data-workspace-tab="prevention-hours">Централизованные часы общения</button>
     <button type="button" class="alt" data-workspace-tab="method-library">Методическая библиотека</button>
-    <button type="button" class="alt" data-workspace-tab="monthly-reports">Помесячные отчёты · демо</button>
-    <button type="button" class="ghost" data-workspace-tab="reports">Пример помесячного отчёта</button>
+    <button type="button" class="alt" data-workspace-tab="monthly-reports">Помесячные отчёты</button>
+    <button type="button" class="ghost" data-workspace-tab="reports">Отчёты</button>
     <button type="button" class="ghost" data-open-secure-workspace>Войти в защищённый кабинет</button>
    </div>
   </div>
@@ -1210,5 +1210,14 @@ async function loadSnapshot(){
  }catch(e){$('connection').textContent='Ошибка подключения';$('connection').style.color='#ffd7d7';$('overview-kpis').innerHTML='<div class="notice error">Не удалось загрузить базу: '+esc(e.message)+'</div>';}
 }
 $('chapter-select').value='0';
+if(window.okptDesktop?.isDesktop){
+ const accessTag=document.getElementById("workspace-access-tag");
+ const accessNote=document.getElementById("workspace-access-note");
+ const quickHelp=document.getElementById("workspace-quick-help");
+ if(accessTag)accessTag.textContent="Локальный режим Windows";
+ if(accessNote)accessNote.textContent="Настольная версия открывает рабочий кабинет без регистрации. Поимённые реестры, индивидуальные профилактические записи и протоколы хранятся локально в зашифрованной базе текущей учётной записи Windows и не отправляются в облачную базу.";
+ if(quickHelp)quickHelp.textContent="Все рабочие разделы открываются без входа. Личные записи остаются в локальной зашифрованной базе этого Windows-профиля.";
+ document.querySelector("[data-open-secure-workspace]")?.classList.add("hidden");
+}
 loadSnapshot();
 </script></body></html>
