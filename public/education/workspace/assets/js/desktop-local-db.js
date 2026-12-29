@@ -10,7 +10,7 @@ const EMPTY_TABLES = [
   "prevention_program_plans","prevention_program_items","prevention_program_item_students",
   "prevention_communication_hours","prevention_communication_deliveries",
   "prevention_communication_protocols","prevention_monthly_reports",
-  "prevention_monthly_report_directions","staff_directory","education_programs"
+  "prevention_monthly_report_directions","staff_directory","education_programs","student_roster_history"
 ];
 
 function compare(a,b) {
