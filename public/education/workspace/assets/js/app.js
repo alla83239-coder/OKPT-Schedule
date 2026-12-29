@@ -395,6 +395,23 @@ function renderPreventionHoursYearOverview() {
   }).join("");
 }
 
+function updatePreventionHourGroupOptions(preferredGroupId=null) {
+  const departmentId=$("prevention-hour-department").value||"";
+  const departmentScoped=["department_head","department_curator"].includes(profileRole());
+  const available=groups.filter(g=>
+    (!departmentScoped||g.department_id===profile.department_id) &&
+    (!departmentId||g.department_id===departmentId)
+  );
+  const select=$("prevention-hour-group");
+  select.innerHTML=available.length
+    ?available.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.code)+' · '+esc(g.specialty||"Специальность не указана")+(g.course?' · '+esc(g.course)+' курс':'')+'</option>').join("")
+    :'<option value="">В выбранном отделении нет доступных групп</option>';
+  const preferred=preferredGroupId||select.value||selectedGroup?.id;
+  if(preferred&&available.some(g=>g.id===preferred))select.value=preferred;
+  else if(available[0])select.value=available[0].id;
+  else select.value="";
+}
+
 function renderPreventionHours() {
   renderPreventionHoursYearOverview();
   const month=$("prevention-hours-month")?.value||preventionMonthValue();
@@ -421,17 +438,16 @@ function renderPreventionHours() {
     const departmentScoped=["department_head","department_curator"].includes(profileRole());
     const availableDepartments=departmentScoped?departments.filter(d=>d.id===profile.department_id):departments;
     const availableGroups=departmentScoped?groups.filter(g=>g.department_id===profile.department_id):groups;
-    $("prevention-hour-department").innerHTML=availableDepartments.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join("");
-    $("prevention-hour-group").innerHTML=availableGroups.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.code)+' · '+esc(groupDepartment(g))+'</option>').join("");
+    const departmentSelect=$("prevention-hour-department");
+    departmentSelect.innerHTML=availableDepartments.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join("");
+    if(selectedGroup&&availableGroups.some(g=>g.id===selectedGroup.id))departmentSelect.value=selectedGroup.department_id;
+    else if(departmentScoped)departmentSelect.value=profile.department_id;
+    else if(!availableDepartments.some(d=>d.id===departmentSelect.value))departmentSelect.value=availableDepartments[0]?.id||"";
     const scopeSelect=$("prevention-hour-scope");
     const collegeOption=scopeSelect.querySelector('option[value="college"]');
     if(collegeOption)collegeOption.disabled=departmentScoped;
     if(departmentScoped&&scopeSelect.value==="college")scopeSelect.value="department";
-    if(selectedGroup&&availableGroups.some(g=>g.id===selectedGroup.id)) {
-      $("prevention-hour-department").value=selectedGroup.department_id;
-      $("prevention-hour-group").value=selectedGroup.id;
-    }
-    if(departmentScoped)$("prevention-hour-department").value=profile.department_id;
+    updatePreventionHourGroupOptions(selectedGroup&&availableGroups.some(g=>g.id===selectedGroup.id)?selectedGroup.id:null);
     show("prevention-hour-department-wrap",scopeSelect.value!=="college");
     show("prevention-hour-group-wrap",scopeSelect.value==="group");
   }
@@ -499,7 +515,7 @@ function editPreventionHour(id) {
   $("prevention-hour-scope").value=hour.scope_type||"college";
   $("prevention-hour-scope").dispatchEvent(new Event("change"));
   $("prevention-hour-department").value=hour.department_id||"";
-  $("prevention-hour-group").value=hour.group_id||"";
+  updatePreventionHourGroupOptions(hour.group_id||null);
   $("prevention-hour-direction").value=hour.direction_code||"";
   $("prevention-hour-title").value=hour.title||"";
   $("prevention-hour-purpose").value=hour.purpose||"";
@@ -537,6 +553,7 @@ async function savePreventionHour(event) {
   if(scope==="department"&&!departmentId) {setMessage("prevention-hour-form-status","Выбери отделение.",true);return;}
   if(scope==="group"&&!groupId) {setMessage("prevention-hour-form-status","Выбери группу.",true);return;}
   if(scope==="group"&&!selectedTargetGroup) {setMessage("prevention-hour-form-status","Выбранная группа не найдена в активном справочнике.",true);return;}
+  if(scope==="group"&&$("prevention-hour-department").value!==selectedTargetGroup?.department_id) {setMessage("prevention-hour-form-status","Сначала выбери отделение, к которому относится учебная группа.",true);return;}
   if(["department_head","department_curator"].includes(profileRole())&&(scope==="college"||departmentId!==profile.department_id)) {setMessage("prevention-hour-form-status","Можно создавать темы только для своего отделения.",true);return;}
   const row={
     academic_year:"2026–2027",month_start:firstDayOfMonth(month),
@@ -975,7 +992,9 @@ function bindPreventionMonthlyWorkspaceHandlers() {
     const scope=$("prevention-hour-scope").value;
     show("prevention-hour-department-wrap",scope!=="college");
     show("prevention-hour-group-wrap",scope==="group");
+    if(scope==="group")updatePreventionHourGroupOptions();
   });
+  $("prevention-hour-department").addEventListener("change",()=>updatePreventionHourGroupOptions());
   $("prevention-hour-form").addEventListener("submit",savePreventionHour);
   $("prevention-hour-month").addEventListener("change",()=>renderPreventionHours());
   $("prevention-hours-month").addEventListener("change",()=>renderPreventionHours());
