@@ -13,7 +13,7 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({
 const fmt = (v) => {
   const raw=String(v??"").trim();
   if(!raw)return "0";
-  const numeric=Number(raw.replace(/\\s/g,"").replace(",","."));
+  const numeric=Number(raw.replace(/\s/g,"").replace(",","."));
   return Number.isFinite(numeric)?numeric.toLocaleString("ru-RU"):raw;
 };
 const today = () => new Date().toISOString().slice(0, 10);
