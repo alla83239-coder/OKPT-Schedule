@@ -197,7 +197,14 @@
     <section id="app-view" class="hidden">
       <div class="welcome-row">
         <div><span class="eyebrow dark">Рабочее пространство</span><h2 id="welcome-title">Группа</h2><p id="role-caption" class="muted"></p></div>
-        <div class="group-picker"><label for="group-select">Учебная группа</label><select id="group-select"></select></div>
+        <div class="group-picker">
+          <div class="group-picker-filters">
+            <div><label for="department-filter">Отделение</label><select id="department-filter"><option value="all">Все доступные отделения</option></select></div>
+            <div><label for="group-search">Найти группу</label><input id="group-search" type="search" placeholder="Код, специальность или курс" autocomplete="off"></div>
+          </div>
+          <div class="group-picker-selection"><label for="group-select">Активная учебная группа</label><select id="group-select"></select></div>
+          <div class="group-picker-footer"><span id="group-picker-status" class="muted" aria-live="polite"></span><button id="group-filter-reset" type="button" class="mini-button">Сбросить фильтры</button></div>
+        </div>
       </div>
       <nav class="tabs" id="workspace-tabs">
         <button data-tab="overview" class="active">Обзор</button>
