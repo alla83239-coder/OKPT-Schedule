@@ -193,7 +193,7 @@ function createWindow() {
   mainWindow.webContents.on('will-navigate', (event, url) => {
     if (!url.startsWith('file://')) event.preventDefault();
   });
-  mainWindow.loadFile(path.join(DIST_DIR, 'education', 'index.html'));
+  mainWindow.loadFile(path.join(DIST_DIR, 'education', 'index.html'), { query: { desktop: '1' } });
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
