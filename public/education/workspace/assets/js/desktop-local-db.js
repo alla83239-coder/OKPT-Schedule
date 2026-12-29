@@ -241,6 +241,37 @@ async function fetchPublicSnapshot(url,key) {
   return data;
 }
 
+export function createParentFrameStorageBridge() {
+  const pending=new Map();
+  let sequence=0;
+  window.addEventListener("message",event=>{
+    if(event.source!==window.parent||event.data?.channel!=="okpt-local-storage-response")return;
+    const request=pending.get(event.data.requestId);
+    if(!request)return;
+    pending.delete(event.data.requestId);
+    clearTimeout(request.timeout);
+    if(event.data.ok)request.resolve(event.data.result);
+    else request.reject(new Error(event.data.error||"Не удалось обратиться к локальному хранилищу Windows."));
+  });
+  function request(action,payload=null) {
+    return new Promise((resolve,reject)=>{
+      const requestId="okpt-local-"+Date.now().toString(36)+"-"+(++sequence);
+      const timeout=setTimeout(()=>{
+        pending.delete(requestId);
+        reject(new Error("Локальное хранилище не ответило. Перезапусти приложение и повтори попытку."));
+      },30000);
+      pending.set(requestId,{resolve,reject,timeout});
+      window.parent.postMessage({channel:"okpt-local-storage-request",requestId,action,payload},"*");
+    });
+  }
+  return {
+    read:()=>request("read"),
+    write:value=>request("write",value),
+    exportBackup:passphrase=>request("exportBackup",{passphrase}),
+    importBackup:passphrase=>request("importBackup",{passphrase})
+  };
+}
+
 export async function createDesktopLocalDb({storage,supabaseUrl,supabaseKey}) {
   if(!storage?.read||!storage?.write)throw new Error("Не доступно локальное зашифрованное хранилище Windows.");
   let state=await storage.read();
