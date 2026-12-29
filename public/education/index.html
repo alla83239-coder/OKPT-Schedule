@@ -641,17 +641,12 @@ if(rpvApplyButton)rpvApplyButton.addEventListener('click',()=>{
 });
 
 const workspaceFrame=$('workspace-frame');
-let pendingWorkspaceTab="";
-function sendWorkspaceTab(){
- if(!pendingWorkspaceTab||!workspaceFrame?.contentWindow)return;
- workspaceFrame.contentWindow.postMessage({type:"OKPT_WORKSPACE_NAVIGATE",tab:pendingWorkspaceTab},location.origin);
-}
-if(workspaceFrame)workspaceFrame.addEventListener("load",sendWorkspaceTab);
-document.querySelectorAll("[data-workspace-tab]").forEach(button=>button.addEventListener("click",()=>{
- pendingWorkspaceTab=button.dataset.workspaceTab;
+function openWorkspaceTab(tab){
+ if(!workspaceFrame||!tab)return;
  setView("workspace");
- sendWorkspaceTab();
-}));
+ workspaceFrame.src="./workspace/?tab="+encodeURIComponent(tab);
+}
+document.querySelectorAll("[data-workspace-tab]").forEach(button=>button.addEventListener("click",()=>openWorkspaceTab(button.dataset.workspaceTab)));
 
 const rpvFrame=$('rpv-frame');
 if(rpvFrame)rpvFrame.addEventListener('load',()=>{rpvFrameLoaded=true;sendRpvContext();});
