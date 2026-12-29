@@ -144,6 +144,7 @@ let staff = [];
 let selectedGroup = null;
 let students = [];
 let categories = [];
+let pendingStudentImport = null;
 let passport = [];
 let workspacePlan = {};
 let events = [];
@@ -1293,6 +1294,7 @@ async function loadProfile() {
     show("auth-view",false);show("access-view",false);show("app-view",true);
     show("admin-tab",true);
     show("student-import-panel",true);
+    show("desktop-file-import-panel",true);
     show("prevention-form-wrap",true);
     show("testing-tab",true);
     show("routes-tab",true);
@@ -3085,6 +3087,323 @@ $("plan-event-form").addEventListener("submit", (e) => {
   renderPlanEvents(); show("plan-event-form",false);
 });
 
+
+const importHeaderKey = (value) => String(value??"").toLocaleLowerCase("ru-RU")
+  .replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/gi,"");
+const importNameKey = (value) => String(value??"").trim().replace(/\\s+/g," ").toLocaleLowerCase("ru-RU").replace(/ё/g,"е");
+const importCategoryLookup = (() => {
+  const map=new Map();
+  Object.entries(categoryLabels).forEach(([code,label])=>{
+    map.set(importHeaderKey(code),code);
+    map.set(importHeaderKey(label),code);
+  });
+  const aliases={
+    "детисироты":"orphansList",
+    "ребеноксирота":"orphansList",
+    "детиоставшиесябезпопеченияродителей":"orphansList",
+    "опекаемые":"orphansGuardians",
+    "внешнийучет":"externalPreventiveRegister",
+    "внешнийпрофилактическийучет":"externalPreventiveRegister",
+    "внутреннийучет":"internalRegister",
+    "внутреннийпрофилактическийучет":"internalRegister",
+    "кдн":"kdn",
+    "овд":"police",
+    "увд":"police",
+    "инвалидность":"invalid",
+    "овз":"ovz",
+    "инвалидовз":"invalidOvz",
+    "многодетные":"largeFamily",
+    "малоимущие":"lowIncome",
+    "неполнаясемья":"singleParent",
+    "общежитие":"dormOct",
+    "социальнаястипендия":"socialStipend"
+  };
+  Object.entries(aliases).forEach(([alias,code])=>map.set(importHeaderKey(alias),code));
+  return map;
+})();
+const genericCategoryHeaders=new Set([
+  "категория","категории","социальнаякатегория","социальныекатегории",
+  "socialcategory","socialcategories","category","categories","category1","category2"
+]);
+function importField(row,aliases) {
+  const keys=new Map(Object.keys(row||{}).map(key=>[importHeaderKey(key),row[key]]));
+  for(const alias of aliases){
+    const key=importHeaderKey(alias);
+    if(keys.has(key)&&String(keys.get(key)??"").trim()!=="")return keys.get(key);
+  }
+  return "";
+}
+function importDateValue(value) {
+  if(value instanceof Date&&!Number.isNaN(value.getTime()))return value.toISOString().slice(0,10);
+  const text=String(value??"").trim();
+  if(!text)return null;
+  let match=text.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);
+  if(match){const d=new Date(Date.UTC(+match[1],+match[2]-1,+match[3]));return d.toISOString().slice(0,10)===text?text:d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}
+  match=text.match(/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})$/);
+  if(match){
+    const day=+match[1],month=+match[2],year=+match[3],d=new Date(Date.UTC(year,month-1,day));
+    if(d.getUTCFullYear()!==year||d.getUTCMonth()!==month-1||d.getUTCDate()!==day)return null;
+    return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  }
+  return null;
+}
+function importAgeStatus(value,ageValue="") {
+  const text=String(value??"").trim().toLocaleLowerCase("ru-RU").replace(/ё/g,"е");
+  if(["minor","несовершеннолетний","несовершеннолетняя","несовершеннолетние","до 18","до18"].includes(text))return "minor";
+  if(["adult","совершеннолетний","совершеннолетняя","совершеннолетние","18+","от 18","от18"].includes(text))return "adult";
+  if(["unknown","не указано","неизвестно","нет данных"].includes(text))return "unknown";
+  const ageText=String(ageValue??"").trim().replace(",",".");
+  const age=Number.parseInt(ageText,10);
+  if(Number.isFinite(age)&&age>=0&&age<=100)return age<18?"minor":"adult";
+  return "unknown";
+}
+function importCategoryTokens(value) {
+  return String(value??"").split(/[;|,\\n]+/).map(x=>x.trim()).filter(Boolean);
+}
+function importCategoryFlag(value) {
+  if(value===true||value===1)return true;
+  const text=String(value??"").trim().toLocaleLowerCase("ru-RU");
+  return ["да","есть","указано","входит","true","yes","1","+","x","х","✓","✔"].includes(text);
+}
+function importRowsFromWorkbook(workbook,fileName) {
+  const merged=new Map(),errors=[],warnings=[];
+  const groupByCode=new Map(groups.map(group=>[importHeaderKey(group.code),group]));
+  const knownCodes=new Set(Object.keys(categoryLabels));
+  let seenRows=0;
+  for(const sheetName of workbook.SheetNames){
+    const sheet=workbook.Sheets[sheetName];
+    const rows=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:false,blankrows:false});
+    if(!rows.length)continue;
+    for(let index=0;index<rows.length;index++){
+      const row=rows[index];
+      if(!Object.values(row).some(value=>String(value??"").trim()))continue;
+      seenRows++;
+      const rawName=importField(row,["ФИО","Фамилия имя отчество","Полное имя","full_name","full name","student name","student","обучающийся","студент"]);
+      const fullName=String(rawName||[
+        importField(row,["Фамилия","surname","last name"]),
+        importField(row,["Имя","first name","given name"]),
+        importField(row,["Отчество","patronymic","middle name"])
+      ].filter(Boolean).join(" ")).trim().replace(/\\s+/g," ");
+      if(!fullName){errors.push(sheetName+" · строка "+(index+2)+": не найдено ФИО.");continue;}
+      let rawGroup=importField(row,["Код группы","Группа","Учебная группа","group_code","group code","group"]);
+      if(!String(rawGroup||"").trim())rawGroup=groupByCode.has(importHeaderKey(sheetName))?sheetName:(selectedGroup?.code||"");
+      const groupText=String(rawGroup||"").trim().split(/[·—–]/)[0].trim();
+      const group=groupByCode.get(importHeaderKey(groupText));
+      if(!group){errors.push(sheetName+" · строка "+(index+2)+": группа «"+groupText+"» не найдена в каталоге ОКПТ.");continue;}
+      const ageStatus=importAgeStatus(importField(row,["Возрастная категория","Возрастной статус","age_status","age status","совершеннолетие"]),importField(row,["Возраст","age"]));
+      const sourceLabel=String(importField(row,["Основание","Источник категории","Основание категории","source_label","category source"])||("Импорт локального реестра: "+fileName)).trim();
+      const sourceDateRaw=importField(row,["Дата основания","Дата документа","Дата категории","source_date","category date","дата"]);
+      const sourceDate=importDateValue(sourceDateRaw);
+      if(String(sourceDateRaw??"").trim()&&!sourceDate)warnings.push(sheetName+" · строка "+(index+2)+": дата основания «"+String(sourceDateRaw)+"» не распознана, дата не будет записана.");
+      const categoryItems=[],unknown=[];
+      const rowEntries=Object.entries(row);
+      for(const [header,value] of rowEntries){
+        const headerKey=importHeaderKey(header);
+        if(genericCategoryHeaders.has(headerKey)||/^категория\\d+$/.test(headerKey)||/^category\\d+$/.test(headerKey)){
+          for(const token of importCategoryTokens(value)){
+            const code=importCategoryLookup.get(importHeaderKey(token));
+            if(code)categoryItems.push({category_code:code,source_label:sourceLabel,source_date:sourceDate});
+            else unknown.push(token);
+          }
+        }else if(importCategoryLookup.has(headerKey)&&importCategoryFlag(value)){
+          categoryItems.push({category_code:importCategoryLookup.get(headerKey),source_label:sourceLabel,source_date:sourceDate});
+        }
+      }
+      const key=group.id+"::"+importNameKey(fullName);
+      let person=merged.get(key);
+      if(!person){
+        person={group,group_id:group.id,full_name:fullName,age_status:ageStatus,categories:[],unknownCategories:[],sheets:new Set()};
+        merged.set(key,person);
+      }else if(person.age_status==="unknown"&&ageStatus!=="unknown")person.age_status=ageStatus;
+      person.sheets.add(sheetName);
+      person.categories.push(...categoryItems);
+      person.unknownCategories.push(...unknown);
+    }
+  }
+  const people=[...merged.values()];
+  people.forEach(person=>{
+    const seen=new Set();
+    person.categories=person.categories.filter(item=>{
+      const key=[item.category_code,item.source_label,item.source_date||""].join("::");
+      if(seen.has(key))return false;
+      seen.add(key);return true;
+    });
+    person.unknownCategories=[...new Set(person.unknownCategories)];
+    if(person.unknownCategories.length)warnings.push(person.full_name+" · неизвестные категории: "+person.unknownCategories.join(", "));
+    person.sheets=[...person.sheets].join(", ");
+  });
+  return {people,errors,warnings,seenRows};
+}
+function renderStudentImportPreview() {
+  const node=$("desktop-student-import-preview-panel");
+  const button=$("desktop-student-import-confirm");
+  if(!node||!button)return;
+  if(!pendingStudentImport){
+    node.classList.add("hidden");node.innerHTML="";button.disabled=true;return;
+  }
+  const data=pendingStudentImport;
+  const newStudents=data.people.filter(person=>!person.existing).length;
+  const categoryCount=data.people.reduce((sum,person)=>sum+person.categoriesToAdd.length,0);
+  const alreadyKnownCategories=data.people.reduce((sum,person)=>sum+person.duplicateCategories,0);
+  const previewRows=data.people.slice(0,10).map(person=>
+    "<tr><td>"+esc(person.group.code)+"</td><td>"+esc(person.full_name)+"</td><td>"+esc(({minor:"Несовершеннолетний",adult:"Совершеннолетний",unknown:"Не указано"})[person.age_status])+"</td><td>"+fmt(person.categories.length)+"</td><td>"+(person.existing?"Уже есть":"Будет добавлен")+"</td></tr>"
+  ).join("");
+  node.innerHTML='<div class="section-title"><div><h4>Проверка перед импортом · '+esc(data.fileName)+'</h4><p class="muted">Строк файла: '+fmt(data.seenRows)+' · новых обучающихся: '+fmt(newStudents)+' · уже в реестре: '+fmt(data.people.length-newStudents)+' · новых категорий: '+fmt(categoryCount)+' · повторов категорий: '+fmt(alreadyKnownCategories)+'</p></div><span class="pill">'+fmt(data.people.length)+' записей</span></div>'+
+    (previewRows?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Группа</th><th>ФИО</th><th>Возраст</th><th>Категорий</th><th>Статус</th></tr></thead><tbody>'+previewRows+'</tbody></table>'+(data.people.length>10?'<p class="muted">Показаны первые 10 строк из '+fmt(data.people.length)+'.</p>':"")+'</div>':'<div class="empty">Нет подходящих строк для импорта.</div>')+
+    (data.errors.length?'<div class="import-warning"><b>Строки, которые не будут импортированы ('+fmt(data.errors.length)+'):</b><ul>'+data.errors.slice(0,12).map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul></div>':"")+
+    (data.warnings.length?'<div class="import-warning"><b>Предупреждения ('+fmt(data.warnings.length)+'):</b><ul>'+data.warnings.slice(0,12).map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul></div>':"")+
+    '<p class="muted">Все импортированные категории получат статус «требует проверки». Существующие записи не удаляются и не перезаписываются.</p>';
+  node.classList.remove("hidden");
+  button.disabled=data.people.length===0||data.categoriesToImport===0&&newStudents===0;
+}
+async function checkDesktopStudentImport() {
+  if(!isDesktopLocal){setMessage("app-message","Импорт Excel/CSV доступен только в настольной локальной версии.",true);return;}
+  const file=$("desktop-student-file")?.files?.[0];
+  if(!file){$("desktop-student-import-status").textContent="Сначала выбери файл Excel или CSV.";return;}
+  const checkButton=$("desktop-student-import-check");
+  checkButton.disabled=true;
+  $("desktop-student-import-status").textContent="Читаю файл и проверяю группы, ФИО и категории…";
+  try{
+    const XLSX=await import("xlsx");
+    const workbook=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+    const parsed=importRowsFromWorkbook(workbook,file.name);
+    if(!parsed.people.length){
+      pendingStudentImport=null;
+      $("desktop-student-import-status").textContent="Не найдено строк для импорта. Проверь заголовки столбцов и код группы.";
+      renderStudentImportPreview();return;
+    }
+    const groupIds=[...new Set(parsed.people.map(person=>person.group_id))];
+    const studentsResult=await db.schema("okpt").from("students")
+      .select("id,group_id,full_name,age_status").in("group_id",groupIds);
+    if(studentsResult.error)throw studentsResult.error;
+    const existingStudents=new Map((studentsResult.data||[]).map(student=>[student.group_id+"::"+importNameKey(student.full_name),student]));
+    parsed.people.forEach(person=>{
+      const existing=existingStudents.get(person.group_id+"::"+importNameKey(person.full_name));
+      person.existing=Boolean(existing);
+      person.existingStudentId=existing?.id||null;
+      person.categoriesToAdd=person.categories.slice();
+      person.duplicateCategories=0;
+    });
+    const studentIds=parsed.people.map(person=>person.existingStudentId).filter(Boolean);
+    if(studentIds.length){
+      const categoriesResult=await db.schema("okpt").from("student_categories")
+        .select("student_id,category_code,source_label,source_date").in("student_id",studentIds);
+      if(categoriesResult.error)throw categoriesResult.error;
+      const existingCategoryKeys=new Set((categoriesResult.data||[]).map(item=>[
+        item.student_id,item.category_code,item.source_label||"",item.source_date||""
+      ].join("::")));
+      parsed.people.forEach(person=>{
+        if(!person.existingStudentId)return;
+        person.categoriesToAdd=person.categoriesToAdd.filter(item=>{
+          const key=[person.existingStudentId,item.category_code,item.source_label||"",item.source_date||""].join("::");
+          if(existingCategoryKeys.has(key)){person.duplicateCategories++;return false;}
+          existingCategoryKeys.add(key);return true;
+        });
+      });
+    }
+    pendingStudentImport={...parsed,fileName:file.name};
+    $("desktop-student-import-status").textContent="Проверка завершена. Просмотри сводку и подтверди импорт.";
+    renderStudentImportPreview();
+  }catch(error){
+    pendingStudentImport=null;renderStudentImportPreview();
+    $("desktop-student-import-status").textContent="Не удалось прочитать файл: "+(error?.message||"ошибка формата");
+  }finally{checkButton.disabled=false;}
+}
+async function importDesktopStudentFile() {
+  if(!isDesktopLocal||!pendingStudentImport)return;
+  const confirmButton=$("desktop-student-import-confirm");
+  confirmButton.disabled=true;
+  $("desktop-student-import-status").textContent="Сохраняю список и категории в локальную базу…";
+  try{
+    const data=pendingStudentImport;
+    const groupIds=[...new Set(data.people.map(person=>person.group_id))];
+    let addedStudents=0,addedCategories=0;
+    const studentRows=data.people.filter(person=>!person.existing).map(person=>({
+      group_id:person.group_id,full_name:person.full_name,age_status:person.age_status,is_active:true
+    }));
+    for(let i=0;i<studentRows.length;i+=200){
+      const result=await db.schema("okpt").from("students").insert(studentRows.slice(i,i+200));
+      if(result.error)throw result.error;
+      addedStudents+=Math.min(200,studentRows.length-i);
+    }
+    const studentsResult=await db.schema("okpt").from("students")
+      .select("id,group_id,full_name").in("group_id",groupIds);
+    if(studentsResult.error)throw studentsResult.error;
+    const studentByKey=new Map((studentsResult.data||[]).map(student=>[
+      student.group_id+"::"+importNameKey(student.full_name),student
+    ]));
+    const studentIds=[...studentByKey.values()].map(student=>student.id);
+    let knownCategoryKeys=new Set();
+    if(studentIds.length){
+      const categoriesResult=await db.schema("okpt").from("student_categories")
+        .select("student_id,category_code,source_label,source_date").in("student_id",studentIds);
+      if(categoriesResult.error)throw categoriesResult.error;
+      knownCategoryKeys=new Set((categoriesResult.data||[]).map(item=>[
+        item.student_id,item.category_code,item.source_label||"",item.source_date||""
+      ].join("::")));
+    }
+    const categoryRows=[];
+    const defaultSource="Импорт локального реестра: "+data.fileName;
+    for(const person of data.people){
+      const student=studentByKey.get(person.group_id+"::"+importNameKey(person.full_name));
+      if(!student)continue;
+      for(const item of person.categoriesToAdd){
+        const sourceLabel=item.source_label||defaultSource;
+        const key=[student.id,item.category_code,sourceLabel,item.source_date||""].join("::");
+        if(knownCategoryKeys.has(key))continue;
+        knownCategoryKeys.add(key);
+        categoryRows.push({
+          student_id:student.id,category_code:item.category_code,
+          source_label:sourceLabel,source_date:item.source_date||null,
+          valid_from:item.source_date||null,valid_until:null,
+          created_by:profile?.id||db.localProfile.id,is_verified:false
+        });
+      }
+    }
+    for(let i=0;i<categoryRows.length;i+=200){
+      const result=await db.schema("okpt").from("student_categories").insert(categoryRows.slice(i,i+200));
+      if(result.error)throw result.error;
+      addedCategories+=Math.min(200,categoryRows.length-i);
+    }
+    const importedPeople=data.people.length;
+    pendingStudentImport=null;
+    renderStudentImportPreview();
+    $("desktop-student-file").value="";
+    $("desktop-student-import-status").textContent="Готово: новых обучающихся — "+addedStudents+"; обработано строк студентов — "+importedPeople+"; добавлено категорий — "+addedCategories+". Все новые категории ожидают проверки.";
+    await loadBaseData();
+    if(selectedGroup)await loadSelectedGroup();
+  }catch(error){
+    $("desktop-student-import-status").textContent="Ошибка сохранения: "+(error?.message||"неизвестная ошибка")+". Повторная проверка не создаст дубликаты уже записанных строк.";
+    confirmButton.disabled=false;
+  }
+}
+async function downloadStudentImportTemplate() {
+  try{
+    const XLSX=await import("xlsx");
+    const workbook=XLSX.utils.book_new();
+    const sheet=XLSX.utils.aoa_to_sheet([
+      ["Код группы","ФИО","Возрастная категория","Категории","Основание","Дата основания"],
+      ["","","","","",""]
+    ]);
+    XLSX.utils.book_append_sheet(workbook,sheet,"Импорт");
+    const instructions=XLSX.utils.aoa_to_sheet([
+      ["Как подготовить файл для локального импорта ОКПТ"],
+      ["Обязательные столбцы: ФИО. Если код группы не указан, используется выбранная в приложении группа."],
+      ["Для импорта нескольких групп укажи точный код группы из каталога ОКПТ в каждой строке."],
+      ["Категории: перечисляй несколько значений через точку с запятой. Используй названия из социального паспорта или системные коды."],
+      ["Можно также сделать отдельный столбец для каждой категории: заголовок — точное название категории, значение — Да / 1 / X."],
+      ["Возрастная категория: minor / adult / unknown либо Несовершеннолетний / Совершеннолетний."],
+      ["Основание и дата основания относятся к категориям этой строки. Не указывай лишние персональные сведения."],
+      ["Импорт локальный: файл и данные сохраняются только в зашифрованной базе текущего Windows-профиля."]
+    ]);
+    XLSX.utils.book_append_sheet(workbook,instructions,"Инструкция");
+    XLSX.writeFile(workbook,"Шаблон_импорта_студентов_ОКПТ.xlsx");
+    $("desktop-student-import-status").textContent="Шаблон Excel скачан.";
+  }catch(error){
+    $("desktop-student-import-status").textContent="Не удалось создать шаблон: "+(error?.message||"ошибка");
+  }
+}
+
 async function importRoster() {
   if (!canEditRoster(profileRole())) return;
   const raw = $("roster-input").value.trim();
@@ -3525,6 +3844,9 @@ document.addEventListener("click",(event)=>{
 });
 $("save-plan").addEventListener("click",savePlan);
 $("import-roster").addEventListener("click",importRoster);
+$("desktop-student-import-check").addEventListener("click",checkDesktopStudentImport);
+$("desktop-student-import-confirm").addEventListener("click",importDesktopStudentFile);
+$("desktop-student-template").addEventListener("click",downloadStudentImportTemplate);
 
 $("forgot-password").addEventListener("click",async()=>{
   const email=$("email").value.trim();
