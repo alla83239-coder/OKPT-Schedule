@@ -1288,6 +1288,7 @@ async function loadProfile() {
     $("session-name").textContent="Локальный профиль Windows · данные хранятся на этом компьютере";
     $("welcome-title").textContent="Локальное рабочее пространство ОКПТ";
     $("role-caption").textContent="Локальный режим без регистрации. Полный доступ в рамках текущей учётной записи Windows.";
+    $("workspace-data-note").textContent="Локальная рабочая база ОКПТ. Записи сохраняются только в зашифрованном хранилище текущего Windows-профиля и не синхронизируются с облаком. Для переноса используй зашифрованную резервную копию.";
     show("logout",false);
     show("auth-view",false);show("access-view",false);show("app-view",true);
     show("admin-tab",true);
