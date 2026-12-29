@@ -3492,22 +3492,36 @@ async function openDemo(){
       department:g.department_name,
       specialty:g.specialty,
       course:g.course,
-      funding:g.funding
+      funding:g.funding,
+      roster_total:g.roster_total,
+      summary_total:g.summary_total
     }));
     demoRpvOutcomes=buildDemoRpvOutcomes(demoStudyGroups);
     demoTestRecords=[];
+    demoHourCompletions=[];
+    demoMonthlyReports=[];
     demoPreventionPlans=[];
     demoPreventionCurrentPlanId=null;
     demoPreventionSequence=1;
     demoSelectedRpvOutcomes=[];
     $("demo-prevention-plan-department").innerHTML=demoDepartments.map((d)=>'<option value="'+esc(d.code)+'">'+esc(d.name)+'</option>').join("");
     $("demo-test-group").innerHTML=demoStudyGroups.map((g)=>'<option value="'+esc(g.code)+'">'+esc(g.code)+' · '+esc(g.department)+' · '+esc(g.specialty)+'</option>').join("");
+    const demoGroupOptions=demoStudyGroups.map((g)=>'<option value="'+esc(g.code)+'">'+esc(g.code)+' · '+esc(g.department)+'</option>').join("");
+    $("demo-hour-group").innerHTML=demoGroupOptions;
+    $("demo-monthly-group").innerHTML=demoGroupOptions;
     $("demo-test-group").value=demoStudyGroups[0].code;
+    $("demo-hour-group").value=demoStudyGroups[0].code;
+    $("demo-monthly-group").value=demoStudyGroups[0].code;
+    $("demo-hour-month").value=preventionMonthValue();
+    $("demo-monthly-month").value=preventionMonthValue();
+    $("demo-test-total").value=Number(demoStudyGroups[0].roster_total??demoStudyGroups[0].summary_total??0);
     status.textContent="Каталог ОКПТ загружен: "+demoDepartments.length+" отделения, "+demoStudyGroups.length+" действующих групп. Тестовые записи, обучающиеся и примеры результатов остаются синтетическими.";
     renderDemoTesting();
     renderDemoRoute();
     updateDemoPlanScopeFields();
     renderDemoPreventionPlan();
+    renderDemoPreventionHours();
+    renderDemoMonthlyReport();
   } catch(error) {
     demoDepartments=[];
     demoStudyGroups=[];
@@ -3537,7 +3551,24 @@ document.querySelectorAll("#demo-tabs [data-demo-tab]").forEach((button)=>button
   $("demo-tab-route").classList.toggle("hidden",tab!=="route");
   $("demo-tab-plan").classList.toggle("active",tab==="plan");
   $("demo-tab-plan").classList.toggle("hidden",tab!=="plan");
+  $("demo-tab-hours").classList.toggle("active",tab==="hours");
+  $("demo-tab-hours").classList.toggle("hidden",tab!=="hours");
+  $("demo-tab-monthly").classList.toggle("active",tab==="monthly");
+  $("demo-tab-monthly").classList.toggle("hidden",tab!=="monthly");
 }));
+$("demo-hour-month").addEventListener("change",renderDemoPreventionHours);
+$("demo-hour-group").addEventListener("change",renderDemoPreventionHours);
+$("demo-hour-list").addEventListener("submit",(e)=>{
+  const form=e.target.closest("[data-demo-hour-form]");
+  if(form)saveDemoHourCompletion(e,form);
+});
+$("demo-monthly-month").addEventListener("change",renderDemoMonthlyReport);
+$("demo-monthly-group").addEventListener("change",renderDemoMonthlyReport);
+$("demo-monthly-report-form").addEventListener("submit",saveDemoMonthlyReport);
+$("demo-test-group").addEventListener("change",()=>{
+  const g=demoStudyGroups.find(x=>x.code===$("demo-test-group").value);
+  if(g)$("demo-test-total").value=Number(g.roster_total??g.summary_total??0);
+});
 $("demo-test-form").addEventListener("submit",(e)=>{
   e.preventDefault();
   const eligible=Number($("demo-test-total").value),participants=Number($("demo-test-count").value);
