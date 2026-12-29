@@ -678,12 +678,13 @@ function renderMonthlyReportReviewList(monthStart) {
   }
   $("monthly-report-review-list").innerHTML=reports.map(r=>{
     const canReview=reviewable&&r.status==="submitted"&&r.author_id!==profile.id;
+    const liveCounts=computeMonthlyHourCounts({scope_type:r.scope_type,department_id:r.department_id,group_id:r.group_id},r.report_month);
     const scope=r.scope_type==="college"?"Колледж":r.scope_type==="department"?"Отделение":"Группа";
     const target=r.scope_type==="group"?(groups.find(g=>g.id===r.group_id)?.code||""):(r.scope_type==="department"?(departments.find(d=>d.id===r.department_id)?.name||""):"");
     return '<article class="monthly-review-card" data-monthly-report="'+esc(r.id)+'">'+
       '<div class="monthly-review-header"><div><h4>'+esc(r.author_name||"Сотрудник")+' · '+esc(roles[r.author_role]||r.author_role)+'</h4><div class="muted">'+esc(scope+(target?" · "+target:""))+'</div></div><span class="pill">'+esc(preventionStatusLabel(r.status))+'</span></div>'+
       '<p class="monthly-report-note">'+esc((r.work_summary||"Отчёт без описания мероприятий").slice(0,650))+'</p>'+
-      '<div class="monthly-report-note">Часы: '+fmt(r.completed_hours_count)+'/'+fmt(r.planned_hours_count)+' · мероприятий дополнительно: '+fmt(r.other_activities_count)+' · участников: '+fmt(r.participants_count)+'</div>'+
+      '<div class="monthly-report-note">Часы (актуально): '+fmt(liveCounts.completed)+'/'+fmt(liveCounts.planned)+' · мероприятий дополнительно: '+fmt(r.other_activities_count)+' · участников: '+fmt(r.participants_count)+'</div>'+
       (r.review_note?'<p class="monthly-report-note"><b>Комментарий проверяющего:</b> '+esc(r.review_note)+'</p>':"")+
       (canReview?'<div class="monthly-review-actions"><textarea data-review-note rows="2" placeholder="Комментарий / что доработать"></textarea><button type="button" class="btn primary" data-review-status="accepted" data-report-id="'+esc(r.id)+'">Принять</button><button type="button" class="btn ghost" data-review-status="returned" data-report-id="'+esc(r.id)+'">Вернуть</button></div>':"")+
       '</article>';
@@ -770,10 +771,11 @@ async function reviewMonthlyPreventionReport(id,status,card) {
 function buildMonthlyPreventionReportHtml(report) {
   const directions=currentMonthlyDirections(report.id);
   const rows=directions.map(d=>"<tr><td>"+esc(monthlyPreventionDirectionLabels[d.direction_code]||d.direction_code)+"</td><td>"+fmt(d.activities_count)+"</td><td>"+fmt(d.participants_count)+"</td><td>"+esc(d.outcome_summary||"—")+"</td></tr>").join("");
+  const liveCounts=computeMonthlyHourCounts({scope_type:report.scope_type,department_id:report.department_id,group_id:report.group_id},report.report_month);
   const scope=report.scope_type==="college"?"Колледж":report.scope_type==="department"?(departments.find(d=>d.id===report.department_id)?.name||"Отделение"):(groups.find(g=>g.id===report.group_id)?.code||"Группа");
   const body="<h1>Помесячный отчёт о профилактической работе</h1><h2>ОКПТ · "+esc(monthLabel(report.report_month))+"</h2>"+
     "<p><b>Ответственный:</b> "+esc(report.author_name)+" · "+esc(roles[report.author_role]||report.author_role)+"<br><b>Масштаб:</b> "+esc(scope)+"<br><b>Статус:</b> "+esc(preventionStatusLabel(report.status))+"</p>"+
-    "<p><b>Централизованные часы:</b> проведено "+fmt(report.completed_hours_count)+" из "+fmt(report.planned_hours_count)+"<br><b>Дополнительные мероприятия:</b> "+fmt(report.other_activities_count)+"<br><b>Участники:</b> "+fmt(report.participants_count)+"<br><b>Родители / законные представители:</b> "+fmt(report.parents_reached_count)+"</p>"+
+    "<p><b>Централизованные часы:</b> проведено "+fmt(liveCounts.completed)+" из "+fmt(liveCounts.planned)+"<br><b>Дополнительные мероприятия:</b> "+fmt(report.other_activities_count)+"<br><b>Участники:</b> "+fmt(report.participants_count)+"<br><b>Родители / законные представители:</b> "+fmt(report.parents_reached_count)+"</p>"+
     "<h3>Направления</h3><table><thead><tr><th>Направление</th><th>Мероприятий</th><th>Участников</th><th>Результат</th></tr></thead><tbody>"+rows+"</tbody></table>"+
     "<h3>Содержание работы</h3><p>"+esc(report.work_summary||"—").replace(/\n/g,"<br>")+"</p>"+
     "<h3>Результаты и динамика</h3><p>"+esc(report.positive_dynamics||"—").replace(/\n/g,"<br>")+"</p>"+
