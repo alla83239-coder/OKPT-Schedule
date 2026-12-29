@@ -693,9 +693,12 @@ function renderPreventionProtocolEditor(hour,group,delivery,protocol) {
   return '<form class="prevention-protocol-form form-grid" data-protocol-form="'+esc(delivery.id)+'">'+
     '<div class="full"><h5>'+(protocol?"Редактирование протокола":"Протокол часа общения")+'</h5>'+
     '<p class="prevention-protocol-note">Протокол составляется после отметки «Проведено». Численность участников и дата берутся из подтверждённой записи группы. Не включай ФИО обучающихся, диагнозы, индивидуальные ответы СПТ/МБОС и сведения закрытых случаев.</p></div>'+
-    '<div><label>Номер протокола</label><input name="protocol_number" value="'+esc(protocol?.protocol_number||"")+'" placeholder="Например, 01"></div>'+
+    '<div><label>Номер протокола</label><input name="protocol_number" value="'+esc(protocol?.protocol_number||"")+'" placeholder="По журналу протоколов"></div>'+
     '<div><label>Дата протокола / проведения</label><input type="date" name="protocol_date" value="'+esc(date)+'" readonly></div>'+
+    '<div><label>Начало</label><input type="time" name="start_time" value="'+esc(protocol?.start_time||"")+'"></div>'+
+    '<div><label>Окончание</label><input type="time" name="end_time" value="'+esc(protocol?.end_time||"")+'"></div>'+
     '<div><label>Место проведения</label><input name="venue" value="'+esc(protocol?.venue||"")+'" placeholder="Кабинет / актовый зал"></div>'+
+    '<div><label>Провёл(а) час общения</label><input name="facilitator_name" value="'+esc(protocol?.facilitator_name||profile?.full_name||"")+'"></div>'+
     '<div><label>Председатель</label><input name="chairperson_name" value="'+esc(protocol?.chairperson_name||profile?.full_name||"")+'"></div>'+
     '<div><label>Секретарь</label><input name="secretary_name" value="'+esc(protocol?.secretary_name||"")+'"></div>'+
     '<div><label>Приглашено (чел.)</label><input name="invited_count" type="number" min="0" value="'+esc(protocol?.invited_count??0)+'"></div>'+
@@ -715,15 +718,21 @@ function buildPreventionCommunicationProtocolHtml(protocol) {
   const department=group?groupDepartment(group):"—";
   if(!delivery||!hour||!group)return "";
   const number=protocol.protocol_number?" № "+esc(protocol.protocol_number):"";
+  const protocolDate=protocol.protocol_date
+    ?new Date(protocol.protocol_date+"T00:00:00").toLocaleDateString("ru-RU")
+    :"—";
+  const timeRange=protocol.start_time&&protocol.end_time
+    ?String(protocol.start_time).slice(0,5)+"–"+String(protocol.end_time).slice(0,5)
+    :"";
   const body=
     '<div class="protocol-document">'+
     '<p style="text-align:center"><b>Омский колледж профессиональных технологий</b></p>'+
     '<h1>ПРОТОКОЛ'+number+'</h1>'+
     '<h2>проведения централизованного часа общения</h2>'+
-    '<p><b>Дата:</b> '+esc(protocol.protocol_date)+' &nbsp; <b>Место:</b> '+esc(protocol.venue||"—")+'</p>'+
+    '<p><b>Дата:</b> '+esc(protocolDate)+(timeRange?' &nbsp; <b>Время:</b> '+esc(timeRange):'')+' &nbsp; <b>Место:</b> '+esc(protocol.venue||"—")+'</p>'+
     '<p><b>Отделение:</b> '+esc(department)+'<br><b>Группа:</b> '+esc(group.code)+' · '+esc(group.specialty||"")+'<br><b>Курс:</b> '+esc(group.course||"—")+'</p>'+
     '<p><b>Направление:</b> '+esc(monthlyPreventionDirectionLabels[hour.direction_code]||hour.direction_code)+'<br><b>Тема:</b> '+esc(hour.title)+'<br><b>Формат:</b> '+esc(delivery.format_used||hour.format||"Час общения")+'</p>'+
-    '<p><b>Председатель:</b> '+esc(protocol.chairperson_name||"—")+'<br><b>Секретарь:</b> '+esc(protocol.secretary_name||"—")+'</p>'+
+    '<p><b>Провёл(а):</b> '+esc(protocol.facilitator_name||"—")+'<br><b>Председатель:</b> '+esc(protocol.chairperson_name||"—")+'<br><b>Секретарь:</b> '+esc(protocol.secretary_name||"—")+'</p>'+
     '<p><b>Присутствовали:</b> '+fmt(delivery.participants_count)+' из '+fmt(delivery.eligible_count)+' обучающихся группы.'+(Number(protocol.invited_count)>0?' <b>Приглашено:</b> '+fmt(protocol.invited_count)+' чел.':'')+'</p>'+
     '<h3>Повестка</h3><p>'+esc(protocol.agenda_text||"—").replace(/\n/g,"<br>")+'</p>'+
     '<h3>СЛУШАЛИ</h3><p>'+esc(protocol.heard_text||"—").replace(/\n/g,"<br>")+'</p>'+
@@ -755,7 +764,10 @@ async function savePreventionCommunicationProtocol(event,form) {
     delivery_id:deliveryId,hour_id:delivery.hour_id,group_id:delivery.group_id,
     protocol_number:String(fd.get("protocol_number")||"").trim(),
     protocol_date:delivery.actual_on,
+    start_time:String(fd.get("start_time")||"").trim()||null,
+    end_time:String(fd.get("end_time")||"").trim()||null,
     venue:String(fd.get("venue")||"").trim(),
+    facilitator_name:String(fd.get("facilitator_name")||"").trim(),
     chairperson_name:String(fd.get("chairperson_name")||"").trim(),
     secretary_name:String(fd.get("secretary_name")||"").trim(),
     invited_count:invited,
@@ -767,6 +779,11 @@ async function savePreventionCommunicationProtocol(event,form) {
     created_by:existing?.created_by||profile.id,
     updated_by:profile.id
   };
+  if((row.start_time&&!row.end_time)||(!row.start_time&&row.end_time)||
+     (row.start_time&&row.end_time&&row.end_time<=row.start_time)) {
+    setMessage("app-message","Укажи оба времени проведения; время окончания должно быть позже начала.",true);
+    return;
+  }
   if(!row.agenda_text||!row.heard_text) {
     setMessage("app-message","Заполни повестку и раздел «СЛУШАЛИ».",true);
     return;
