@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
-import { METHOD_SOURCES, METHOD_ROLE_CARDS, PREVENTION_ALGORITHMS, PREVENTION_GUARDRAILS } from "./data/prevention-sources.js";
+import { METHOD_SOURCES, METHOD_ROLE_CARDS, PREVENTION_ALGORITHMS, PREVENTION_GUARDRAILS, METHOD_TOPIC_MAP } from "./data/prevention-sources.js";
 import { DIRS, INV_CO } from "../../../program-constructor/assets/js/data/core.js";
 import { EXTRA_MODS } from "../../../program-constructor/assets/js/data/okpt.js";
 
@@ -10,7 +10,12 @@ const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
-const fmt = (v) => Number(v || 0).toLocaleString("ru-RU");
+const fmt = (v) => {
+  const raw=String(v??"").trim();
+  if(!raw)return "0";
+  const numeric=Number(raw.replace(/\\s/g,"").replace(",","."));
+  return Number.isFinite(numeric)?numeric.toLocaleString("ru-RU"):raw;
+};
 const today = () => new Date().toISOString().slice(0, 10);
 
 const roles = {
@@ -1189,6 +1194,7 @@ function renderMethodLibrary() {
   const roleCards = [...METHOD_ROLE_CARDS].sort((a,b) => Number(b.role === role) - Number(a.role === role));
   const visibleRoles = roleCards.filter((item) => methodTextMatches(item, query));
   const visibleSources = METHOD_SOURCES.filter((item) => methodTextMatches(item, query));
+  const visibleTopics = METHOD_TOPIC_MAP.filter((item) => methodTextMatches(item, query));
   const visibleAlgorithms = PREVENTION_ALGORITHMS.filter((item) => methodTextMatches(item, query));
   const visibleGuardrails = PREVENTION_GUARDRAILS.filter((item) => methodTextMatches(item, query));
 
@@ -1210,6 +1216,17 @@ function renderMethodLibrary() {
     '</article>'
   ).join("") || '<div class="empty">По запросу не найдено источников.</div>';
 
+  $("method-topic-cards").innerHTML = visibleTopics.map((item) => {
+    const linkedSources=(item.sourceIds||[]).map(id=>METHOD_SOURCES.find(source=>source.id===id)).filter(Boolean);
+    return '<article class="method-card">'+
+      '<div class="method-card-heading"><h4>'+esc(item.title)+'</h4><span class="method-tag">Тематическая подборка</span></div>'+
+      '<p><b>Задача:</b> '+esc(item.purpose)+'</p>'+
+      '<p><b>Как использовать в ОКПТ:</b> '+esc(item.practice)+'</p>'+
+      '<div class="method-source-links">'+linkedSources.map(source=>'<a class="method-link" href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title)+' ↗</a>').join(" · ")+'</div>'+
+      '<p class="method-guard"><b>Ограничение:</b> '+esc(item.caution)+'</p>'+
+    '</article>';
+  }).join("") || '<div class="empty">Тематические подборки не найдены.</div>';
+
   $("method-algorithm-cards").innerHTML = visibleAlgorithms.map((item) =>
     '<details class="method-algorithm"><summary>'+esc(item.title)+'</summary>'+
       '<div class="method-algorithm-body">'+
@@ -1226,7 +1243,7 @@ function renderMethodLibrary() {
 
   $("method-results-caption").textContent =
     'Источников: '+visibleSources.length+' · ролевых карточек: '+visibleRoles.length+
-    ' · алгоритмов: '+visibleAlgorithms.length+' · правил: '+visibleGuardrails.length;
+    ' · тем: '+visibleTopics.length+' · алгоритмов: '+visibleAlgorithms.length+' · правил: '+visibleGuardrails.length;
 }
 
 async function loadProfile() {
