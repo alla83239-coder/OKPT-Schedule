@@ -415,6 +415,7 @@ function editPreventionHour(id) {
   $("prevention-hour-result").value=hour.expected_result||"";
   $("prevention-hour-source").value=hour.source_id||"";
   $("prevention-hour-url").value=hour.source_url||"";
+  $("prevention-hour-material-url").value=hour.material_url||"";
   $("prevention-hour-cancel").classList.remove("hidden");
   $("prevention-hour-form-status").textContent="Редактируется черновик: "+hour.title;
   $("prevention-hour-form").scrollIntoView({behavior:"smooth",block:"start"});
@@ -454,6 +455,7 @@ async function savePreventionHour(event) {
     expected_result:$("prevention-hour-result").value.trim(),
     source_id:$("prevention-hour-source").value.trim(),
     source_url:$("prevention-hour-url").value.trim(),
+    material_url:$("prevention-hour-material-url").value.trim(),
     status:"draft",updated_by:profile.id
   };
   if(!row.title) {setMessage("prevention-hour-form-status","Укажи тему часа общения.",true);return;}
