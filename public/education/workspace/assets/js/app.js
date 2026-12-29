@@ -361,7 +361,6 @@ function renderPreventionHours() {
     const approved=hour.status==="approved";
     const sourceUrl=/^https?:\/\//i.test(String(hour.source_url||""))?hour.source_url:"";
     const materialUrl=/^https?:\/\//i.test(String(hour.material_url||""))?hour.material_url:"";
-    const materialUrl=/^https?:\/\//i.test(String(hour.material_url||""))?hour.material_url:"";
     const groupLabel=hourScopeLabel(hour)+(Array.isArray(hour.target_group_ids)&&hour.target_group_ids.length?" · ограниченный список групп":"");
     const approvalButton=canApproveCommunicationHours()&&hour.status==="draft"
       ?'<button type="button" class="btn primary" data-approve-hour="'+esc(hour.id)+'">Утвердить тему</button>':"";
