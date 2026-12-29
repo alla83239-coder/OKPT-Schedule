@@ -1443,7 +1443,7 @@ async function loadPrevention() {
   preventionActions=aRes.data||[];
 }
 
-async function loadTesting()async function loadTesting() {
+async function loadTesting() {
   testSessions = [];
   testIndicators = [];
   if (!canViewTesting(profileRole()) || !selectedGroup) return;
@@ -1517,7 +1517,7 @@ async function loadRoutes() {
   preventionRouteSteps=stepsResult.data||[];
 }
 
-function addRouteStepRow()function addRouteStepRow() {
+function addRouteStepRow() {
   const target = $("route-step-rows");
   if (!target) return;
   const row = document.createElement("div");
