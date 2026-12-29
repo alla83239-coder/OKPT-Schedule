@@ -246,17 +246,18 @@ function renderGroupPicker() {
     }).join("");
   departmentFilter.value=availableDepartmentIds.includes(oldDepartment)?oldDepartment:"all";
 
-  const courses=[...new Set(groups.map(g=>g.course).filter(x=>x!==null&&x!==undefined&&String(x)!==""))]
+  const departmentGroups=groups.filter(g=>departmentFilter.value==="all"||g.department_id===departmentFilter.value);
+  const courses=[...new Set(departmentGroups.map(g=>g.course).filter(x=>x!==null&&x!==undefined&&String(x)!==""))]
     .sort((a,b)=>Number(a)-Number(b));
-  courseFilter.innerHTML='<option value="all">Все курсы</option>'+
+  const hasUnspecifiedCourse=departmentGroups.some(g=>g.course===null||g.course===undefined||String(g.course)==="");
+  courseFilter.innerHTML='<option value="all">Все курсы ('+fmt(departmentGroups.length)+')</option>'+
     courses.map(course=>{
-      const count=groups.filter(g=>String(g.course)===String(course)&&
-        (departmentFilter.value==="all"||g.department_id===departmentFilter.value)).length;
+      const count=departmentGroups.filter(g=>String(g.course)===String(course)).length;
       return '<option value="'+esc(String(course))+'">'+esc(course)+' курс ('+fmt(count)+')</option>';
     }).join("")+
-    (groups.some(g=>g.course===null||g.course===undefined||String(g.course)==="")
+    (hasUnspecifiedCourse
       ?'<option value="">Курс не указан</option>':"");
-  courseFilter.value=oldCourse==="all"||courses.some(c=>String(c)===oldCourse)||oldCourse===""
+  courseFilter.value=oldCourse==="all"||courses.some(c=>String(c)===oldCourse)||(oldCourse===""&&hasUnspecifiedCourse)
     ?oldCourse:"all";
 
   const filtered=groups.filter(groupPickerFilterMatches).sort((a,b)=>
@@ -425,7 +426,9 @@ function renderPreventionHoursYearOverview() {
       d.hour_id===hour.id&&d.status==="completed"&&targetIds.has(d.group_id)
     ).length;
     const label=monthlyPreventionDirectionLabels[hour.direction_code]||hour.direction_code;
-    const date=hour.scheduled_on||"Дата не назначена";
+    const date=hour.scheduled_on
+      ?"Предварительно: "+new Date(hour.scheduled_on+"T00:00:00").toLocaleDateString("ru-RU")
+      :"Дата не назначена";
     const status=preventionStatusLabel(hour.status);
     return '<article class="prevention-hour-card">'+
       '<div class="prevention-hour-header"><div><span class="eyebrow dark">'+esc(monthLabel(hour.month_start))+' · '+esc(label)+'</span><h4>'+esc(hour.title)+'</h4></div><span class="pill">'+esc(status)+'</span></div>'+
@@ -502,6 +505,9 @@ function renderPreventionHours() {
     const delivery=preventionCommunicationDeliveries.find(x=>x.hour_id===hour.id&&x.group_id===group?.id);
     const protocol=delivery?preventionCommunicationProtocols.find(p=>p.delivery_id===delivery.id):null;
     const approved=hour.status==="approved";
+    const dateLabel=hour.scheduled_on
+      ?"Предварительно: "+new Date(hour.scheduled_on+"T00:00:00").toLocaleDateString("ru-RU")
+      :"Дата не назначена";
     const sourceUrl=/^https?:\/\//i.test(String(hour.source_url||""))?hour.source_url:"";
     const materialUrl=/^https?:\/\//i.test(String(hour.material_url||""))?hour.material_url:"";
     const groupLabel=hourScopeLabel(hour)+(Array.isArray(hour.target_group_ids)&&hour.target_group_ids.length?" · ограниченный список групп":"");
@@ -537,7 +543,7 @@ function renderPreventionHours() {
       :"";
     return '<article class="prevention-hour-card">'+
       '<div class="prevention-hour-header"><div><span class="eyebrow dark">'+esc(monthLabel(hour.month_start))+' · '+esc(monthlyPreventionDirectionLabels[hour.direction_code]||hour.direction_code)+'</span><h4>'+esc(hour.title)+'</h4></div><span class="pill">'+esc(preventionStatusLabel(hour.status))+'</span></div>'+
-      '<div class="prevention-hour-meta"><span>'+esc(groupLabel)+'</span><span>'+esc(hour.scheduled_on||"Дата будет назначена")+'</span><span>'+fmt(hour.duration_minutes||45)+' мин.</span><span>'+esc(hour.format||"Час общения")+'</span></div>'+
+      '<div class="prevention-hour-meta"><span>'+esc(groupLabel)+'</span><span>'+dateLabel+'</span><span>'+fmt(hour.duration_minutes||45)+' мин.</span><span>'+esc(hour.format||"Час общения")+'</span></div>'+
       '<div class="prevention-hour-body"><b>Целевая аудитория:</b> '+esc(hour.audience_note||"Все учебные группы")+'<br><b>Цель:</b> '+esc(hour.purpose||"—")+'<br><b>Содержание:</b> '+esc(hour.outline||"—")+'<br><b>Адаптация по курсам:</b> '+esc(hour.course_adaptation||"—")+'<br><b>Ответственные:</b> '+esc((hour.responsible_roles||[]).join(", ")||"Не назначены")+'<br><b>Ожидаемый результат:</b> '+esc(hour.expected_result||"—")+'</div>'+
       (sourceUrl?'<a class="prevention-hour-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Методический источник ↗</a>':"")+
       (materialUrl&&materialUrl!==sourceUrl?'<a class="prevention-hour-source" href="'+esc(materialUrl)+'" target="_blank" rel="noopener">Открыть методический материал ↗</a>':"")+
