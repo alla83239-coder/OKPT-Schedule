@@ -3135,6 +3135,106 @@ function renderDemoRoute(){
 let demoDepartments = [];
 let demoStudyGroups = [];
 let demoRpvOutcomes = [];
+const demoPreventiveHours = [
+ {id:"2026-09",month:"2026-09",direction:"Адаптация",title:"Мы — часть колледжа: адаптация, чувство принадлежности и помощь",summary:"Правила безопасного взаимодействия, значимые взрослые и службы колледжа, способы обратиться за поддержкой."},
+ {id:"2026-10",month:"2026-10",direction:"Цифровая безопасность",title:"Цифровая безопасность: личные данные, мошенничество и кибербуллинг",summary:"Цифровой след, фишинг, защита аккаунта, кибербуллинг и безопасное обращение за помощью."},
+ {id:"2026-11",month:"2026-11",direction:"Травля и конфликты",title:"Конфликт без травли: уважение, личные границы и восстановительный диалог",summary:"Различие конфликта и травли, роль свидетелей, безопасное обращение к взрослому, добровольный восстановительный диалог."},
+ {id:"2026-12",month:"2026-12",direction:"Правовая грамотность",title:"Права, обязанности и ответственность: как принимать безопасные решения",summary:"Права обучающихся, ответственность в реальной и цифровой среде, защита чести и достоинства."},
+ {id:"2027-01",month:"2027-01",direction:"Профилактика ПАВ",title:"Здоровые привычки и профилактика ПАВ: мифы, влияние, поддержка",summary:"Факторы защиты, групповое давление, мифы о безопасности, навыки отказа и поиск помощи."},
+ {id:"2027-02",month:"2027-02",direction:"Эмоциональная грамотность",title:"Эмоциональная грамотность: стресс, саморегуляция и обращение за помощью",summary:"Распознавание эмоционального напряжения, саморегуляция, поддерживающее общение и доступные маршруты помощи."},
+ {id:"2027-03",month:"2027-03",direction:"Личные границы",title:"Личные границы и отношения без давления",summary:"Уважение, согласие, давление и манипуляции, безопасное прекращение нежелательного контакта."},
+ {id:"2027-04",month:"2027-04",direction:"Кризисная грамотность",title:"Когда нужна помощь: как заметить кризис и не оставлять человека одного",summary:"Как заметить неблагополучие, безопасно выслушать, передать сигнал специалисту и действовать при угрозе."},
+ {id:"2027-05",month:"2027-05",direction:"Защита от манипуляций",title:"Критическое мышление и защита от манипуляций и опасного вовлечения",summary:"Проверка источников, распознавание обмана, давления, принуждения и опасных предложений."},
+ {id:"2027-06",month:"2027-06",direction:"Летняя безопасность",title:"Летняя безопасность, ответственная занятость и безопасный досуг",summary:"Безопасность в общественных местах, цифровые риски, трудовые права молодых работников и безопасный досуг."}
+];
+let demoHourCompletions=[];
+let demoMonthlyReports=[];
+function demoMonthLabel(value) {
+ const d=new Date(value+"-01T00:00:00");
+ return Number.isNaN(d.getTime())?value:d.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+}
+function renderDemoPreventionHours() {
+ const month=$("demo-hour-month").value||preventionMonthValue();
+ const group=demoStudyGroups.find(g=>g.code===$("demo-hour-group").value);
+ const hours=demoPreventiveHours.filter(x=>x.month===month);
+ const done=hours.filter(h=>demoHourCompletions.some(x=>x.hourId===h.id&&x.groupCode===group?.code));
+ $("demo-hour-summary").innerHTML=
+  stat("Тем месяца",hours.length,"учебный план 2026–2027")+
+  stat("Проведено группой",done.length,"локальные демо-отметки")+
+  stat("Группа",group?.code||"—","из актуального каталога ОКПТ")+
+  stat("Обучающихся по каталогу",group?.roster_total??group?.summary_total??"—","только численность, без ФИО");
+ $("demo-hour-list").innerHTML=hours.map(h=>{
+  const record=demoHourCompletions.find(x=>x.hourId===h.id&&x.groupCode===group?.code);
+  const headcount=Number(group?.roster_total??group?.summary_total??0);
+  return '<article class="prevention-hour-card"><div class="prevention-hour-header"><div><span class="eyebrow dark">'+esc(demoMonthLabel(h.month))+' · '+esc(h.direction)+'</span><h4>'+esc(h.title)+'</h4></div><span class="pill">'+(record?"Проведено · демо":"Проект темы · демо")+'</span></div>'+
+   '<div class="prevention-hour-body">'+esc(h.summary)+'<br><b>Адаптация:</b> 1 курс — адаптация и базовые навыки; 2–4 курсы — профессиональные ситуации, самостоятельность и ответственность.</div>'+
+   '<form class="prevention-delivery form-grid" data-demo-hour-form="'+esc(h.id)+'"><div><label>Подлежало участию</label><input name="eligible" type="number" min="0" value="'+esc(record?.eligible??headcount)+'" readonly></div><div><label>Приняли участие</label><input name="participants" type="number" min="0" max="'+esc(headcount)+'" value="'+esc(record?.participants??0)+'"></div><div><label>Дата</label><input name="actual_on" type="date" value="'+esc(record?.actualOn||"")+'"></div><div class="full"><label>Краткий результат</label><textarea name="result" rows="2">'+esc(record?.result||"")+'</textarea></div><div class="full toolbar"><button type="submit" class="btn secondary">Сохранить отметку (демо)</button></div></form></article>';
+ }).join("")||'<div class="empty">На выбранный месяц тема не заведена.</div>';
+}
+function saveDemoHourCompletion(event,form) {
+ event.preventDefault();
+ const hourId=form.dataset.demoHourForm;
+ const hour=demoPreventiveHours.find(x=>x.id===hourId);
+ const groupCode=$("demo-hour-group").value;
+ const group=demoStudyGroups.find(g=>g.code===groupCode);
+ const fd=new FormData(form);
+ const eligible=Number(fd.get("eligible")||0),participants=Number(fd.get("participants")||0);
+ const actualOn=String(fd.get("actual_on")||"");
+ if(participants>eligible){alert("Число участников не может превышать численность выбранной группы.");return;}
+ if(!actualOn){alert("Укажи примерную дату проведения в демонстрационной записи.");return;}
+ demoHourCompletions=demoHourCompletions.filter(x=>!(x.hourId===hourId&&x.groupCode===groupCode));
+ demoHourCompletions.push({hourId,month:hour.month,groupCode,eligible,participants,actualOn,result:String(fd.get("result")||"")});
+ renderDemoPreventionHours();
+ renderDemoMonthlyReport();
+}
+function renderDemoMonthlyReport() {
+ const month=$("demo-monthly-month").value||preventionMonthValue();
+ const groupCode=$("demo-monthly-group").value;
+ const group=demoStudyGroups.find(g=>g.code===groupCode);
+ const hours=demoPreventiveHours.filter(x=>x.month===month);
+ const records=demoHourCompletions.filter(x=>x.month===month&&x.groupCode===groupCode);
+ $("demo-monthly-planned").value=hours.length;
+ $("demo-monthly-completed").value=records.length;
+ const saved=demoMonthlyReports.find(x=>x.month===month&&x.groupCode===groupCode);
+ if(saved) {
+  $("demo-monthly-other").value=saved.other;
+  $("demo-monthly-participants").value=saved.participants;
+  $("demo-monthly-summary").value=saved.summary;
+  $("demo-monthly-dynamics").value=saved.dynamics;
+  $("demo-monthly-difficulties").value=saved.difficulties;
+  $("demo-monthly-next").value=saved.next;
+  $("demo-monthly-status").textContent="Демо-отчёт сохранён локально.";
+ } else {
+  $("demo-monthly-other").value=0;
+  $("demo-monthly-participants").value=records.reduce((n,x)=>n+x.participants,0);
+  $("demo-monthly-summary").value="";
+  $("demo-monthly-dynamics").value="";
+  $("demo-monthly-difficulties").value="";
+  $("demo-monthly-next").value="";
+  $("demo-monthly-status").textContent="Черновик не создан.";
+ }
+ $("demo-monthly-preview").innerHTML=saved
+  ?'<h3>Отчёт · '+esc(demoMonthLabel(month))+'</h3><p><b>Группа:</b> '+esc(groupCode)+' · '+esc(group?.department||"")+'</p><p><b>Часы общения:</b> '+records.length+' из '+hours.length+' проведено.</p><p><b>Дополнительные мероприятия:</b> '+fmt(saved.other)+' · <b>Участники:</b> '+fmt(saved.participants)+'</p><h4>Что проведено</h4><p>'+esc(saved.summary||"—")+'</p><h4>Результаты</h4><p>'+esc(saved.dynamics||"—")+'</p><h4>Затруднения</h4><p>'+esc(saved.difficulties||"—")+'</p><h4>План на следующий месяц</h4><p>'+esc(saved.next||"—")+'</p><p class="monthly-report-note">Учебная демо-запись. Не является отчётом ОКПТ.</p>'
+  :'<div class="empty">Заполни форму и сформируй локальный пример отчёта.</div>';
+}
+function saveDemoMonthlyReport(event) {
+ event.preventDefault();
+ const month=$("demo-monthly-month").value||preventionMonthValue();
+ const groupCode=$("demo-monthly-group").value;
+ const row={
+  month,groupCode,other:Number($("demo-monthly-other").value||0),
+  participants:Number($("demo-monthly-participants").value||0),
+  summary:$("demo-monthly-summary").value.trim(),
+  dynamics:$("demo-monthly-dynamics").value.trim(),
+  difficulties:$("demo-monthly-difficulties").value.trim(),
+  next:$("demo-monthly-next").value.trim()
+ };
+ demoMonthlyReports=demoMonthlyReports.filter(x=>!(x.month===month&&x.groupCode===groupCode));
+ demoMonthlyReports.push(row);
+ $("demo-monthly-status").textContent="Пример сохранён в памяти текущей вкладки браузера. В общую базу не отправлялся.";
+ renderDemoMonthlyReport();
+}
+
 function buildDemoRpvOutcomes(catalog) {
   const templates = [
     {direction:"Социальное и гражданское воспитание",text:"Уважает достоинство и права других людей, знает безопасные способы обращения за помощью."},
@@ -3151,7 +3251,10 @@ let demoSelectedRpvOutcomes = [];
 let demoRouteTitle = "Демонстрационный пример маршрута профилактической работы";
 
 function demoStudentsForGroup(groupId) {
-  return Array.from({length:6},(_,i)=>({id:groupId+"-student-"+(i+1),full_name:"Обучающийся №"+String(i+1).padStart(2,"0")}));
+  const group=demoStudyGroups.find(g=>g.id===groupId);
+  const countRaw=Number(group?.roster_total??group?.summary_total??0);
+  const count=Number.isFinite(countRaw)?Math.max(0,Math.min(60,Math.round(countRaw))):0;
+  return Array.from({length:count},(_,i)=>({id:groupId+"-student-"+(i+1),full_name:"Обучающийся №"+String(i+1).padStart(2,"0")}));
 }
 function activeDemoPreventionPlan() {
   return demoPreventionPlans.find((p)=>p.id===demoPreventionCurrentPlanId)||null;
