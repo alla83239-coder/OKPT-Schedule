@@ -1,5 +1,5 @@
 import { DIRS, dirOf, OKS, GOAL, TASKS, INV_CO } from './data/core.js';
-import { ORG_FULL, ORG_SHORT, SPECS, TRADS_BANK, UNITS_BANK, COLLS_BANK, SPORTS_BANK, PARTNERS_BANK, MODULES, EXTRA_MODS, LOCALACTS_BANK, INCENTIVES_BANK, STAFF_ROLES, NORMATIV } from './data/okpt.js';
+import { ORG_FULL, ORG_SHORT, SPECS, TRADS_BANK, UNITS_BANK, COLLS_BANK, SPORTS_BANK, PARTNERS_BANK, MODULES, EXTRA_MODS, LOCALACTS_BANK, INCENTIVES_BANK, STAFF_ROLES, NORMATIV, METHOD_GUIDANCE } from './data/okpt.js';
 import { VARCO_BANK, PLAN_BANK } from './data/plans.js';
 import { LSKEY, STEPS, defaultState, demoState, substSpecIn } from './state.js';
 import { buildDocumentBody } from './document.js';
@@ -323,6 +323,11 @@ function step5(){
  <div class="card"><header><h4>3.2 Нормативно-методическое обеспечение</h4></header><div class="pad">
   <details class="acc"><summary>${ic('lock')} Нормативные правовые документы <span class="tag" style="margin-left:auto;font-size:10px;color:var(--golddk)">включаются автоматически</span><span class="arr">${ic('arr')}</span></summary>
    <div class="acc-b"><ol style="font-size:12.5px;margin:0 0 0 20px;line-height:1.55">${NORMATIV.map(n=>`<li style="margin-bottom:4px">${n};</li>`).join('')}</ol></div></details>
+  <details class="acc"><summary>Методические письма и рекомендации <span class="tag" style="margin-left:auto">справочно · не НПА</span><span class="arr">${ic('arr')}</span></summary>
+   <div class="acc-b">
+    <p style="font-size:12px;color:var(--mut);margin:0 0 10px">Эти документы помогают разрабатывать локальные процедуры, но не заменяют нормативные правовые акты. Проверьте адресата и возрастную аудиторию перед применением в СПО.</p>
+    <ul style="font-size:12.5px;line-height:1.55;padding-left:20px">${METHOD_GUIDANCE.map(d=>`<li style="margin:0 0 10px"><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a><br><span>${esc(d.scope)}</span><br><b>Применимость:</b> ${esc(d.note)}</li>`).join('')}</ul>
+   </div></details>
   <div class="subh">Локальные нормативные акты организации</div>
   <div class="chips">${LOCALACTS_BANK.map((a,i)=>`<button class="chip ${o.la[i]?'on':''}" data-la="${i}">${esc(a)}</button>`).join('')}</div>
  </div></div>
@@ -393,11 +398,25 @@ function checks(){
 function readiness(){ const c=checks(); return Math.round(c.filter(x=>x.ok).length/c.length*100); }
 function step7(){
  const c=checks(), ok=c.filter(x=>x.ok).length;
+ const methodCoverage=[
+  {label:'Эмоциональная грамотность и саморегуляция',test:/эмоци|чувств|саморегуляц|тревог|ресурс.*помощи/i},
+  {label:'Восстановительные практики и безопасная медиация',test:/медиац|примирен|восстановительн.*диалог/i},
+  {label:'Цифровая безопасность и кибербуллинг',test:/цифров|кибербул|фишинг|персональн.*данн/i},
+  {label:'Профилактика рисков ПАВ',test:/пав|психоактив|зависим|наркот/i},
+  {label:'Подготовка волонтёров с чёткими границами роли',test:/волонт.*наблюд|сигнал.*специалист/i},
+  {label:'Семейное просвещение и поддержка',test:/родител|семейн|смотрим вместе/i},
+  {label:'Профессиональные пробы и осознанный выбор',test:/проф.*проб|подтвержден.*выбор|корректиров.*выбор/i},
+  {label:'Межведомственное взаимодействие и маршрут помощи',test:/межведом|кдн|пдн|медицинск.*специалист|орган.*опек/i}
+ ].map(item=>({...item,ok:S.plan.some(row=>item.test.test([row.n,row.c,row.t,row.r].join(" ")))}));
  const cov={}; MODULES.concat(EXTRA_MODS).forEach(m=>cov[m.k]={});
  S.plan.forEach(r=>r.d.forEach(k=>{ if(!cov[r.m])cov[r.m]={}; cov[r.m][k]=(cov[r.m][k]||0)+1; }));
  return secHead('Шаг 7 · Проверка и экспертиза','Проверка полноты программы',`Выполнено ${ok} из ${c.length} требований. Инвариантные компоненты Примерной программы включены автоматически.`)+`
  <div class="card"><header><h4>Экспертный чек-лист</h4><span class="cnt">${ok}/${c.length}</span></header><div class="pad checklist">
   ${c.map(x=>`<div class="ci">${x.ok?ic('check','icok'):ic('warn','icerr')}<div><b>${x.t}</b><p>${x.d}</p></div>${x.ok?'':`<button class="btn ghost sm go" data-goto="${x.step}">перейти</button>`}</div>`).join('')}
+ </div></div>
+ <div class="card"><header><h4>Методическое покрытие профилактики</h4><span class="cnt">${methodCoverage.filter(x=>x.ok).length}/${methodCoverage.length}</span></header><div class="pad">
+  <p style="font-size:12px;color:var(--mut);margin:0 0 10px">Подсказка для эксперта: отметки показывают только наличие тематических мероприятий в календарном плане. Они не оценивают качество сопровождения и не являются условием утверждения РПВ.</p>
+  <div class="checklist">${methodCoverage.map(x=>`<div class="ci">${x.ok?ic('check','icok'):ic('warn','icerr')}<div><b>${x.label}</b><p>${x.ok?'Тема представлена в календарном плане.':'Рекомендуется проверить, требуется ли мероприятие для данного колледжа, отделения или группы.'}</p></div></div>`).join('')}</div>
  </div></div>
  <div class="card"><header><h4>Матрица: направления воспитания × модули (по календарному плану)</h4></header><div class="pad">
   <table class="matrix"><tr><th></th>${MODULES.concat(EXTRA_MODS).map(m=>`<th title="${m.n}">${m.n.split('«')[1]?m.n.split('«')[1].replace('»','').slice(0,8):m.n.slice(0,8)}</th>`).join('')}</tr>
