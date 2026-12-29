@@ -4095,6 +4095,38 @@ const {data:authState}=db.auth.onAuthStateChange((event,newSession)=>{
     if (!recoveryMode) queueMicrotask(()=>loadProfile().catch((e)=>setMessage("app-message",e.message,true)));
   }
 });
+function bindDesktopLocalControls() {
+  if(!isDesktopLocal)return;
+  show("desktop-local-tools",true);
+  $("desktop-local-status").textContent=db.catalogStatus||"Локальная база зашифрована средствами Windows.";
+  $("desktop-backup-export").addEventListener("click",async()=>{
+    const button=$("desktop-backup-export");
+    button.disabled=true;
+    $("desktop-local-status").textContent="Создаю зашифрованную резервную копию…";
+    try{
+      const result=await window.okptDesktop.storage.exportBackup();
+      $("desktop-local-status").textContent=result?.canceled?"Создание копии отменено.":"Резервная копия сохранена: "+result.filePath;
+    }catch(error){
+      $("desktop-local-status").textContent="Не удалось создать резервную копию: "+(error?.message||"ошибка");
+    }finally{button.disabled=false;}
+  });
+  $("desktop-backup-import").addEventListener("click",async()=>{
+    if(!confirm("Восстановить локальную базу из резервной копии? Текущие данные на этом компьютере будут заменены."))return;
+    const button=$("desktop-backup-import");
+    button.disabled=true;
+    $("desktop-local-status").textContent="Проверяю резервную копию…";
+    try{
+      const result=await window.okptDesktop.storage.importBackup();
+      if(result?.canceled){$("desktop-local-status").textContent="Восстановление отменено.";return;}
+      $("desktop-local-status").textContent="Копия восстановлена. Перезапускаю рабочую область…";
+      window.location.reload();
+    }catch(error){
+      $("desktop-local-status").textContent="Не удалось восстановить копию: "+(error?.message||"ошибка");
+    }finally{button.disabled=false;}
+  });
+}
+bindDesktopLocalControls();
+
 if(isDesktopLocal) {
   session={user:{id:"windows-local-user"}};
   show("auth-view",false);show("password-recovery-view",false);show("access-view",false);
