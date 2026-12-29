@@ -328,6 +328,7 @@ function renderPreventionHoursYearOverview() {
 function renderPreventionHours() {
   renderPreventionHoursYearOverview();
   const month=$("prevention-hours-month")?.value||preventionMonthValue();
+  $("prevention-hours-month").value=month;
   const start=firstDayOfMonth(month);
   const items=preventionCommunicationHours.filter(x=>x.month_start===start);
   const groupItems=items.filter(x=>hourAppliesToGroup(x,selectedGroup));
@@ -343,6 +344,7 @@ function renderPreventionHours() {
   const canManage=canManageCommunicationHours();
   show("prevention-hour-editor",canManage);
   if(canManage) {
+    $("prevention-hour-month").value=month;
     $("prevention-hour-department").innerHTML=departments.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join("");
     $("prevention-hour-group").innerHTML=groups.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.code)+' · '+esc(groupDepartment(g))+'</option>').join("");
     if(selectedGroup) {
@@ -608,6 +610,7 @@ function renderMonthlyReportCoverage(monthStart,scope) {
 
 function renderMonthlyPreventionReports() {
   const month=$("monthly-report-month")?.value||preventionMonthValue();
+  $("monthly-report-month").value=month;
   const start=firstDayOfMonth(month);
   let scope;
   try{scope=monthlyReportScope();}catch(e){setMessage("monthly-report-message",e.message,true);return;}
