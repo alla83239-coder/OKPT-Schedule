@@ -178,3 +178,15 @@
 .desktop-import-preview .import-warning ul{margin:6px 0 0;padding-left:18px}
 #desktop-file-import-panel input[type="file"]{width:100%;padding:10px;background:#fff;border:1px dashed #aebfce;border-radius:9px}
 #desktop-student-import-confirm:disabled{opacity:.5;cursor:not-allowed}
+
+
+/* Desktop roster management and non-destructive reconciliation */
+.roster-reconcile-toggle{display:flex;align-items:flex-start;gap:10px;margin:12px 0;padding:13px 14px;border:1px solid #d8c49b;border-radius:10px;background:#fffaf0;color:#46576a;cursor:pointer}
+.roster-reconcile-toggle input{width:auto;min-width:16px;margin:2px 0 0;accent-color:#9c6e21}
+.roster-reconcile-toggle span{display:grid;gap:4px}
+.roster-reconcile-toggle b{font-size:12px;color:#684d22}
+.roster-reconcile-toggle small{font-size:11px;font-weight:400;line-height:1.5;color:#76684f}
+.roster-reconcile-summary{margin:10px 0;padding:10px 12px;border:1px solid #e1c98f;border-radius:8px;background:#fff8e6;font-size:12px;color:#6b5425}
+#desktop-roster-history-panel{margin-top:12px}
+#desktop-roster-history-list .table-wrap{max-height:360px;overflow:auto}
+#desktop-roster-history-list .data-table{font-size:11px}
