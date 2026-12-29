@@ -164,6 +164,7 @@ let preventionProgramRpvOptions = [];
 let preventionProgramRpvSources = [];
 let selectedPreventionProgramPlanId = null;
 let currentTab = "overview";
+const isPublicDemo = new URLSearchParams(window.location.search).get("demo") === "1";
 const WORKSPACE_DEEP_LINK_TABS = new Set(["prevention","prevention-hours","method-library","monthly-reports","prevention-plan","reports"]);
 let requestedWorkspaceTab = new URLSearchParams(window.location.search).get("tab") || "";
 let reportHtml = "";
@@ -4021,6 +4022,7 @@ $("group-select").disabled=false;
 let recoveryMode = false;
 const {data:authState}=db.auth.onAuthStateChange((event,newSession)=>{
   session=newSession;
+  if(isPublicDemo)return;
   if (event==="PASSWORD_RECOVERY") {
     recoveryMode=true;
     show("auth-view",false);show("app-view",false);show("password-recovery-view",true);show("demo-view",false);
@@ -4032,6 +4034,7 @@ const {data:authState}=db.auth.onAuthStateChange((event,newSession)=>{
   }
 });
 db.auth.getSession().then(({data})=>{
+  if(isPublicDemo){session=null;return;}
   session=data.session;
   if (session) {
     if (new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery") {
@@ -4050,3 +4053,13 @@ if ($("prevention-hour-month")) $("prevention-hour-month").value=initialPreventi
 if ($("monthly-report-month")) $("monthly-report-month").value=initialPreventionMonth;
 if ($("report-month")) $("report-month").value=initialPreventionMonth;
 syncGroupReportMonth();
+if(isPublicDemo){
+  openDemo().then(()=>{
+    const requestedTab=new URLSearchParams(window.location.search).get("demoTab")||"";
+    const allowedDemoTabs=new Set(["testing","route","plan","hours","monthly"]);
+    if(allowedDemoTabs.has(requestedTab)){
+      const button=document.querySelector('#demo-tabs [data-demo-tab="'+requestedTab+'"]');
+      if(button)button.click();
+    }
+  });
+}
