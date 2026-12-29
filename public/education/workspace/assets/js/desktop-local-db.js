@@ -218,8 +218,9 @@ class LocalDatabase {
       return {data:{cases_total:cases.length,active,monitoring,completed,actions_last_30_days:actionsLast30,departments},error:null};
     }
     if(name==="okpt_rpv_get_program") {
+      const department=this.table("departments").find(item=>item.code===args.p_department_code);
       const row=this.table("education_programs").find(item=>
-        item.department_code===args.p_department_code&&
+        (item.department_id===department?.id||item.department_code===args.p_department_code)&&
         item.specialty_name===args.p_specialty_name&&
         item.academic_year===args.p_academic_year
       );
