@@ -1,14 +1,15 @@
-import { createDesktopLocalDb } from "./desktop-local-db.js";
+import { createDesktopLocalDb, createParentFrameStorageBridge } from "./desktop-local-db.js";
 import { METHOD_SOURCES, METHOD_ROLE_CARDS, PREVENTION_ALGORITHMS, PREVENTION_GUARDRAILS, METHOD_TOPIC_MAP } from "./data/prevention-sources.js";
 import { DIRS, INV_CO } from "../../../program-constructor/assets/js/data/core.js";
 import { EXTRA_MODS } from "../../../program-constructor/assets/js/data/okpt.js";
 
 const SUPABASE_URL = "https://myasyolkvsiskbpjfkjl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_nqw-KD7Osx065qZGzusVBw_V5iTr6ov";
-const isDesktopLocal = Boolean(window.okptDesktop?.isDesktop && window.okptDesktop?.localMode);
+const isDesktopLocal = new URLSearchParams(window.location.search).get("desktop") === "1";
+const desktopStorage = isDesktopLocal ? createParentFrameStorageBridge() : null;
 const createClient = isDesktopLocal ? null : (await import("https://esm.sh/@supabase/supabase-js@2.121.0")).createClient;
 const db = isDesktopLocal
-  ? await createDesktopLocalDb({storage:window.okptDesktop.storage,supabaseUrl:SUPABASE_URL,supabaseKey:SUPABASE_KEY})
+  ? await createDesktopLocalDb({storage:desktopStorage,supabaseUrl:SUPABASE_URL,supabaseKey:SUPABASE_KEY})
   : createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({
@@ -4109,7 +4110,7 @@ function bindDesktopLocalControls() {
     button.disabled=true;
     $("desktop-local-status").textContent="Создаю переносимую зашифрованную резервную копию…";
     try{
-      const result=await window.okptDesktop.storage.exportBackup(passphrase);
+      const result=await desktopStorage.exportBackup(passphrase);
       $("desktop-local-status").textContent=result?.canceled?"Создание копии отменено.":"Зашифрованная копия сохранена: "+result.filePath;
     }catch(error){
       $("desktop-local-status").textContent="Не удалось создать резервную копию: "+(error?.message||"ошибка");
@@ -4123,7 +4124,7 @@ function bindDesktopLocalControls() {
     button.disabled=true;
     $("desktop-local-status").textContent="Проверяю резервную копию…";
     try{
-      const result=await window.okptDesktop.storage.importBackup(passphrase);
+      const result=await desktopStorage.importBackup(passphrase);
       if(result?.canceled){$("desktop-local-status").textContent="Восстановление отменено.";return;}
       $("desktop-local-status").textContent="Копия восстановлена. Перезапускаю рабочую область…";
       window.location.reload();
