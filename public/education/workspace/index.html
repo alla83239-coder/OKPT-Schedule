@@ -172,6 +172,8 @@
         <button data-tab="testing" id="testing-tab" class="hidden">СПТ / МБОС</button>
         <button data-tab="routes" id="routes-tab" class="hidden">Маршруты профилактики</button>
         <button data-tab="prevention-plan" id="prevention-program-tab" class="hidden">Конструктор плана профилактики</button>
+        <button data-tab="prevention-hours" id="prevention-hours-tab">Централизованные часы общения</button>
+        <button data-tab="monthly-reports" id="monthly-prevention-reports-tab">Помесячные отчёты</button>
         <button data-tab="method-library">Методическая библиотека</button>
         <button data-tab="reports">Отчёты</button>
         <button data-tab="admin" id="admin-tab" class="hidden">Своды администратора</button>
@@ -456,14 +458,97 @@
         </div>
       </section>
 
+      <section id="tab-prevention-hours" class="tab-panel">
+        <div class="section-title">
+          <div><span class="eyebrow dark">Единая календарная повестка</span><h3>Централизованные часы общения по профилактике</h3>
+            <p class="muted">Одна тема месяца на уровне колледжа, адаптация по курсам и группам, отметка проведения по каждой учебной группе.</p></div>
+          <span class="pill">10 направлений · сентябрь–июнь</span>
+        </div>
+        <div class="notice"><b>Разделение циклов.</b> Централизованный профилактический час — дополнительное плановое занятие колледжа. Он не заменяет еженедельные «Разговоры о важном», классные часы, индивидуальную помощь или обязательные действия при угрозе безопасности. Темы и материалы адаптируются под СПО и возраст обучающихся.</div>
+        <div class="panel">
+          <div class="form-grid">
+            <div><label for="prevention-hours-month">Месяц</label><input id="prevention-hours-month" type="month"></div>
+            <div><label>Выбранная группа</label><div id="prevention-hours-group-label" class="muted"></div></div>
+            <div><label>Ответственная роль</label><div id="prevention-hours-role-label" class="muted"></div></div>
+          </div>
+          <div id="prevention-hour-summary" class="stats-grid"></div>
+        </div>
+        <div id="prevention-hour-editor" class="panel hidden">
+          <div class="section-title"><div><h4>Добавить централизованный час общения</h4><p class="muted">Новый час сначала сохраняется как проект. После проверки содержания и даты его утверждает администратор или заместитель директора по ВР.</p></div></div>
+          <form id="prevention-hour-form" class="form-grid">
+            <div><label for="prevention-hour-month">Месяц плана</label><input id="prevention-hour-month" type="month" required></div>
+            <div><label for="prevention-hour-date">Дата проведения</label><input id="prevention-hour-date" type="date"></div>
+            <div><label for="prevention-hour-scope">Уровень назначения</label><select id="prevention-hour-scope"><option value="college">Весь колледж</option><option value="department">Отделение</option><option value="group">Одна группа</option></select></div>
+            <div id="prevention-hour-department-wrap" class="hidden"><label for="prevention-hour-department">Отделение</label><select id="prevention-hour-department"></select></div>
+            <div id="prevention-hour-group-wrap" class="hidden"><label for="prevention-hour-group">Учебная группа</label><select id="prevention-hour-group"></select></div>
+            <div><label for="prevention-hour-direction">Направление профилактики</label><select id="prevention-hour-direction"></select></div>
+            <div class="full"><label for="prevention-hour-title">Тема часа общения</label><input id="prevention-hour-title" required></div>
+            <div class="full"><label for="prevention-hour-purpose">Цель и задачи</label><textarea id="prevention-hour-purpose" rows="2"></textarea></div>
+            <div class="full"><label for="prevention-hour-outline">Содержание / основные вопросы</label><textarea id="prevention-hour-outline" rows="3"></textarea></div>
+            <div><label for="prevention-hour-format">Формат</label><input id="prevention-hour-format" value="Час общения"></div>
+            <div><label for="prevention-hour-duration">Продолжительность, мин.</label><input id="prevention-hour-duration" type="number" min="15" max="180" value="45"></div>
+            <div><label for="prevention-hour-audience">Целевая аудитория</label><input id="prevention-hour-audience" value="Все учебные группы"></div>
+            <div><label for="prevention-hour-responsibles">Ответственные роли</label><input id="prevention-hour-responsibles" value="Классный руководитель; социальный педагог; педагог-психолог"></div>
+            <div class="full"><label for="prevention-hour-course-adaptation">Адаптация для 1-го и 2–4-го курсов</label><textarea id="prevention-hour-course-adaptation" rows="2"></textarea></div>
+            <div class="full"><label for="prevention-hour-result">Ожидаемый результат</label><textarea id="prevention-hour-result" rows="2"></textarea></div>
+            <div><label for="prevention-hour-source">Методический источник</label><input id="prevention-hour-source" placeholder="Например: Навигатор профилактики 2026"></div>
+            <div><label for="prevention-hour-url">Ссылка на материал</label><input id="prevention-hour-url" type="url" placeholder="https://..."></div>
+            <div class="full toolbar"><button type="submit" class="btn primary">Сохранить проект часа</button><span id="prevention-hour-form-status" class="muted"></span></div>
+          </form>
+        </div>
+        <div class="section-title"><div><h4>План месяца и отметки групп</h4><p class="muted">Статус «проведено» ставится только после заполнения отчёта группы. Черновики централизованных часов не считаются запланированными к исполнению до утверждения.</p></div></div>
+        <div id="prevention-hours-list" class="case-list"></div>
+      </section>
+
+      <section id="tab-monthly-reports" class="tab-panel">
+        <div class="section-title">
+          <div><span class="eyebrow dark">Единый цикл контроля</span><h3>Помесячная отчётность по профилактической работе</h3>
+            <p class="muted">Классные руководители, кураторские и административные роли отчитываются ежемесячно в пределах своей зоны ответственности.</p></div>
+          <span class="pill">Отчёт за каждый месяц</span>
+        </div>
+        <div class="notice">В отчёт вносятся только агрегированные сведения: число занятий и участников, выполненные направления, результаты, затруднения и запросы на помощь. Не включай ФИО, диагнозы, содержание индивидуальных консультаций, сырые ответы СПТ или детали закрытых профилактических случаев.</div>
+        <div class="panel">
+          <div class="form-grid">
+            <div><label for="monthly-report-month">Отчётный месяц</label><input id="monthly-report-month" type="month"></div>
+            <div><label>Масштаб отчёта</label><div id="monthly-report-scope-label" class="muted"></div></div>
+            <div><label>Автор</label><div id="monthly-report-author-label" class="muted"></div></div>
+          </div>
+          <div id="monthly-report-summary" class="stats-grid"></div>
+        </div>
+        <div class="panel">
+          <div class="section-title"><div><h4>Мой отчёт за месяц</h4><p class="muted">Заполняется отдельно за каждый календарный месяц. После отправки доступен просмотр; доработать можно после возврата проверяющим.</p></div><span id="monthly-report-status" class="pill"></span></div>
+          <form id="monthly-report-form" class="form-grid">
+            <div><label for="monthly-report-planned-hours">Часов общения назначено по плану</label><input id="monthly-report-planned-hours" type="number" min="0" readonly></div>
+            <div><label for="monthly-report-completed-hours">Часов общения проведено</label><input id="monthly-report-completed-hours" type="number" min="0" readonly></div>
+            <div><label for="monthly-report-other-count">Других профилактических мероприятий</label><input id="monthly-report-other-count" type="number" min="0" value="0"></div>
+            <div><label for="monthly-report-participants">Участников (суммарно)</label><input id="monthly-report-participants" type="number" min="0" value="0"></div>
+            <div><label for="monthly-report-parents">Охвачено родителей / законных представителей</label><input id="monthly-report-parents" type="number" min="0" value="0"></div>
+            <div class="full"><label>Распределение работы по направлениям</label><div id="monthly-report-direction-fields" class="monthly-direction-grid"></div></div>
+            <div class="full"><label for="monthly-report-summary-text">Что проведено и что сделано</label><textarea id="monthly-report-summary-text" rows="3" placeholder="Основные мероприятия, формы, охват и координация — без персональных данных."></textarea></div>
+            <div class="full"><label for="monthly-report-dynamics">Результаты и положительная динамика</label><textarea id="monthly-report-dynamics" rows="2"></textarea></div>
+            <div class="full"><label for="monthly-report-difficulties">Затруднения, незакрытые задачи и причины</label><textarea id="monthly-report-difficulties" rows="2"></textarea></div>
+            <div class="full"><label for="monthly-report-support">Какая помощь или решение требуется от руководства / специалистов</label><textarea id="monthly-report-support" rows="2"></textarea></div>
+            <div class="full"><label for="monthly-report-next">План на следующий месяц</label><textarea id="monthly-report-next" rows="2"></textarea></div>
+            <div class="full toolbar"><button id="monthly-report-save" class="btn secondary" type="button">Сохранить черновик</button><button id="monthly-report-submit" class="btn primary" type="button">Отправить на проверку</button><span id="monthly-report-message" class="muted"></span></div>
+          </form>
+          <div id="monthly-report-readonly" class="notice hidden"></div>
+        </div>
+        <div class="panel">
+          <div class="section-title"><div><h4>Отчёты, поступившие на проверку</h4><p class="muted">Заместитель директора по ВР — свод по колледжу; заведующие и кураторы — по своему отделению.</p></div></div>
+          <div id="monthly-report-review-list" class="case-list"></div>
+        </div>
+        <div class="toolbar"><button id="monthly-report-download" class="btn secondary" type="button">Скачать мой отчёт Word</button><button id="monthly-report-print" class="btn ghost" type="button">Печать / PDF</button></div>
+      </section>
+
       <section id="tab-reports" class="tab-panel">
-        <div class="section-title"><div><h3>Отчётность классного руководителя</h3><p class="muted">Отчёт формируется на основе плана, мероприятий, списка группы и социального паспорта.</p></div></div>
+        <div class="section-title"><div><h3>Отчётность классного руководителя</h3><p class="muted">Месячный отчёт по выбранной группе: план, мероприятия, социальный паспорт и результаты воспитательной работы.</p></div></div>
         <div class="panel report-options">
           <div class="form-grid">
-            <div><label for="report-from">Период с</label><input id="report-from" type="date"></div>
-            <div><label for="report-to">Период по</label><input id="report-to" type="date"></div>
+            <div><label for="report-month">Отчётный месяц</label><input id="report-month" type="month"></div>
+            <input id="report-from" type="date" class="hidden">
+            <input id="report-to" type="date" class="hidden">
           </div>
-          <div class="toolbar"><button id="make-report" class="btn primary">Сформировать отчёт группы</button><button id="download-group-report" class="btn secondary">Скачать Word</button><button id="print-group-report" class="btn ghost">Печать / PDF</button></div>
+          <div class="toolbar"><button id="make-report" class="btn primary">Сформировать отчёт группы за месяц</button><button id="download-group-report" class="btn secondary">Скачать Word</button><button id="print-group-report" class="btn ghost">Печать / PDF</button></div>
         </div>
         <div id="group-report-preview" class="report-paper"></div>
       </section>
