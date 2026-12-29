@@ -164,6 +164,26 @@ let selectedPreventionProgramPlanId = null;
 let currentTab = "overview";
 let reportHtml = "";
 let allAdminData = null;
+let preventionCommunicationHours = [];
+let preventionCommunicationDeliveries = [];
+let preventionMonthlyReports = [];
+let preventionMonthlyReportDirections = [];
+let currentMonthlyReport = null;
+const monthlyPreventionDirectionLabels = {
+ adaptation:"Адаптация и принадлежность к колледжу",
+ digital_safety:"Цифровая безопасность и медиаграмотность",
+ bullying_conflict:"Профилактика травли, конфликтов и насилия",
+ legal_literacy:"Правовая грамотность и ответственность",
+ substance_use:"Профилактика ПАВ и зависимого поведения",
+ emotional_wellbeing:"Эмоциональное благополучие и саморегуляция",
+ personal_boundaries:"Личные границы и безопасные отношения",
+ crisis_help_seeking:"Кризисная грамотность и обращение за помощью",
+ manipulation_recruitment:"Защита от манипуляций и опасного вовлечения",
+ summer_safety:"Летняя безопасность и ответственная занятость",
+ family_support:"Семейное просвещение и поддержка",
+ other:"Другие направления"
+};
+
 
 function show(id, visible = true) { $(id).classList.toggle("hidden", !visible); }
 function setMessage(id, message, error = false) {
@@ -195,8 +215,477 @@ function setTab(tab) {
   document.querySelectorAll(".tab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + tab));
   renderTab();
 }
+
+function preventionMonthValue() {
+  return new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0");
+}
+function firstDayOfMonth(value) {
+  return value ? value+"-01" : preventionMonthValue()+"-01";
+}
+function monthLabel(value) {
+  const d=new Date(String(value||"").slice(0,7)+"-01T00:00:00");
+  return Number.isNaN(d.getTime())?String(value||""):d.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+}
+function canManageCommunicationHours(role=profileRole()) {
+  return ["admin","deputy_director_education","social_pedagogue","pedagogical_psychologist","pedagogical_organizer","department_head","department_curator"].includes(role);
+}
+function canApproveCommunicationHours(role=profileRole()) {
+  return ["admin","deputy_director_education"].includes(role);
+}
+function monthlyReportScope() {
+  const role=profileRole();
+  if(role==="class_leader") {
+    if(!selectedGroup)throw new Error("Не выбрана закреплённая учебная группа.");
+    return {scope_type:"group",department_id:selectedGroup.department_id,group_id:selectedGroup.id,label:"Группа "+selectedGroup.code};
+  }
+  if(["department_head","department_curator"].includes(role)) {
+    if(!profile.department_id)throw new Error("В профиле не указано отделение. Обратись к администратору.");
+    const department=departments.find(x=>x.id===profile.department_id);
+    return {scope_type:"department",department_id:profile.department_id,group_id:null,label:"Отделение: "+(department?.name||"не определено")};
+  }
+  if(["admin","deputy_director_education"].includes(role)) {
+    return {scope_type:"college",department_id:null,group_id:null,label:"Колледж"};
+  }
+  if(["social_pedagogue","pedagogical_psychologist","pedagogical_organizer"].includes(role)) {
+    if(profile.department_id) {
+      const department=departments.find(x=>x.id===profile.department_id);
+      return {scope_type:"department",department_id:profile.department_id,group_id:null,label:"Отделение: "+(department?.name||"не определено")};
+    }
+    return {scope_type:"college",department_id:null,group_id:null,label:"Колледж"};
+  }
+  throw new Error("Для этой роли не настроена область помесячной отчётности.");
+}
+async function loadPreventionMonthlyWorkspace() {
+  const [hoursResult,deliveriesResult,reportsResult]=await Promise.all([
+    db.schema("okpt").from("prevention_communication_hours").select("*")
+      .eq("academic_year","2026–2027").order("month_start").order("scheduled_on"),
+    db.schema("okpt").from("prevention_communication_deliveries").select("*")
+      .order("actual_on",{ascending:false}),
+    db.schema("okpt").from("prevention_monthly_reports").select("*")
+      .order("report_month",{ascending:false}).order("created_at",{ascending:false})
+  ]);
+  if(hoursResult.error)throw hoursResult.error;
+  if(deliveriesResult.error)throw deliveriesResult.error;
+  if(reportsResult.error)throw reportsResult.error;
+  preventionCommunicationHours=hoursResult.data||[];
+  preventionCommunicationDeliveries=deliveriesResult.data||[];
+  preventionMonthlyReports=reportsResult.data||[];
+  const reportIds=preventionMonthlyReports.map(x=>x.id);
+  if(reportIds.length) {
+    const directionsResult=await db.schema("okpt").from("prevention_monthly_report_directions")
+      .select("*").in("report_id",reportIds);
+    if(directionsResult.error)throw directionsResult.error;
+    preventionMonthlyReportDirections=directionsResult.data||[];
+  } else preventionMonthlyReportDirections=[];
+}
+function groupIdsForHour(hour) {
+  let allowed=[];
+  if(hour.scope_type==="group")allowed=groups.filter(g=>g.id===hour.group_id);
+  else if(hour.scope_type==="department")allowed=groups.filter(g=>g.department_id===hour.department_id);
+  else allowed=groups.slice();
+  const targetIds=Array.isArray(hour.target_group_ids)?hour.target_group_ids:[];
+  if(targetIds.length)allowed=allowed.filter(g=>targetIds.includes(g.id));
+  return allowed;
+}
+function hourAppliesToGroup(hour,group) {
+  if(!group)return false;
+  if(hour.scope_type==="group"&&hour.group_id!==group.id)return false;
+  if(hour.scope_type==="department"&&hour.department_id!==group.department_id)return false;
+  const ids=Array.isArray(hour.target_group_ids)?hour.target_group_ids:[];
+  return ids.length===0||ids.includes(group.id);
+}
+function hourScopeLabel(hour) {
+  if(hour.scope_type==="college")return "Весь колледж";
+  if(hour.scope_type==="department")return "Отделение: "+(departments.find(d=>d.id===hour.department_id)?.name||"не определено");
+  const g=groups.find(x=>x.id===hour.group_id);
+  return "Группа: "+(g?.code||"не определена");
+}
+function preventionStatusLabel(value) {
+  return ({draft:"Проект",approved:"Утверждено",archived:"В архиве",planned:"Запланировано",completed:"Проведено",rescheduled:"Перенесено",not_held:"Не проведено"})[value]||value||"—";
+}
+function renderPreventionHours() {
+  const month=$("prevention-hours-month")?.value||preventionMonthValue();
+  const start=firstDayOfMonth(month);
+  const items=preventionCommunicationHours.filter(x=>x.month_start===start);
+  const groupItems=items.filter(x=>hourAppliesToGroup(x,selectedGroup));
+  const deliveries=preventionCommunicationDeliveries.filter(x=>x.group_id===selectedGroup?.id&&items.some(h=>h.id===x.hour_id));
+  const completed=deliveries.filter(x=>x.status==="completed").length;
+  $("prevention-hours-group-label").textContent=selectedGroup?selectedGroup.code+" · "+groupDepartment(selectedGroup):"Группа не выбрана";
+  $("prevention-hours-role-label").textContent=roles[profileRole()]||"";
+  $("prevention-hour-summary").innerHTML=
+    stat("Центральных тем",items.length,"в выбранном месяце")+
+    stat("Утверждено",items.filter(x=>x.status==="approved").length,"доступны для исполнения")+
+    stat("Относится к выбранной группе",groupItems.length,"с учётом области назначения")+
+    stat("Проведено выбранной группой",completed,"по отметкам выполнения");
+  const canManage=canManageCommunicationHours();
+  show("prevention-hour-editor",canManage);
+  if(canManage) {
+    $("prevention-hour-department").innerHTML=departments.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join("");
+    $("prevention-hour-group").innerHTML=groups.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.code)+' · '+esc(groupDepartment(g))+'</option>').join("");
+    if(selectedGroup) {
+      $("prevention-hour-department").value=selectedGroup.department_id;
+      $("prevention-hour-group").value=selectedGroup.id;
+    }
+  }
+  if(!items.length) {
+    $("prevention-hours-list").innerHTML='<div class="empty">На '+esc(monthLabel(start))+' централизованные темы пока не заведены. Можно добавить проект часа общения.</div>';
+    return;
+  }
+  $("prevention-hours-list").innerHTML=items.map(hour=>{
+    const group=selectedGroup;
+    const applies=hourAppliesToGroup(hour,group);
+    const delivery=preventionCommunicationDeliveries.find(x=>x.hour_id===hour.id&&x.group_id===group?.id);
+    const approved=hour.status==="approved";
+    const sourceUrl=/^https?:\/\//i.test(String(hour.source_url||""))?hour.source_url:"";
+    const groupLabel=hourScopeLabel(hour)+(Array.isArray(hour.target_group_ids)&&hour.target_group_ids.length?" · ограниченный список групп":"");
+    const approvalButton=canApproveCommunicationHours()&&hour.status==="draft"
+      ?'<button type="button" class="btn primary" data-approve-hour="'+esc(hour.id)+'">Утвердить тему</button>':"";
+    const deliveryForm=applies&&approved
+      ?'<form class="prevention-delivery form-grid" data-delivery-hour="'+esc(hour.id)+'">'+
+        '<div class="full"><h5>Отметка выбранной группы · '+esc(group?.code||"")+'</h5><p class="monthly-report-note">Отметь только фактически проведённое занятие. Индивидуальные сведения в результат не включать.</p></div>'+
+        '<div><label>Статус</label><select name="status"><option value="planned" '+(delivery?.status==="planned"?"selected":"")+'>Запланировано</option><option value="completed" '+(delivery?.status==="completed"?"selected":"")+'>Проведено</option><option value="rescheduled" '+(delivery?.status==="rescheduled"?"selected":"")+'>Перенесено</option><option value="not_held" '+(delivery?.status==="not_held"?"selected":"")+'>Не проведено</option></select></div>'+
+        '<div><label>Фактическая дата</label><input name="actual_on" type="date" value="'+esc(delivery?.actual_on||hour.scheduled_on||"")+'"></div>'+
+        '<div><label>Подлежало участию</label><input name="eligible_count" type="number" min="0" value="'+esc(delivery?.eligible_count??selectedGroup?.roster_total??0)+'"></div>'+
+        '<div><label>Приняли участие</label><input name="participants_count" type="number" min="0" value="'+esc(delivery?.participants_count??0)+'"></div>'+
+        '<div class="full"><label>Формат проведения</label><input name="format_used" value="'+esc(delivery?.format_used||hour.format||"Час общения")+'"></div>'+
+        '<div class="full"><label>Краткий результат</label><textarea name="result_summary" rows="2">'+esc(delivery?.result_summary||"")+'</textarea></div>'+
+        '<div class="full"><label>Затруднения и запрос на поддержку</label><textarea name="difficulties" rows="2">'+esc(delivery?.difficulties||"")+'</textarea></div>'+
+        '<div class="full"><label>Что требуется от специалистов / руководства</label><textarea name="support_requested" rows="2">'+esc(delivery?.support_requested||"")+'</textarea></div>'+
+        '<div class="full toolbar"><button type="submit" class="btn secondary">Сохранить отметку группы</button><span class="muted">'+(delivery?'Последнее изменение: '+esc(String(delivery.updated_at||"").slice(0,10)):"Отметка ещё не внесена")+'</span></div></form>'
+      :applies&&!approved
+        ?'<div class="notice">Тема ещё не утверждена. Отметка проведения станет доступна после утверждения центрального плана.</div>'
+        :"";
+    return '<article class="prevention-hour-card">'+
+      '<div class="prevention-hour-header"><div><span class="eyebrow dark">'+esc(monthLabel(hour.month_start))+' · '+esc(monthlyPreventionDirectionLabels[hour.direction_code]||hour.direction_code)+'</span><h4>'+esc(hour.title)+'</h4></div><span class="pill">'+esc(preventionStatusLabel(hour.status))+'</span></div>'+
+      '<div class="prevention-hour-meta"><span>'+esc(groupLabel)+'</span><span>'+esc(hour.scheduled_on||"Дата будет назначена")+'</span><span>'+fmt(hour.duration_minutes||45)+' мин.</span><span>'+esc(hour.format||"Час общения")+'</span></div>'+
+      '<div class="prevention-hour-body"><b>Цель:</b> '+esc(hour.purpose||"—")+'<br><b>Содержание:</b> '+esc(hour.outline||"—")+'<br><b>Адаптация по курсам:</b> '+esc(hour.course_adaptation||"—")+'<br><b>Ответственные:</b> '+esc((hour.responsible_roles||[]).join(", ")||"Не назначены")+'<br><b>Ожидаемый результат:</b> '+esc(hour.expected_result||"—")+'</div>'+
+      (sourceUrl?'<a class="prevention-hour-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Методический источник ↗</a>':"")+
+      '<div class="prevention-hour-actions">'+approvalButton+
+      (applies&&delivery?'<span class="pill">'+esc(preventionStatusLabel(delivery.status))+' · '+fmt(delivery.participants_count)+'/'+fmt(delivery.eligible_count)+' участников</span>':"")+
+      '</div>'+deliveryForm+'</article>';
+  }).join("");
+}
+async function savePreventionHour(event) {
+  event.preventDefault();
+  if(!canManageCommunicationHours())return;
+  const scope=$("prevention-hour-scope").value;
+  const month=$("prevention-hour-month").value;
+  const departmentId=scope==="department"?$("prevention-hour-department").value:scope==="group"?selectedGroup?.department_id:null;
+  const groupId=scope==="group"?$("prevention-hour-group").value:null;
+  if(!month) {setMessage("prevention-hour-form-status","Выбери месяц.",true);return;}
+  if(scope==="department"&&!departmentId) {setMessage("prevention-hour-form-status","Выбери отделение.",true);return;}
+  if(scope==="group"&&!groupId) {setMessage("prevention-hour-form-status","Выбери группу.",true);return;}
+  const row={
+    academic_year:"2026–2027",month_start:firstDayOfMonth(month),
+    scheduled_on:$("prevention-hour-date").value||null,
+    scope_type:scope,department_id:departmentId,group_id:groupId,
+    target_group_ids:groupId?[groupId]:[],
+    direction_code:$("prevention-hour-direction").value,
+    title:$("prevention-hour-title").value.trim(),
+    purpose:$("prevention-hour-purpose").value.trim(),
+    outline:$("prevention-hour-outline").value.trim(),
+    format:$("prevention-hour-format").value.trim()||"Час общения",
+    duration_minutes:Number($("prevention-hour-duration").value||45),
+    audience_note:$("prevention-hour-audience").value.trim(),
+    course_adaptation:$("prevention-hour-course-adaptation").value.trim(),
+    responsible_roles:$("prevention-hour-responsibles").value.split(";").map(x=>x.trim()).filter(Boolean),
+    expected_result:$("prevention-hour-result").value.trim(),
+    source_id:$("prevention-hour-source").value.trim(),
+    source_url:$("prevention-hour-url").value.trim(),
+    status:"draft",created_by:profile.id,updated_by:profile.id
+  };
+  if(!row.title) {setMessage("prevention-hour-form-status","Укажи тему часа общения.",true);return;}
+  const {error}=await db.schema("okpt").from("prevention_communication_hours").insert(row);
+  if(error) {setMessage("prevention-hour-form-status",error.message,true);return;}
+  $("prevention-hour-form").reset();
+  $("prevention-hour-month").value=month;
+  setMessage("prevention-hour-form-status","Проект сохранён. После проверки его можно утвердить.");
+  await loadPreventionMonthlyWorkspace();
+  renderPreventionHours();
+}
+async function approvePreventionHour(id) {
+  if(!canApproveCommunicationHours())return;
+  const {error}=await db.schema("okpt").from("prevention_communication_hours")
+    .update({status:"approved",updated_by:profile.id}).eq("id",id);
+  if(error) {setMessage("app-message",error.message,true);return;}
+  await loadPreventionMonthlyWorkspace();
+  renderPreventionHours();
+}
+async function savePreventionDelivery(event,form) {
+  event.preventDefault();
+  const hourId=form.dataset.deliveryHour;
+  const hour=preventionCommunicationHours.find(x=>x.id===hourId);
+  if(!hour||hour.status!=="approved"||!hourAppliesToGroup(hour,selectedGroup))return;
+  const fd=new FormData(form);
+  const status=String(fd.get("status")||"planned");
+  const eligible=Number(fd.get("eligible_count")||0);
+  const participants=Number(fd.get("participants_count")||0);
+  const actualOn=String(fd.get("actual_on")||"")||null;
+  if(participants>eligible) {setMessage("app-message","Число участников не может превышать число обучающихся, подлежащих участию.",true);return;}
+  if(status==="completed"&&!actualOn) {setMessage("app-message","Для проведённого часа укажи фактическую дату.",true);return;}
+  const existing=preventionCommunicationDeliveries.find(x=>x.hour_id===hourId&&x.group_id===selectedGroup.id);
+  const row={
+    hour_id:hourId,group_id:selectedGroup.id,status,actual_on:actualOn,
+    eligible_count:eligible,participants_count:participants,
+    format_used:String(fd.get("format_used")||""),
+    result_summary:String(fd.get("result_summary")||""),
+    difficulties:String(fd.get("difficulties")||""),
+    support_requested:String(fd.get("support_requested")||""),
+    reported_by:profile.id,updated_by:profile.id
+  };
+  if(!existing) {row.created_by=profile.id;}
+  const {error}=await db.schema("okpt").from("prevention_communication_deliveries")
+    .upsert(row,{onConflict:"hour_id,group_id"});
+  if(error) {setMessage("app-message",error.message,true);return;}
+  setMessage("app-message","Отметка группы сохранена.");
+  await loadPreventionMonthlyWorkspace();
+  renderPreventionHours();
+  renderMonthlyPreventionReports();
+}
+function renderMonthlyDirectionFields(directions=[]) {
+  const map=new Map(directions.map(x=>[x.direction_code,x]));
+  $("monthly-report-direction-fields").innerHTML=Object.entries(monthlyPreventionDirectionLabels).map(([code,label])=>{
+    const item=map.get(code)||{};
+    return '<div class="monthly-direction-row" data-month-direction="'+esc(code)+'">'+
+      '<label>'+esc(label)+'</label>'+
+      '<input type="number" min="0" name="activities_count" aria-label="Количество мероприятий" placeholder="Меропр." value="'+esc(item.activities_count??0)+'">'+
+      '<input type="number" min="0" name="participants_count" aria-label="Количество участников" placeholder="Участн." value="'+esc(item.participants_count??0)+'">'+
+      '<textarea name="outcome_summary" rows="2" placeholder="Краткий результат направления">'+esc(item.outcome_summary||"")+'</textarea></div>';
+  }).join("");
+}
+function reportCurrentScopeLabel() {
+  try{return monthlyReportScope().label;}catch(e){return e.message;}
+}
+function computeMonthlyHourCounts(scope,monthStart) {
+  const hours=preventionCommunicationHours.filter(h=>h.month_start===monthStart&&h.status==="approved");
+  let planned=0,completed=0,participants=0;
+  for(const h of hours) {
+    const targets=groupIdsForHour(h).filter(g=>{
+      if(scope.scope_type==="group")return g.id===scope.group_id;
+      if(scope.scope_type==="department")return g.department_id===scope.department_id;
+      return true;
+    });
+    planned+=targets.length;
+    for(const g of targets) {
+      const delivery=preventionCommunicationDeliveries.find(d=>d.hour_id===h.id&&d.group_id===g.id);
+      if(delivery?.status==="completed") {
+        completed++;
+        participants+=Number(delivery.participants_count||0);
+      }
+    }
+  }
+  return {planned,completed,participants};
+}
+function activeMonthlyReportFor(scope,monthStart) {
+  return preventionMonthlyReports.find(r=>r.author_id===profile.id&&r.report_month===monthStart
+    &&r.scope_type===scope.scope_type
+    &&(r.department_id||null)===(scope.department_id||null)
+    &&(r.group_id||null)===(scope.group_id||null))||null;
+}
+function currentMonthlyDirections(reportId) {
+  return preventionMonthlyReportDirections.filter(x=>x.report_id===reportId);
+}
+function renderMonthlyPreventionReports() {
+  const month=$("monthly-report-month")?.value||preventionMonthValue();
+  const start=firstDayOfMonth(month);
+  let scope;
+  try{scope=monthlyReportScope();}catch(e){setMessage("monthly-report-message",e.message,true);return;}
+  currentMonthlyReport=activeMonthlyReportFor(scope,start);
+  const directions=currentMonthlyReport?currentMonthlyDirections(currentMonthlyReport.id):[];
+  const counts=computeMonthlyHourCounts(scope,start);
+  $("monthly-report-scope-label").textContent=scope.label;
+  $("monthly-report-author-label").textContent=(profile?.full_name||"")+ " · "+(roles[profileRole()]||"");
+  $("monthly-report-status").textContent=currentMonthlyReport?preventionStatusLabel(currentMonthlyReport.status):"Не создан";
+  $("monthly-report-summary").innerHTML=
+    stat("Назначено групповых часов",counts.planned,"по утверждённому плану")+
+    stat("Проведено групповых часов",counts.completed,"по отметкам выполнения")+
+    stat("Участников центральных часов",counts.participants,"по группе / зоне отчёта")+
+    stat("Отчётов за месяц",preventionMonthlyReports.filter(r=>r.report_month===start).length,"в доступной зоне просмотра");
+  $("monthly-report-planned-hours").value=counts.planned;
+  $("monthly-report-completed-hours").value=counts.completed;
+  $("monthly-report-other-count").value=currentMonthlyReport?.other_activities_count??0;
+  $("monthly-report-participants").value=currentMonthlyReport?.participants_count??counts.participants;
+  $("monthly-report-parents").value=currentMonthlyReport?.parents_reached_count??0;
+  $("monthly-report-summary-text").value=currentMonthlyReport?.work_summary||"";
+  $("monthly-report-dynamics").value=currentMonthlyReport?.positive_dynamics||"";
+  $("monthly-report-difficulties").value=currentMonthlyReport?.difficulties||"";
+  $("monthly-report-support").value=currentMonthlyReport?.support_requested||"";
+  $("monthly-report-next").value=currentMonthlyReport?.next_month_plan||"";
+  renderMonthlyDirectionFields(directions);
+  const editable=!currentMonthlyReport||["draft","returned"].includes(currentMonthlyReport.status);
+  $("monthly-report-form").querySelectorAll("input,textarea").forEach(el=>{
+    if(el.id!=="monthly-report-planned-hours"&&el.id!=="monthly-report-completed-hours")el.disabled=!editable;
+  });
+  $("monthly-report-save").disabled=!editable;
+  $("monthly-report-submit").disabled=!editable;
+  show("monthly-report-readonly",!editable);
+  $("monthly-report-readonly").textContent=editable?"":"Отчёт уже отправлен или принят. Изменения возможны только после возврата на доработку.";
+  $("monthly-report-download").disabled=!currentMonthlyReport;
+  $("monthly-report-print").disabled=!currentMonthlyReport;
+  renderMonthlyReportReviewList(start);
+}
+function renderMonthlyReportReviewList(monthStart) {
+  const reviewable=["admin","deputy_director_education","department_head","department_curator"].includes(profileRole());
+  const reports=preventionMonthlyReports.filter(r=>r.report_month===monthStart);
+  if(!reports.length) {
+    $("monthly-report-review-list").innerHTML='<div class="empty">За '+esc(monthLabel(monthStart))+' отчёты ещё не поступили.</div>';
+    return;
+  }
+  $("monthly-report-review-list").innerHTML=reports.map(r=>{
+    const canReview=reviewable&&r.status==="submitted"&&r.author_id!==profile.id;
+    const scope=r.scope_type==="college"?"Колледж":r.scope_type==="department"?"Отделение":"Группа";
+    const target=r.scope_type==="group"?(groups.find(g=>g.id===r.group_id)?.code||""):(r.scope_type==="department"?(departments.find(d=>d.id===r.department_id)?.name||""):"");
+    return '<article class="monthly-review-card" data-monthly-report="'+esc(r.id)+'">'+
+      '<div class="monthly-review-header"><div><h4>'+esc(r.author_name||"Сотрудник")+' · '+esc(roles[r.author_role]||r.author_role)+'</h4><div class="muted">'+esc(scope+(target?" · "+target:""))+'</div></div><span class="pill">'+esc(preventionStatusLabel(r.status))+'</span></div>'+
+      '<p class="monthly-report-note">'+esc((r.work_summary||"Отчёт без описания мероприятий").slice(0,650))+'</p>'+
+      '<div class="monthly-report-note">Часы: '+fmt(r.completed_hours_count)+'/'+fmt(r.planned_hours_count)+' · мероприятий дополнительно: '+fmt(r.other_activities_count)+' · участников: '+fmt(r.participants_count)+'</div>'+
+      (r.review_note?'<p class="monthly-report-note"><b>Комментарий проверяющего:</b> '+esc(r.review_note)+'</p>':"")+
+      (canReview?'<div class="monthly-review-actions"><textarea data-review-note rows="2" placeholder="Комментарий / что доработать"></textarea><button type="button" class="btn primary" data-review-status="accepted" data-report-id="'+esc(r.id)+'">Принять</button><button type="button" class="btn ghost" data-review-status="returned" data-report-id="'+esc(r.id)+'">Вернуть</button></div>':"")+
+      '</article>';
+  }).join("");
+}
+async function saveMonthlyPreventionReport(submit=false) {
+  let scope;
+  try{scope=monthlyReportScope();}catch(e){setMessage("monthly-report-message",e.message,true);return;}
+  const month=$("monthly-report-month").value||preventionMonthValue();
+  const start=firstDayOfMonth(month);
+  let previous=activeMonthlyReportFor(scope,start);
+  if(previous&&!["draft","returned"].includes(previous.status)) {
+    setMessage("monthly-report-message","Отчёт уже отправлен. Дождись возврата на доработку.",true);return;
+  }
+  const counts=computeMonthlyHourCounts(scope,start);
+  const payload={
+    academic_year:"2026–2027",report_month:start,
+    scope_type:scope.scope_type,department_id:scope.department_id,group_id:scope.group_id,
+    author_id:profile.id,author_role:profileRole(),author_name:profile.full_name||"",
+    planned_hours_count:counts.planned,completed_hours_count:counts.completed,
+    other_activities_count:Number($("monthly-report-other-count").value||0),
+    participants_count:Number($("monthly-report-participants").value||0),
+    parents_reached_count:Number($("monthly-report-parents").value||0),
+    work_summary:$("monthly-report-summary-text").value.trim(),
+    positive_dynamics:$("monthly-report-dynamics").value.trim(),
+    difficulties:$("monthly-report-difficulties").value.trim(),
+    support_requested:$("monthly-report-support").value.trim(),
+    next_month_plan:$("monthly-report-next").value.trim(),
+    status:"draft",updated_by:profile.id
+  };
+  if(previous) {
+    const {error}=await db.schema("okpt").from("prevention_monthly_reports")
+      .update(payload).eq("id",previous.id);
+    if(error){setMessage("monthly-report-message",error.message,true);return;}
+  } else {
+    payload.created_by=profile.id;
+    const {data,error}=await db.schema("okpt").from("prevention_monthly_reports")
+      .insert(payload).select("*").single();
+    if(error){setMessage("monthly-report-message",error.message,true);return;}
+    previous=data;
+  }
+  const directionRows=[];
+  document.querySelectorAll("[data-month-direction]").forEach(row=>{
+    const code=row.dataset.monthDirection;
+    const inputs=row.querySelectorAll("input");
+    const text=row.querySelector("textarea")?.value.trim()||"";
+    const activity=Number(inputs[0]?.value||0),people=Number(inputs[1]?.value||0);
+    if(activity||people||text)directionRows.push({
+      report_id:previous.id,direction_code:code,activities_count:activity,
+      participants_count:people,outcome_summary:text
+    });
+  });
+  const {error:deleteError}=await db.schema("okpt").from("prevention_monthly_report_directions")
+    .delete().eq("report_id",previous.id);
+  if(deleteError){setMessage("monthly-report-message",deleteError.message,true);return;}
+  if(directionRows.length) {
+    const {error:directionError}=await db.schema("okpt").from("prevention_monthly_report_directions").insert(directionRows);
+    if(directionError){setMessage("monthly-report-message",directionError.message,true);return;}
+  }
+  if(submit) {
+    const {error}=await db.schema("okpt").from("prevention_monthly_reports")
+      .update({status:"submitted",updated_by:profile.id}).eq("id",previous.id);
+    if(error){setMessage("monthly-report-message",error.message,true);return;}
+  }
+  setMessage("monthly-report-message",submit?"Отчёт отправлен на проверку.":"Черновик сохранён.");
+  await loadPreventionMonthlyWorkspace();
+  renderMonthlyPreventionReports();
+}
+async function reviewMonthlyPreventionReport(id,status,card) {
+  if(!["accepted","returned"].includes(status))return;
+  const note=card.querySelector("[data-review-note]")?.value.trim()||"";
+  const {error}=await db.schema("okpt").from("prevention_monthly_reports")
+    .update({status,review_note:note,reviewer_id:profile.id,reviewed_at:new Date().toISOString(),updated_by:profile.id})
+    .eq("id",id);
+  if(error){setMessage("monthly-report-message",error.message,true);return;}
+  await loadPreventionMonthlyWorkspace();
+  renderMonthlyPreventionReports();
+}
+function buildMonthlyPreventionReportHtml(report) {
+  const directions=currentMonthlyDirections(report.id);
+  const rows=directions.map(d=>"<tr><td>"+esc(monthlyPreventionDirectionLabels[d.direction_code]||d.direction_code)+"</td><td>"+fmt(d.activities_count)+"</td><td>"+fmt(d.participants_count)+"</td><td>"+esc(d.outcome_summary||"—")+"</td></tr>").join("");
+  const scope=report.scope_type==="college"?"Колледж":report.scope_type==="department"?(departments.find(d=>d.id===report.department_id)?.name||"Отделение"):(groups.find(g=>g.id===report.group_id)?.code||"Группа");
+  const body="<h1>Помесячный отчёт о профилактической работе</h1><h2>ОКПТ · "+esc(monthLabel(report.report_month))+"</h2>"+
+    "<p><b>Ответственный:</b> "+esc(report.author_name)+" · "+esc(roles[report.author_role]||report.author_role)+"<br><b>Масштаб:</b> "+esc(scope)+"<br><b>Статус:</b> "+esc(preventionStatusLabel(report.status))+"</p>"+
+    "<p><b>Централизованные часы:</b> проведено "+fmt(report.completed_hours_count)+" из "+fmt(report.planned_hours_count)+"<br><b>Дополнительные мероприятия:</b> "+fmt(report.other_activities_count)+"<br><b>Участники:</b> "+fmt(report.participants_count)+"<br><b>Родители / законные представители:</b> "+fmt(report.parents_reached_count)+"</p>"+
+    "<h3>Направления</h3><table><thead><tr><th>Направление</th><th>Мероприятий</th><th>Участников</th><th>Результат</th></tr></thead><tbody>"+rows+"</tbody></table>"+
+    "<h3>Содержание работы</h3><p>"+esc(report.work_summary||"—").replace(/\n/g,"<br>")+"</p>"+
+    "<h3>Результаты и динамика</h3><p>"+esc(report.positive_dynamics||"—").replace(/\n/g,"<br>")+"</p>"+
+    "<h3>Затруднения</h3><p>"+esc(report.difficulties||"—").replace(/\n/g,"<br>")+"</p>"+
+    "<h3>Необходимая поддержка</h3><p>"+esc(report.support_requested||"—").replace(/\n/g,"<br>")+"</p>"+
+    "<h3>План на следующий месяц</h3><p>"+esc(report.next_month_plan||"—").replace(/\n/g,"<br>")+"</p>"+
+    "<p><i>Отчёт содержит агрегированные сведения. ФИО обучающихся, диагнозы, индивидуальные результаты СПТ и детали закрытых профилактических случаев не включаются.</i></p>";
+  return wrapDocument(body);
+}
+function bindPreventionMonthlyWorkspaceHandlers() {
+  $("prevention-hour-scope").addEventListener("change",()=>{
+    const scope=$("prevention-hour-scope").value;
+    show("prevention-hour-department-wrap",scope==="department");
+    show("prevention-hour-group-wrap",scope==="group");
+  });
+  $("prevention-hour-form").addEventListener("submit",savePreventionHour);
+  $("prevention-hour-month").addEventListener("change",()=>renderPreventionHours());
+  $("prevention-hours-month").addEventListener("change",()=>renderPreventionHours());
+  $("prevention-hours-list").addEventListener("click",async e=>{
+    const button=e.target.closest("[data-approve-hour]");
+    if(button)await approvePreventionHour(button.dataset.approveHour);
+  });
+  $("prevention-hours-list").addEventListener("submit",async e=>{
+    const form=e.target.closest("[data-delivery-hour]");
+    if(form)await savePreventionDelivery(e,form);
+  });
+  $("monthly-report-month").addEventListener("change",async()=>{
+    await loadPreventionMonthlyWorkspace();
+    renderMonthlyPreventionReports();
+  });
+  $("monthly-report-save").addEventListener("click",()=>saveMonthlyPreventionReport(false));
+  $("monthly-report-submit").addEventListener("click",()=>saveMonthlyPreventionReport(true));
+  $("monthly-report-review-list").addEventListener("click",async e=>{
+    const button=e.target.closest("[data-review-status]");
+    if(!button)return;
+    const card=button.closest("[data-monthly-report]");
+    await reviewMonthlyPreventionReport(button.dataset.reportId,button.dataset.reviewStatus,card);
+  });
+  $("monthly-report-download").addEventListener("click",()=>{
+    if(!currentMonthlyReport)return;
+    downloadHtml("Отчёт_профилактика_"+currentMonthlyReport.report_month+".doc",buildMonthlyPreventionReportHtml(currentMonthlyReport));
+  });
+  $("monthly-report-print").addEventListener("click",()=>{
+    if(!currentMonthlyReport)return;
+    printHtml(buildMonthlyPreventionReportHtml(currentMonthlyReport));
+  });
+  $("report-month").addEventListener("change",()=>{
+    syncGroupReportMonth();
+    buildGroupReport();
+  });
+}
+function syncGroupReportMonth() {
+  const value=$("report-month").value||preventionMonthValue();
+  const [year,month]=value.split("-").map(Number);
+  const start=new Date(year,month-1,1);
+  const end=new Date(year,month,0);
+  $("report-from").value=start.getFullYear()+"-"+String(start.getMonth()+1).padStart(2,"0")+"-01";
+  $("report-to").value=end.getFullYear()+"-"+String(end.getMonth()+1).padStart(2,"0")+"-"+String(end.getDate()).padStart(2,"0");
+}
+
 function renderTab() {
-  if (!selectedGroup && !["admin","method-library"].includes(currentTab)) return;
+  if (!selectedGroup && !["admin","method-library","prevention-hours","monthly-reports"].includes(currentTab)) return;
   if (currentTab === "overview") renderOverview();
   if (currentTab === "students") renderStudents();
   if (currentTab === "passport") renderPassport();
@@ -205,6 +694,8 @@ function renderTab() {
   if (currentTab === "testing") renderTesting();
   if (currentTab === "routes") renderRoutes();
   if (currentTab === "prevention-plan") renderPreventionProgram();
+  if (currentTab === "prevention-hours") renderPreventionHours();
+  if (currentTab === "monthly-reports") renderMonthlyPreventionReports();
   if (currentTab === "method-library") renderMethodLibrary();
   if (currentTab === "reports") renderReports();
   if (currentTab === "admin") renderAdmin();
@@ -287,6 +778,8 @@ async function loadProfile() {
   show("testing-tab", canViewTesting(data.role));
   show("routes-tab", canWorkPrevention(data.role));
   show("prevention-program-tab", canAccessPreventionProgram(data.role));
+  show("prevention-hours-tab", true);
+  show("monthly-prevention-reports-tab", true);
   await loadBaseData();
   return true;
 }
@@ -359,6 +852,7 @@ async function loadSelectedGroup() {
     await loadTesting();
     await loadRoutes();
     await loadPreventionProgramPlans();
+    await loadPreventionMonthlyWorkspace();
     renderTab();
   } catch (error) {
     setMessage("app-message", error.message || "Не удалось загрузить данные группы.", true);
@@ -2820,3 +3314,5 @@ db.auth.getSession().then(({data})=>{
 }).catch((e)=>setMessage("auth-message",e.message,true));
 if ($("test-date")) $("test-date").value=today();
 if ($("demo-test-date")) $("demo-test-date").value=today();
+bindPreventionMonthlyWorkspaceHandlers();
+syncGroupReportMonth();
