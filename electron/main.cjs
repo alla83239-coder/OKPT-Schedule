@@ -1,10 +1,10 @@
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('node:path');
 
-app.setName('ОКПТ — Расписание');
+app.setName('ОКПТ — Воспитательная система');
 // Keep the working database in a stable Windows user-data folder,
 // independent of the installation directory and application updates.
-app.setPath('userData', path.join(app.getPath('appData'), 'OKPT Schedule'));
+app.setPath('userData', path.join(app.getPath('appData'), 'OKPT Education System'));
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -15,7 +15,7 @@ function createWindow() {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: '#f3f5f8',
-    title: 'ОКПТ — Управление расписанием',
+    title: 'ОКПТ — Единая система воспитательной работы',
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -28,7 +28,7 @@ function createWindow() {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
-  win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+  win.loadFile(path.join(__dirname, '..', 'dist', 'education', 'index.html'));
 }
 
 app.whenReady().then(() => {
