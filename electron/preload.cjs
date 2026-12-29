@@ -8,7 +8,7 @@ contextBridge.exposeInMainWorld('okptDesktop', {
   storage: {
     read: () => ipcRenderer.invoke('okpt-local-store:read'),
     write: (value) => ipcRenderer.invoke('okpt-local-store:write', value),
-    exportBackup: () => ipcRenderer.invoke('okpt-local-store:backup-export'),
-    importBackup: () => ipcRenderer.invoke('okpt-local-store:backup-import')
+    exportBackup: (passphrase) => ipcRenderer.invoke('okpt-local-store:backup-export', passphrase),
+    importBackup: (passphrase) => ipcRenderer.invoke('okpt-local-store:backup-import', passphrase)
   }
 });
