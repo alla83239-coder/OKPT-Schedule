@@ -1302,6 +1302,7 @@ async function loadProfile() {
     show("prevention-hours-tab",true);
     show("monthly-prevention-reports-tab",true);
     await loadBaseData();
+    await renderRosterHistory();
     applyRequestedWorkspaceTab();
     setMessage("app-message",db.catalogStatus+" · Личные рабочие записи сохраняются локально в зашифрованном хранилище Windows.");
     return true;
@@ -3169,12 +3170,13 @@ function importCategoryFlag(value) {
 function importRowsFromWorkbook(workbook,fileName,XLSX) {
   const merged=new Map(),errors=[],warnings=[];
   const groupByCode=new Map(groups.map(group=>[importHeaderKey(group.code),group]));
-  const knownCodes=new Set(Object.keys(categoryLabels));
+  const coveredGroups=new Map();
   let seenRows=0;
   for(const sheetName of workbook.SheetNames){
+    const sheetGroup=groupByCode.get(importHeaderKey(sheetName));
+    if(sheetGroup)coveredGroups.set(sheetGroup.id,sheetGroup);
     const sheet=workbook.Sheets[sheetName];
     const rows=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:false,blankrows:false});
-    if(!rows.length)continue;
     for(let index=0;index<rows.length;index++){
       const row=rows[index];
       if(!Object.values(row).some(value=>String(value??"").trim()))continue;
@@ -3191,14 +3193,14 @@ function importRowsFromWorkbook(workbook,fileName,XLSX) {
       const groupText=String(rawGroup||"").trim().split(/[·—–]/)[0].trim();
       const group=groupByCode.get(importHeaderKey(groupText));
       if(!group){errors.push(sheetName+" · строка "+(index+2)+": группа «"+groupText+"» не найдена в каталоге ОКПТ.");continue;}
+      coveredGroups.set(group.id,group);
       const ageStatus=importAgeStatus(importField(row,["Возрастная категория","Возрастной статус","age_status","age status","совершеннолетие"]),importField(row,["Возраст","age"]));
-      const sourceLabel=String(importField(row,["Основание","Источник категории","Основание категории","source_label","category source"])||("Импорт локального реестра")).trim();
+      const sourceLabel=String(importField(row,["Основание","Источник категории","Основание категории","source_label","category source"])||"Импорт локального реестра").trim();
       const sourceDateRaw=importField(row,["Дата основания","Дата документа","Дата категории","Дата постановки на учет","source_date","category date","дата"]);
       const sourceDate=importDateValue(sourceDateRaw);
       if(String(sourceDateRaw??"").trim()&&!sourceDate)warnings.push(sheetName+" · строка "+(index+2)+": дата основания «"+String(sourceDateRaw)+"» не распознана, дата не будет записана.");
       const categoryItems=[],unknown=[];
-      const rowEntries=Object.entries(row);
-      for(const [header,value] of rowEntries){
+      for(const [header,value] of Object.entries(row)){
         const headerKey=importHeaderKey(header);
         if(genericCategoryHeaders.has(headerKey)||/^категория\d+$/.test(headerKey)||/^category\d+$/.test(headerKey)){
           for(const token of importCategoryTokens(value)){
@@ -3233,66 +3235,106 @@ function importRowsFromWorkbook(workbook,fileName,XLSX) {
     if(person.unknownCategories.length)warnings.push(person.full_name+" · неизвестные категории: "+person.unknownCategories.join(", "));
     person.sheets=[...person.sheets].join(", ");
   });
-  return {people,errors,warnings,seenRows};
+  return {people,errors,warnings,seenRows,coveredGroupIds:[...coveredGroups.keys()],coveredGroupCodes:[...coveredGroups.values()].map(group=>group.code)};
 }
+
 function renderStudentImportPreview() {
   const node=$("desktop-student-import-preview-panel");
   const button=$("desktop-student-import-confirm");
   if(!node||!button)return;
-  if(!pendingStudentImport){
-    node.classList.add("hidden");node.innerHTML="";button.disabled=true;return;
-  }
+  if(!pendingStudentImport){node.classList.add("hidden");node.innerHTML="";button.disabled=true;return;}
   const data=pendingStudentImport;
-  const newStudents=data.people.filter(person=>!person.existing).length;
-  const categoryCount=data.people.reduce((sum,person)=>sum+person.categoriesToAdd.length,0);
-  const alreadyKnownCategories=data.people.reduce((sum,person)=>sum+person.duplicateCategories,0);
-  const previewRows=data.people.slice(0,10).map(person=>
-    "<tr><td>"+esc(person.group.code)+"</td><td>"+esc(person.full_name)+"</td><td>"+esc(({minor:"Несовершеннолетний",adult:"Совершеннолетний",unknown:"Не указано"})[person.age_status])+"</td><td>"+fmt(person.categories.length)+"</td><td>"+(person.existing?"Уже есть":"Будет добавлен")+"</td></tr>"
-  ).join("");
-  node.innerHTML='<div class="section-title"><div><h4>Проверка перед импортом · '+esc(data.fileName)+'</h4><p class="muted">Строк файла: '+fmt(data.seenRows)+' · новых обучающихся: '+fmt(newStudents)+' · уже в реестре: '+fmt(data.people.length-newStudents)+' · новых категорий: '+fmt(categoryCount)+' · повторов категорий: '+fmt(alreadyKnownCategories)+'</p></div><span class="pill">'+fmt(data.people.length)+' записей</span></div>'+
-    (previewRows?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Группа</th><th>ФИО</th><th>Возраст</th><th>Категорий</th><th>Статус</th></tr></thead><tbody>'+previewRows+'</tbody></table>'+(data.people.length>10?'<p class="muted">Показаны первые 10 строк из '+fmt(data.people.length)+'.</p>':"")+'</div>':'<div class="empty">Нет подходящих строк для импорта.</div>')+
+  const newStudents=data.people.filter(person=>person.matchAction==="new").length;
+  const transferStudents=data.people.filter(person=>person.matchAction==="transfer").length;
+  const reactivatedStudents=data.people.filter(person=>person.matchAction==="reactivate").length;
+  const unchangedStudents=data.people.filter(person=>person.matchAction==="existing").length;
+  const ambiguous=data.people.filter(person=>person.matchAction==="ambiguous");
+  const categoryCount=data.people.reduce((sum,person)=>sum+(person.categoriesToAdd||[]).length,0);
+  const alreadyKnownCategories=data.people.reduce((sum,person)=>sum+(person.duplicateCategories||0),0);
+  const reconcile=$("desktop-roster-reconcile")?.checked===true;
+  const archiveCandidates=data.archiveCandidates||[];
+  const archivedCount=reconcile?archiveCandidates.length:0;
+  const previewRows=data.people.slice(0,12).map(person=>{
+    const status={new:"Будет добавлен",existing:"Уже в группе",transfer:"Перевод из "+(person.transferFromGroupCode||"другой группы"),reactivate:"Будет восстановлен",ambiguous:"Требует ручного сопоставления"}[person.matchAction]||"Проверить";
+    return "<tr><td>"+esc(person.group.code)+"</td><td>"+esc(person.full_name)+"</td><td>"+esc(({minor:"Несовершеннолетний",adult:"Совершеннолетний",unknown:"Не указано"})[person.age_status])+"</td><td>"+fmt(person.categories.length)+"</td><td>"+esc(status)+"</td></tr>";
+  }).join("");
+  node.innerHTML='<div class="section-title"><div><h4>Проверка перед обновлением · '+esc(data.fileName)+'</h4><p class="muted">Строк файла: '+fmt(data.seenRows)+' · новых: '+fmt(newStudents)+' · без изменений: '+fmt(unchangedStudents)+' · переводов: '+fmt(transferStudents)+' · восстановлений: '+fmt(reactivatedStudents)+' · новых категорий: '+fmt(categoryCount)+' · повторов категорий: '+fmt(alreadyKnownCategories)+'</p></div><span class="pill">'+fmt(data.people.length)+' записей</span></div>'+
+    (previewRows?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Группа</th><th>ФИО</th><th>Возраст</th><th>Категорий</th><th>Действие</th></tr></thead><tbody>'+previewRows+'</tbody></table>'+(data.people.length>12?'<p class="muted">Показаны первые 12 строк из '+fmt(data.people.length)+'.</p>':"")+'</div>':'<div class="empty">В выбранных листах нет строк студентов. Можно выполнить сверку пустых списков только при явном подтверждении полной выгрузки.</div>')+
+    (reconcile?'<div class="roster-reconcile-summary"><b>Будут архивированы отсутствующие:</b> '+fmt(archivedCount)+' · проверяемые группы: '+esc((data.coveredGroupCodes||[]).join(", ")||"не определены")+'</div>':'<p class="muted">Сверка состава выключена. Отсутствующие студенты останутся в активном списке.</p>')+
+    (ambiguous.length?'<div class="import-warning"><b>Нужно ручное сопоставление ('+fmt(ambiguous.length)+'):</b><ul>'+ambiguous.slice(0,12).map(person=>'<li>'+esc(person.full_name)+' · группа '+esc(person.group.code)+' · '+esc(person.matchNote||"найдено несколько совпадений")+'</li>').join("")+'</ul><p>Импорт заблокирован, пока неоднозначные совпадения не разрешены. Это предотвращает случайный перевод или создание дублей.</p></div>':"")+
     (data.errors.length?'<div class="import-warning"><b>Строки, которые не будут импортированы ('+fmt(data.errors.length)+'):</b><ul>'+data.errors.slice(0,12).map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul></div>':"")+
     (data.warnings.length?'<div class="import-warning"><b>Предупреждения ('+fmt(data.warnings.length)+'):</b><ul>'+data.warnings.slice(0,12).map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul></div>':"")+
-    '<p class="muted">Все импортированные категории получат статус «требует проверки». Существующие записи не удаляются и не перезаписываются.</p>';
+    '<p class="muted">История переводов и архивирования сохраняется отдельно. Категории добавляются без удаления прежних отметок и получают статус «требует проверки».</p>';
   node.classList.remove("hidden");
-  button.disabled=data.people.length===0||(newStudents===0&&categoryCount===0);
+  const hasChanges=newStudents+transferStudents+reactivatedStudents+categoryCount+archivedCount>0;
+  button.disabled=ambiguous.length>0||!hasChanges;
 }
+
 async function checkDesktopStudentImport() {
   if(!isDesktopLocal){setMessage("app-message","Импорт Excel/CSV доступен только в настольной локальной версии.",true);return;}
   const file=$("desktop-student-file")?.files?.[0];
   if(!file){$("desktop-student-import-status").textContent="Сначала выбери файл Excel или CSV.";return;}
   const checkButton=$("desktop-student-import-check");
   checkButton.disabled=true;
-  $("desktop-student-import-status").textContent="Читаю файл и проверяю группы, ФИО и категории…";
+  $("desktop-student-import-status").textContent="Читаю файл и сопоставляю студентов, группы и категории…";
   try{
     const XLSX=await import("xlsx");
     const workbook=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
     const parsed=importRowsFromWorkbook(workbook,file.name,XLSX);
-    if(!parsed.people.length){
+    if(!parsed.people.length&&!parsed.coveredGroupIds.length){
       pendingStudentImport=null;
-      $("desktop-student-import-status").textContent="Не найдено строк для импорта. Проверь заголовки столбцов и код группы.";
+      $("desktop-student-import-status").textContent="Не найдено групп или строк. Проверь заголовки столбцов и коды листов.";
       renderStudentImportPreview();return;
     }
-    const groupIds=[...new Set(parsed.people.map(person=>person.group_id))];
-    const studentsResult=await db.schema("okpt").from("students")
-      .select("id,group_id,full_name,age_status").in("group_id",groupIds);
+    const studentsResult=await db.schema("okpt").from("students").select("id,group_id,full_name,age_status,is_active");
     if(studentsResult.error)throw studentsResult.error;
-    const existingStudents=new Map((studentsResult.data||[]).map(student=>[student.group_id+"::"+importNameKey(student.full_name),student]));
+    const currentStudents=studentsResult.data||[];
+    const sameGroupIndex=new Map(),activeNameIndex=new Map();
+    currentStudents.forEach(student=>{
+      const nameKey=importNameKey(student.full_name);
+      const groupKey=student.group_id+"::"+nameKey;
+      if(!sameGroupIndex.has(groupKey))sameGroupIndex.set(groupKey,[]);
+      sameGroupIndex.get(groupKey).push(student);
+      if(student.is_active!==false){
+        if(!activeNameIndex.has(nameKey))activeNameIndex.set(nameKey,[]);
+        activeNameIndex.get(nameKey).push(student);
+      }
+    });
+    const assignedStudentIds=new Set();
     parsed.people.forEach(person=>{
-      const existing=existingStudents.get(person.group_id+"::"+importNameKey(person.full_name));
-      person.existing=Boolean(existing);
-      person.existingStudentId=existing?.id||null;
-      person.categoriesToAdd=person.categories.slice();
-      person.duplicateCategories=0;
+      const nameKey=importNameKey(person.full_name);
+      const exact=sameGroupIndex.get(person.group_id+"::"+nameKey)||[];
+      let candidate=null,action="new",note="";
+      if(exact.length===1){
+        candidate=exact[0];
+        action=candidate.is_active===false?"reactivate":"existing";
+      }else if(exact.length>1){
+        action="ambiguous";note="В этой группе уже несколько записей с одинаковым ФИО.";
+      }else{
+        const matches=activeNameIndex.get(nameKey)||[];
+        if(matches.length===1){candidate=matches[0];action="transfer";}
+        else if(matches.length>1){action="ambiguous";note="Такое ФИО встречается в нескольких активных группах. Автоматический перевод небезопасен.";}
+      }
+      if(candidate&&assignedStudentIds.has(candidate.id)){
+        candidate=null;action="ambiguous";note="Одна запись уже сопоставлена другой строке файла.";
+      }
+      if(candidate){
+        assignedStudentIds.add(candidate.id);
+        person.existingStudentId=candidate.id;person.existing=true;
+        if(action==="transfer"){
+          person.transferFromGroupId=candidate.group_id;
+          person.transferFromGroupCode=groups.find(group=>group.id===candidate.group_id)?.code||"другая группа";
+        }
+      }else{person.existingStudentId=null;person.existing=false;}
+      person.matchAction=action;person.matchNote=note;
+      person.categoriesToAdd=person.categories.slice();person.duplicateCategories=0;
     });
     const studentIds=parsed.people.map(person=>person.existingStudentId).filter(Boolean);
     if(studentIds.length){
       const categoriesResult=await db.schema("okpt").from("student_categories")
         .select("student_id,category_code,source_label,source_date").in("student_id",studentIds);
       if(categoriesResult.error)throw categoriesResult.error;
-      const existingCategoryKeys=new Set((categoriesResult.data||[]).map(item=>[
-        item.student_id,item.category_code,item.source_label||"",item.source_date||""
-      ].join("::")));
+      const existingCategoryKeys=new Set((categoriesResult.data||[]).map(item=>[item.student_id,item.category_code,item.source_label||"",item.source_date||""].join("::")));
       parsed.people.forEach(person=>{
         if(!person.existingStudentId)return;
         person.categoriesToAdd=person.categoriesToAdd.filter(item=>{
@@ -3302,82 +3344,125 @@ async function checkDesktopStudentImport() {
         });
       });
     }
-    pendingStudentImport={...parsed,fileName:file.name};
-    $("desktop-student-import-status").textContent="Проверка завершена. Просмотри сводку и подтверди импорт.";
+    const importedKeys=new Set(parsed.people.filter(person=>person.matchAction!=="ambiguous").map(person=>person.group_id+"::"+importNameKey(person.full_name)));
+    const movedIds=new Set(parsed.people.filter(person=>person.matchAction==="transfer").map(person=>person.existingStudentId));
+    parsed.archiveCandidates=currentStudents.filter(student=>
+      student.is_active!==false&&parsed.coveredGroupIds.includes(student.group_id)&&
+      !importedKeys.has(student.group_id+"::"+importNameKey(student.full_name))&&!movedIds.has(student.id)
+    );
+    pendingStudentImport={...parsed,currentStudents,fileName:file.name};
+    $("desktop-student-import-status").textContent="Проверка завершена. Проверь переводы, новые категории и список возможного архивирования.";
     renderStudentImportPreview();
   }catch(error){
     pendingStudentImport=null;renderStudentImportPreview();
-    $("desktop-student-import-status").textContent="Не удалось прочитать файл: "+(error?.message||"ошибка формата");
+    $("desktop-student-import-status").textContent="Не удалось проверить файл: "+(error?.message||"ошибка формата");
   }finally{checkButton.disabled=false;}
 }
+
 async function importDesktopStudentFile() {
   if(!isDesktopLocal||!pendingStudentImport)return;
   const confirmButton=$("desktop-student-import-confirm");
   confirmButton.disabled=true;
-  $("desktop-student-import-status").textContent="Сохраняю список и категории в локальную базу…";
+  const reconcile=$("desktop-roster-reconcile")?.checked===true;
+  $("desktop-student-import-status").textContent="Обновляю локальный реестр и сохраняю историю изменений…";
   try{
     const data=pendingStudentImport;
+    const ambiguous=data.people.filter(person=>person.matchAction==="ambiguous");
+    if(ambiguous.length)throw new Error("Сначала разреши неоднозначные совпадения ФИО.");
     const groupIds=[...new Set(data.people.map(person=>person.group_id))];
-    let addedStudents=0,addedCategories=0;
-    const studentRows=data.people.filter(person=>!person.existing).map(person=>({
-      group_id:person.group_id,full_name:person.full_name,age_status:person.age_status,is_active:true
-    }));
+    let addedStudents=0,transferredStudents=0,reactivatedStudents=0,addedCategories=0,archivedStudents=0;
+    const historyRows=[];
+    const newPeople=data.people.filter(person=>person.matchAction==="new");
+    const studentRows=newPeople.map(person=>({group_id:person.group_id,full_name:person.full_name,age_status:person.age_status,is_active:true}));
     for(let i=0;i<studentRows.length;i+=200){
       const result=await db.schema("okpt").from("students").insert(studentRows.slice(i,i+200));
       if(result.error)throw result.error;
-      addedStudents+=Math.min(200,studentRows.length-i);
+      addedStudents+=result.data?.length??Math.min(200,studentRows.length-i);
     }
-    const studentsResult=await db.schema("okpt").from("students")
-      .select("id,group_id,full_name").in("group_id",groupIds);
+    for(const person of data.people){
+      if(!person.existingStudentId)continue;
+      const prior=data.currentStudents.find(student=>student.id===person.existingStudentId);
+      const patch={is_active:true};
+      if(person.age_status!=="unknown")patch.age_status=person.age_status;
+      if(person.matchAction==="transfer")patch.group_id=person.group_id;
+      const updateResult=await db.schema("okpt").from("students").update(patch).eq("id",person.existingStudentId);
+      if(updateResult.error)throw updateResult.error;
+      if(person.matchAction==="transfer"){
+        transferredStudents++;
+        historyRows.push({student_id:person.existingStudentId,full_name:person.full_name,change_type:"transfer",from_group_id:prior?.group_id||person.transferFromGroupId,to_group_id:person.group_id,from_group_code:person.transferFromGroupCode||"",to_group_code:person.group.code,source_file:data.fileName,changed_at:new Date().toISOString(),note:"Перевод обнаружен при сопоставлении полного списка контингента."});
+      }else if(person.matchAction==="reactivate"){
+        reactivatedStudents++;
+        historyRows.push({student_id:person.existingStudentId,full_name:person.full_name,change_type:"reactivate",from_group_id:prior?.group_id||person.group_id,to_group_id:person.group_id,from_group_code:person.group.code,to_group_code:person.group.code,source_file:data.fileName,changed_at:new Date().toISOString(),note:"Повторно включён в активный состав по файлу импорта."});
+      }
+    }
+    const archiveRows=reconcile?(data.archiveCandidates||[]):[];
+    for(const student of archiveRows){
+      const result=await db.schema("okpt").from("students").update({is_active:false}).eq("id",student.id);
+      if(result.error)throw result.error;
+      historyRows.push({student_id:student.id,full_name:student.full_name,change_type:"archive",from_group_id:student.group_id,to_group_id:null,from_group_code:groups.find(group=>group.id===student.group_id)?.code||"",to_group_code:"",source_file:data.fileName,changed_at:new Date().toISOString(),note:"Отсутствовал в подтверждённой полной выгрузке группы; запись архивирована без удаления истории."});
+      archivedStudents++;
+    }
+    const studentsResult=groupIds.length?await db.schema("okpt").from("students").select("id,group_id,full_name,is_active").in("group_id",groupIds):{data:[],error:null};
     if(studentsResult.error)throw studentsResult.error;
-    const studentByKey=new Map((studentsResult.data||[]).map(student=>[
-      student.group_id+"::"+importNameKey(student.full_name),student
-    ]));
+    const studentByKey=new Map((studentsResult.data||[]).filter(student=>student.is_active!==false).map(student=>[student.group_id+"::"+importNameKey(student.full_name),student]));
     const studentIds=[...studentByKey.values()].map(student=>student.id);
     let knownCategoryKeys=new Set();
     if(studentIds.length){
-      const categoriesResult=await db.schema("okpt").from("student_categories")
-        .select("student_id,category_code,source_label,source_date").in("student_id",studentIds);
+      const categoriesResult=await db.schema("okpt").from("student_categories").select("student_id,category_code,source_label,source_date").in("student_id",studentIds);
       if(categoriesResult.error)throw categoriesResult.error;
-      knownCategoryKeys=new Set((categoriesResult.data||[]).map(item=>[
-        item.student_id,item.category_code,item.source_label||"",item.source_date||""
-      ].join("::")));
+      knownCategoryKeys=new Set((categoriesResult.data||[]).map(item=>[item.student_id,item.category_code,item.source_label||"",item.source_date||""].join("::")));
     }
     const categoryRows=[];
-    const defaultSource="Импорт локального реестра";
     for(const person of data.people){
       const student=studentByKey.get(person.group_id+"::"+importNameKey(person.full_name));
       if(!student)continue;
-      for(const item of person.categoriesToAdd){
-        const sourceLabel=item.source_label||defaultSource;
+      for(const item of person.categoriesToAdd||[]){
+        const sourceLabel=item.source_label||"Импорт локального реестра";
         const key=[student.id,item.category_code,sourceLabel,item.source_date||""].join("::");
         if(knownCategoryKeys.has(key))continue;
         knownCategoryKeys.add(key);
-        categoryRows.push({
-          student_id:student.id,category_code:item.category_code,
-          source_label:sourceLabel,source_date:item.source_date||null,
-          valid_from:item.source_date||null,valid_until:null,
-          created_by:profile?.id||db.localProfile.id,is_verified:false
-        });
+        categoryRows.push({student_id:student.id,category_code:item.category_code,source_label:sourceLabel,source_date:item.source_date||null,valid_from:item.source_date||null,valid_until:null,created_by:profile?.id||db.localProfile.id,is_verified:false});
       }
     }
     for(let i=0;i<categoryRows.length;i+=200){
       const result=await db.schema("okpt").from("student_categories").insert(categoryRows.slice(i,i+200));
       if(result.error)throw result.error;
-      addedCategories+=Math.min(200,categoryRows.length-i);
+      addedCategories+=result.data?.length??Math.min(200,categoryRows.length-i);
+    }
+    if(historyRows.length){
+      for(let i=0;i<historyRows.length;i+=200){
+        const result=await db.schema("okpt").from("student_roster_history").insert(historyRows.slice(i,i+200));
+        if(result.error)throw result.error;
+      }
     }
     const importedPeople=data.people.length;
-    pendingStudentImport=null;
-    renderStudentImportPreview();
-    $("desktop-student-file").value="";
-    $("desktop-student-import-status").textContent="Готово: новых обучающихся — "+addedStudents+"; обработано строк студентов — "+importedPeople+"; добавлено категорий — "+addedCategories+". Все новые категории ожидают проверки.";
-    await loadBaseData();
+    pendingStudentImport=null;renderStudentImportPreview();
+    $("desktop-student-file").value="";$("desktop-roster-reconcile").checked=false;
+    $("desktop-student-import-status").textContent="Готово: добавлено — "+addedStudents+"; переведено — "+transferredStudents+"; восстановлено — "+reactivatedStudents+"; архивировано — "+archivedStudents+"; категорий добавлено — "+addedCategories+"; обработано строк — "+importedPeople+". История сохранена.";
+    await loadBaseData();await renderRosterHistory();
     if(selectedGroup)await loadSelectedGroup();
   }catch(error){
-    $("desktop-student-import-status").textContent="Ошибка сохранения: "+(error?.message||"неизвестная ошибка")+". Повторная проверка не создаст дубликаты уже записанных строк.";
+    $("desktop-student-import-status").textContent="Ошибка сохранения: "+(error?.message||"неизвестная ошибка")+". Проверь журнал перед повторной загрузкой.";
     confirmButton.disabled=false;
   }
 }
+
+async function renderRosterHistory() {
+  const node=$("desktop-roster-history-list"),caption=$("desktop-roster-history-caption");
+  if(!node||!isDesktopLocal)return;
+  try{
+    const result=await db.schema("okpt").from("student_roster_history").select("*").order("changed_at",{ascending:false}).limit(100);
+    if(result.error)throw result.error;
+    const rows=result.data||[];
+    if(caption)caption.textContent="Записей в журнале: "+fmt(rows.length)+" · последние 100 событий";
+    if(!rows.length){node.innerHTML='<div class="empty">Переводов и архивирований пока нет.</div>';return;}
+    const labels={transfer:"Перевод",archive:"Архивирование",reactivate:"Восстановление"};
+    node.innerHTML='<div class="table-wrap"><table class="data-table"><thead><tr><th>Дата</th><th>Студент</th><th>Операция</th><th>Откуда</th><th>Куда</th><th>Источник</th></tr></thead><tbody>'+
+      rows.map(row=>'<tr><td>'+esc(new Date(row.changed_at||row.created_at||Date.now()).toLocaleString("ru-RU"))+'</td><td>'+esc(row.full_name||"")+'</td><td>'+esc(labels[row.change_type]||row.change_type)+'</td><td>'+esc(row.from_group_code||"—")+'</td><td>'+esc(row.to_group_code||"—")+'</td><td>'+esc(row.source_file||"")+'</td></tr>').join("")+
+      '</tbody></table></div>';
+  }catch(error){node.innerHTML='<div class="empty">Не удалось загрузить журнал: '+esc(error?.message||"ошибка")+'</div>';}
+}
+
 async function downloadStudentImportTemplate() {
   try{
     const XLSX=await import("xlsx");
@@ -3395,7 +3480,10 @@ async function downloadStudentImportTemplate() {
       ["Можно также сделать отдельный столбец для каждой категории: заголовок — точное название категории, значение — Да / 1 / X."],
       ["Возрастная категория: minor / adult / unknown либо Несовершеннолетний / Совершеннолетний."],
       ["Основание и дата основания относятся к категориям этой строки. Не указывай лишние персональные сведения."],
-      ["Импорт локальный: файл и данные сохраняются только в зашифрованной базе текущего Windows-профиля."]
+      ["Импорт локальный: файл и данные сохраняются только в зашифрованной базе текущего Windows-профиля."],
+      ["Сверка полного списка включается отдельным флажком. Не включай её для частичной выгрузки."],
+      ["Перевод между группами выполняется автоматически только при единственном совпадении ФИО. Одинаковые ФИО блокируются для ручной проверки."],
+      ["Отсутствующие архивируются только для групп, явно обнаруженных по коду группы в строках или названию листа. История не удаляется."]
     ]);
     XLSX.utils.book_append_sheet(workbook,instructions,"Инструкция");
     XLSX.writeFile(workbook,"Шаблон_импорта_студентов_ОКПТ.xlsx");
@@ -3848,6 +3936,8 @@ $("import-roster").addEventListener("click",importRoster);
 $("desktop-student-import-check").addEventListener("click",checkDesktopStudentImport);
 $("desktop-student-import-confirm").addEventListener("click",importDesktopStudentFile);
 $("desktop-student-template").addEventListener("click",downloadStudentImportTemplate);
+$("desktop-roster-reconcile").addEventListener("change",renderStudentImportPreview);
+$("desktop-roster-history-refresh").addEventListener("click",renderRosterHistory);
 
 $("forgot-password").addEventListener("click",async()=>{
   const email=$("email").value.trim();
