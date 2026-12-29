@@ -415,7 +415,7 @@ function renderPreventionHours() {
 function editPreventionHour(id) {
   if(!canManageCommunicationHours())return;
   const hour=preventionCommunicationHours.find(x=>x.id===id);
-  if(!hour||hour.status!=="draft")return;
+  if(!hour||!canManageCommunicationHourScope(hour)||hour.status!=="draft")return;
   $("prevention-hour-id").value=hour.id;
   $("prevention-hour-month").value=String(hour.month_start||"").slice(0,7);
   $("prevention-hour-date").value=hour.scheduled_on||"";
@@ -527,6 +527,9 @@ async function savePreventionDelivery(event,form) {
   const actualOn=String(fd.get("actual_on")||"")||null;
   if(participants>eligible) {setMessage("app-message","Число участников не может превышать число обучающихся, подлежащих участию.",true);return;}
   if(status==="completed"&&!actualOn) {setMessage("app-message","Для проведённого часа укажи фактическую дату.",true);return;}
+  if(actualOn&&String(actualOn).slice(0,7)!==String(hour.month_start).slice(0,7)) {
+    setMessage("app-message","Фактическая дата должна относиться к месяцу, на который назначен централизованный час.",true);return;
+  }
   const existing=preventionCommunicationDeliveries.find(x=>x.hour_id===hourId&&x.group_id===selectedGroup.id);
   const row={
     hour_id:hourId,group_id:selectedGroup.id,status,actual_on:actualOn,
