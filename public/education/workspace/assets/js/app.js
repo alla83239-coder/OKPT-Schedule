@@ -191,6 +191,34 @@ const monthlyPreventionDirectionLabels = {
  other:"Другие направления"
 };
 
+const METHOD_DIRECTION_TOPICS = {
+ adaptation:["adaptation"],
+ digital_safety:["digital-safety"],
+ bullying_conflict:["bullying-conflict"],
+ legal_literacy:["legal-literacy"],
+ substance_use:["substances"],
+ emotional_wellbeing:["crisis-support","family-partnership"],
+ personal_boundaries:["bullying-conflict","family-partnership"],
+ crisis_help_seeking:["crisis-support"],
+ manipulation_recruitment:["digital-safety","legal-literacy"],
+ summer_safety:["adaptation","legal-literacy"],
+ family_support:["family-partnership"]
+};
+function methodSourceBlock(topicIds) {
+  const ids=new Set();
+  (topicIds||[]).forEach(topicId=>{
+    const topic=METHOD_TOPIC_MAP.find(item=>item.id===topicId);
+    (topic?.sourceIds||[]).forEach(id=>ids.add(id));
+  });
+  const sources=[...ids].map(id=>METHOD_SOURCES.find(item=>item.id===id)).filter(Boolean).slice(0,6);
+  if(!sources.length)return "";
+  return '<div class="prevention-hour-methods"><b>Методические материалы для подготовки:</b><div>'+
+    sources.map(source=>'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title)+' ↗</a>').join("")+
+    '</div></div>';
+}
+function methodSourceBlockForDirection(directionCode) {
+  return methodSourceBlock(METHOD_DIRECTION_TOPICS[directionCode]||[]);
+}
 
 function show(id, visible = true) { $(id).classList.toggle("hidden", !visible); }
 function setMessage(id, message, error = false) {
@@ -533,6 +561,7 @@ function renderPreventionHours() {
       :"Дата не назначена";
     const sourceUrl=/^https?:\/\//i.test(String(hour.source_url||""))?hour.source_url:"";
     const materialUrl=/^https?:\/\//i.test(String(hour.material_url||""))?hour.material_url:"";
+    const thematicMaterials=methodSourceBlockForDirection(hour.direction_code);
     const groupLabel=hourScopeLabel(hour)+(Array.isArray(hour.target_group_ids)&&hour.target_group_ids.length?" · ограниченный список групп":"");
     const approvalButton=canApproveCommunicationHours()&&hour.status==="draft"
       ?'<button type="button" class="btn primary" data-approve-hour="'+esc(hour.id)+'">Утвердить тему</button>':"";
@@ -570,6 +599,7 @@ function renderPreventionHours() {
       '<div class="prevention-hour-body"><b>Целевая аудитория:</b> '+esc(hour.audience_note||"Все учебные группы")+'<br><b>Цель:</b> '+esc(hour.purpose||"—")+'<br><b>Содержание:</b> '+esc(hour.outline||"—")+'<br><b>Адаптация по курсам:</b> '+esc(hour.course_adaptation||"—")+'<br><b>Ответственные:</b> '+esc((hour.responsible_roles||[]).join(", ")||"Не назначены")+'<br><b>Ожидаемый результат:</b> '+esc(hour.expected_result||"—")+'</div>'+
       (sourceUrl?'<a class="prevention-hour-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Методический источник ↗</a>':"")+
       (materialUrl&&materialUrl!==sourceUrl?'<a class="prevention-hour-source" href="'+esc(materialUrl)+'" target="_blank" rel="noopener">Открыть методический материал ↗</a>':"")+
+      thematicMaterials+
       '<div class="prevention-hour-actions">'+editButton+approvalButton+
       (applies&&delivery?'<span class="pill">'+esc(preventionStatusLabel(delivery.status))+' · '+fmt(delivery.participants_count)+'/'+fmt(delivery.eligible_count)+' участников</span>':"")+
       protocolActions+'</div>'+deliveryForm+protocolForm+'</article>';
@@ -3501,16 +3531,16 @@ let demoDepartments = [];
 let demoStudyGroups = [];
 let demoRpvOutcomes = [];
 const demoPreventiveHours = [
- {id:"2026-09",month:"2026-09",direction:"Адаптация",title:"Мы — часть колледжа: адаптация, чувство принадлежности и помощь",summary:"Правила безопасного взаимодействия, значимые взрослые и службы колледжа, способы обратиться за поддержкой."},
- {id:"2026-10",month:"2026-10",direction:"Цифровая безопасность",title:"Цифровая безопасность: личные данные, мошенничество и кибербуллинг",summary:"Цифровой след, фишинг, защита аккаунта, кибербуллинг и безопасное обращение за помощью."},
- {id:"2026-11",month:"2026-11",direction:"Травля и конфликты",title:"Конфликт без травли: уважение, личные границы и восстановительный диалог",summary:"Различие конфликта и травли, роль свидетелей, безопасное обращение к взрослому, добровольный восстановительный диалог."},
- {id:"2026-12",month:"2026-12",direction:"Правовая грамотность",title:"Права, обязанности и ответственность: как принимать безопасные решения",summary:"Права обучающихся, ответственность в реальной и цифровой среде, защита чести и достоинства."},
- {id:"2027-01",month:"2027-01",direction:"Профилактика ПАВ",title:"Здоровые привычки и профилактика ПАВ: мифы, влияние, поддержка",summary:"Факторы защиты, групповое давление, мифы о безопасности, навыки отказа и поиск помощи."},
- {id:"2027-02",month:"2027-02",direction:"Эмоциональная грамотность",title:"Эмоциональная грамотность: стресс, саморегуляция и обращение за помощью",summary:"Распознавание эмоционального напряжения, саморегуляция, поддерживающее общение и доступные маршруты помощи."},
- {id:"2027-03",month:"2027-03",direction:"Личные границы",title:"Личные границы и отношения без давления",summary:"Уважение, согласие, давление и манипуляции, безопасное прекращение нежелательного контакта."},
- {id:"2027-04",month:"2027-04",direction:"Кризисная грамотность",title:"Когда нужна помощь: как заметить кризис и не оставлять человека одного",summary:"Как заметить неблагополучие, безопасно выслушать, передать сигнал специалисту и действовать при угрозе."},
- {id:"2027-05",month:"2027-05",direction:"Защита от манипуляций",title:"Критическое мышление и защита от манипуляций и опасного вовлечения",summary:"Проверка источников, распознавание обмана, давления, принуждения и опасных предложений."},
- {id:"2027-06",month:"2027-06",direction:"Летняя безопасность",title:"Летняя безопасность, ответственная занятость и безопасный досуг",summary:"Безопасность в общественных местах, цифровые риски, трудовые права молодых работников и безопасный досуг."}
+ {id:"2026-09",month:"2026-09",direction:"Адаптация",methodTopicIds:["adaptation"],title:"Мы — часть колледжа: адаптация, чувство принадлежности и помощь",summary:"Правила безопасного взаимодействия, значимые взрослые и службы колледжа, способы обратиться за поддержкой."},
+ {id:"2026-10",month:"2026-10",direction:"Цифровая безопасность",methodTopicIds:["digital-safety"],title:"Цифровая безопасность: личные данные, мошенничество и кибербуллинг",summary:"Цифровой след, фишинг, защита аккаунта, кибербуллинг и безопасное обращение за помощью."},
+ {id:"2026-11",month:"2026-11",direction:"Травля и конфликты",methodTopicIds:["bullying-conflict"],title:"Конфликт без травли: уважение, личные границы и восстановительный диалог",summary:"Различие конфликта и травли, роль свидетелей, безопасное обращение к взрослому, добровольный восстановительный диалог."},
+ {id:"2026-12",month:"2026-12",direction:"Правовая грамотность",methodTopicIds:["legal-literacy"],title:"Права, обязанности и ответственность: как принимать безопасные решения",summary:"Права обучающихся, ответственность в реальной и цифровой среде, защита чести и достоинства."},
+ {id:"2027-01",month:"2027-01",direction:"Профилактика ПАВ",methodTopicIds:["substances"],title:"Здоровые привычки и профилактика ПАВ: мифы, влияние, поддержка",summary:"Факторы защиты, групповое давление, мифы о безопасности, навыки отказа и поиск помощи."},
+ {id:"2027-02",month:"2027-02",direction:"Эмоциональная грамотность",methodTopicIds:["crisis-support","family-partnership"],title:"Эмоциональная грамотность: стресс, саморегуляция и обращение за помощью",summary:"Распознавание эмоционального напряжения, саморегуляция, поддерживающее общение и доступные маршруты помощи."},
+ {id:"2027-03",month:"2027-03",direction:"Личные границы",methodTopicIds:["bullying-conflict","family-partnership"],title:"Личные границы и отношения без давления",summary:"Уважение, согласие, давление и манипуляции, безопасное прекращение нежелательного контакта."},
+ {id:"2027-04",month:"2027-04",direction:"Кризисная грамотность",methodTopicIds:["crisis-support"],title:"Когда нужна помощь: как заметить кризис и не оставлять человека одного",summary:"Как заметить неблагополучие, безопасно выслушать, передать сигнал специалисту и действовать при угрозе."},
+ {id:"2027-05",month:"2027-05",direction:"Защита от манипуляций",methodTopicIds:["digital-safety","legal-literacy"],title:"Критическое мышление и защита от манипуляций и опасного вовлечения",summary:"Проверка источников, распознавание обмана, давления, принуждения и опасных предложений."},
+ {id:"2027-06",month:"2027-06",direction:"Летняя безопасность",methodTopicIds:["adaptation","legal-literacy"],title:"Летняя безопасность, ответственная занятость и безопасный досуг",summary:"Безопасность в общественных местах, цифровые риски, трудовые права молодых работников и безопасный досуг."}
 ];
 let demoHourCompletions=[];
 let demoMonthlyReports=[];
@@ -3530,9 +3560,12 @@ function renderDemoPreventionHours() {
   stat("Обучающихся по каталогу",group?.roster_total??group?.summary_total??"—","только численность, без ФИО");
  $("demo-hour-list").innerHTML=hours.map(h=>{
   const record=demoHourCompletions.find(x=>x.hourId===h.id&&x.groupCode===group?.code);
-  const headcount=Number(group?.roster_total??group?.summary_total??0);
+  const rawHeadcount=group?.roster_total??group?.summary_total??0;
+  const parsedHeadcount=Number(rawHeadcount);
+  const headcount=Number.isFinite(parsedHeadcount)?Math.max(0,parsedHeadcount):0;
   return '<article class="prevention-hour-card"><div class="prevention-hour-header"><div><span class="eyebrow dark">'+esc(demoMonthLabel(h.month))+' · '+esc(h.direction)+'</span><h4>'+esc(h.title)+'</h4></div><span class="pill">'+(record?"Проведено · демо":"Проект темы · демо")+'</span></div>'+
    '<div class="prevention-hour-body">'+esc(h.summary)+'<br><b>Адаптация:</b> 1 курс — адаптация и базовые навыки; 2–4 курсы — профессиональные ситуации, самостоятельность и ответственность.</div>'+
+   methodSourceBlock(h.methodTopicIds)+
    '<form class="prevention-delivery form-grid" data-demo-hour-form="'+esc(h.id)+'"><div><label>Подлежало участию</label><input name="eligible" type="number" min="0" value="'+esc(record?.eligible??headcount)+'" readonly></div><div><label>Приняли участие</label><input name="participants" type="number" min="0" max="'+esc(headcount)+'" value="'+esc(record?.participants??0)+'"></div><div><label>Дата</label><input name="actual_on" type="date" value="'+esc(record?.actualOn||"")+'"></div><div class="full"><label>Краткий результат</label><textarea name="result" rows="2">'+esc(record?.result||"")+'</textarea></div><div class="full toolbar"><button type="submit" class="btn secondary">Сохранить отметку (демо)</button></div></form></article>';
  }).join("")||'<div class="empty">На выбранный месяц тема не заведена.</div>';
 }
