@@ -208,53 +208,94 @@ function canEditPreventionProgramPlanUI(plan) {
 }
 function fullStudentName(id) { return students.find((s) => s.id === id)?.full_name || "Обучающийся не найден"; }
 function groupDepartment(g) { return departments.find((d) => d.id === g.department_id)?.name || "Отделение не определено"; }
+function normalizeGroupSearch(value) {
+  return String(value||"").trim().toLocaleLowerCase("ru-RU").replace(/ё/g,"е");
+}
 function groupPickerFilterMatches(group) {
   const departmentId=$("department-filter")?.value||"all";
   if(departmentId!=="all"&&group.department_id!==departmentId)return false;
-  const query=String($("group-search")?.value||"").trim().toLocaleLowerCase("ru-RU");
+  const courseId=$("course-filter")?.value||"all";
+  if(courseId!=="all"&&String(group.course||"")!==courseId)return false;
+  const query=normalizeGroupSearch($("group-search")?.value||"");
   if(!query)return true;
-  const haystack=[
+  const haystack=normalizeGroupSearch([
     group.code,
     group.specialty,
     group.course?String(group.course)+" курс":"",
     groupDepartment(group)
-  ].filter(Boolean).join(" ").toLocaleLowerCase("ru-RU");
-  return haystack.includes(query);
+  ].filter(Boolean).join(" "));
+  const terms=query.split(/\\s+/).filter(Boolean);
+  return terms.every(term=>haystack.includes(term));
 }
 function renderGroupPicker() {
   const departmentFilter=$("department-filter");
+  const courseFilter=$("course-filter");
   const search=$("group-search");
   const groupSelect=$("group-select");
   const status=$("group-picker-status");
-  if(!departmentFilter||!search||!groupSelect)return;
+  if(!departmentFilter||!courseFilter||!search||!groupSelect)return;
 
   const oldDepartment=departmentFilter.value||"all";
+  const oldCourse=courseFilter.value||"all";
   const availableDepartmentIds=[...new Set(groups.map(g=>g.department_id))];
   const availableDepartments=departments.filter(d=>availableDepartmentIds.includes(d.id));
-  departmentFilter.innerHTML='<option value="all">Все доступные отделения</option>'+
-    availableDepartments.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join("");
+  departmentFilter.innerHTML='<option value="all">Все доступные отделения ('+fmt(groups.length)+')</option>'+
+    availableDepartments.map(d=>{
+      const count=groups.filter(g=>g.department_id===d.id).length;
+      return '<option value="'+esc(d.id)+'">'+esc(d.name)+' ('+fmt(count)+')</option>';
+    }).join("");
   departmentFilter.value=availableDepartmentIds.includes(oldDepartment)?oldDepartment:"all";
 
-  const filtered=groups.filter(groupPickerFilterMatches);
+  const courses=[...new Set(groups.map(g=>g.course).filter(x=>x!==null&&x!==undefined&&String(x)!==""))]
+    .sort((a,b)=>Number(a)-Number(b));
+  courseFilter.innerHTML='<option value="all">Все курсы</option>'+
+    courses.map(course=>{
+      const count=groups.filter(g=>String(g.course)===String(course)&&
+        (departmentFilter.value==="all"||g.department_id===departmentFilter.value)).length;
+      return '<option value="'+esc(String(course))+'">'+esc(course)+' курс ('+fmt(count)+')</option>';
+    }).join("")+
+    (groups.some(g=>g.course===null||g.course===undefined||String(g.course)==="")
+      ?'<option value="">Курс не указан</option>':"");
+  courseFilter.value=oldCourse==="all"||courses.some(c=>String(c)===oldCourse)||oldCourse===""
+    ?oldCourse:"all";
+
+  const filtered=groups.filter(groupPickerFilterMatches).sort((a,b)=>
+    String(groupDepartment(a)).localeCompare(String(groupDepartment(b)),"ru")||
+    Number(a.course||99)-Number(b.course||99)||
+    String(a.code).localeCompare(String(b.code),"ru",{numeric:true})
+  );
+  const selectedExists=selectedGroup&&groups.some(g=>g.id===selectedGroup.id);
+  const selectedIsOutside=!!selectedExists&&!filtered.some(g=>g.id===selectedGroup.id);
   const options=[];
-  const selectedIsOutside=selectedGroup&&!filtered.some(g=>g.id===selectedGroup.id);
-  if(selectedGroup&&groups.some(g=>g.id===selectedGroup.id)) {
-    options.push('<option value="'+esc(selectedGroup.id)+'">Текущая: '+esc(selectedGroup.code)+' · '+esc(groupDepartment(selectedGroup))+
-      (selectedIsOutside?' (вне фильтра)':'')+'</option>');
+  if(selectedIsOutside) {
+    options.push('<optgroup label="Текущая группа — вне фильтра"><option value="'+esc(selectedGroup.id)+'">'+
+      esc(selectedGroup.code)+' · '+esc(groupDepartment(selectedGroup))+' · активная</option></optgroup>');
   }
-  filtered.filter(g=>g.id!==selectedGroup?.id).forEach(g=>{
-    options.push('<option value="'+esc(g.id)+'">'+esc(g.code)+' · '+esc(groupDepartment(g))+
-      (g.course?' · '+esc(g.course)+' курс':'')+'</option>');
+  const byDepartment=new Map();
+  filtered.forEach(group=>{
+    if(!byDepartment.has(group.department_id))byDepartment.set(group.department_id,[]);
+    byDepartment.get(group.department_id).push(group);
   });
-  groupSelect.innerHTML=options.length?options.join(""):'<option value="">Нет совпадений</option>';
-  if(selectedGroup&&groups.some(g=>g.id===selectedGroup.id))groupSelect.value=selectedGroup.id;
+  for(const [departmentId,departmentGroups] of byDepartment.entries()) {
+    const label=departments.find(d=>d.id===departmentId)?.name||groupDepartment(departmentGroups[0]);
+    options.push('<optgroup label="'+esc(label)+' · '+fmt(departmentGroups.length)+' групп">'+
+      departmentGroups.map(group=>'<option value="'+esc(group.id)+'">'+
+        esc(group.code)+(group.course?' · '+esc(group.course)+' курс':'')+
+        (group.specialty?' · '+esc(group.specialty):'')+
+        (group.id===selectedGroup?.id?' · активная':'')+'</option>').join("")+
+      '</optgroup>');
+  }
+  groupSelect.innerHTML=options.length?options.join(""):'<option value="">Нет групп по заданным условиям</option>';
+  if(selectedExists)groupSelect.value=selectedGroup.id;
   else if(filtered[0])groupSelect.value=filtered[0].id;
+  else groupSelect.value="";
 
   if(status) {
-    const currentLabel=selectedGroup
-      ?'Активная: '+selectedGroup.code+(selectedIsOutside?' · не совпадает с фильтром':'')
+    const currentLabel=selectedExists
+      ?'Активная: '+selectedGroup.code+(selectedIsOutside?' · вне текущего фильтра':'')
       :'Активная группа не выбрана';
-    status.textContent=currentLabel+' · найдено групп: '+filtered.length+' из '+groups.length;
+    status.textContent=currentLabel+' · в выборке '+fmt(filtered.length)+' из '+fmt(groups.length)+
+      '. Фильтры не переключают активную группу автоматически.';
   }
 }
 function setTab(tab) {
@@ -3338,10 +3379,15 @@ $("staff-invite-form").addEventListener("submit",async (e)=>{
   await loadStaffDirectory();
 });
 
-$("department-filter").addEventListener("change",renderGroupPicker);
+$("department-filter").addEventListener("change",()=>{
+  $("course-filter").value="all";
+  renderGroupPicker();
+});
+$("course-filter").addEventListener("change",renderGroupPicker);
 $("group-search").addEventListener("input",renderGroupPicker);
 $("group-filter-reset").addEventListener("click",()=>{
   $("department-filter").value="all";
+  $("course-filter").value="all";
   $("group-search").value="";
   renderGroupPicker();
 });
