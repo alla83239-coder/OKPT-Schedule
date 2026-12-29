@@ -3217,6 +3217,10 @@ function importRowsFromWorkbook(workbook,fileName,XLSX) {
       if(!group){errors.push(sheetName+" · строка "+(index+2)+": группа «"+groupText+"» не найдена в каталоге ОКПТ.");continue;}
       coveredGroups.set(group.id,group);
       const ageStatus=importAgeStatus(importField(row,["Возрастная категория","Возрастной статус","age_status","age status","совершеннолетие"]),importField(row,["Возраст","age"]));
+      const previousGroupRaw=String(importField(row,["Предыдущая группа","Исходная группа","Откуда переведён","Откуда переведен","previous_group","previous group"])||"").trim();
+      const previousGroupCode=previousGroupRaw.split(/[·—–]/)[0].trim();
+      const previousGroup=previousGroupCode?groupByCode.get(importHeaderKey(previousGroupCode)):null;
+      if(previousGroupRaw&&!previousGroup)warnings.push(sheetName+" · строка "+(index+2)+": предыдущая группа «"+previousGroupCode+"» не найдена в каталоге ОКПТ.");
       const sourceLabel=String(importField(row,["Основание","Источник категории","Основание категории","source_label","category source"])||"Импорт локального реестра").trim();
       const sourceDateRaw=importField(row,["Дата основания","Дата документа","Дата категории","Дата постановки на учет","source_date","category date","дата"]);
       const sourceDate=importDateValue(sourceDateRaw);
@@ -3237,9 +3241,13 @@ function importRowsFromWorkbook(workbook,fileName,XLSX) {
       const key=group.id+"::"+importNameKey(fullName);
       let person=merged.get(key);
       if(!person){
-        person={group,group_id:group.id,full_name:fullName,age_status:ageStatus,categories:[],unknownCategories:[],sheets:new Set()};
+        person={group,group_id:group.id,full_name:fullName,age_status:ageStatus,previousGroupId:previousGroup?.id||null,previousGroupCode:previousGroup?.code||"",previousGroupConflict:false,categories:[],unknownCategories:[],sheets:new Set()};
         merged.set(key,person);
-      }else if(person.age_status==="unknown"&&ageStatus!=="unknown")person.age_status=ageStatus;
+      }else{
+        if(person.age_status==="unknown"&&ageStatus!=="unknown")person.age_status=ageStatus;
+        if(previousGroup?.id&&person.previousGroupId&&previousGroup.id!==person.previousGroupId)person.previousGroupConflict=true;
+        else if(previousGroup?.id&&!person.previousGroupId){person.previousGroupId=previousGroup.id;person.previousGroupCode=previousGroup.code;}
+      }
       person.sheets.add(sheetName);
       person.categories.push(...categoryItems);
       person.unknownCategories.push(...unknown);
@@ -3332,10 +3340,25 @@ async function checkDesktopStudentImport() {
         action=candidate.is_active===false?"reactivate":"existing";
       }else if(exact.length>1){
         action="ambiguous";note="В этой группе уже несколько записей с одинаковым ФИО.";
+      }else if(person.previousGroupConflict){
+        action="ambiguous";note="В строках одного обучающегося указаны разные предыдущие группы.";
+      }else if(person.previousGroupId){
+        const previousMatches=(sameGroupIndex.get(person.previousGroupId+"::"+nameKey)||[]);
+        const previousActive=previousMatches.filter(student=>student.is_active!==false);
+        if(previousActive.length===1){candidate=previousActive[0];action="transfer";}
+        else if(previousMatches.length===1&&previousMatches[0].is_active===false){
+          action="ambiguous";note="Запись из предыдущей группы уже находится в архиве. Используй ручное восстановление/перевод.";
+        }else{
+          action="ambiguous";note="В предыдущей группе не найдено единственной активной записи с таким ФИО.";
+        }
       }else{
         const matches=activeNameIndex.get(nameKey)||[];
-        if(matches.length===1){candidate=matches[0];action="transfer";}
-        else if(matches.length>1){action="ambiguous";note="Такое ФИО встречается в нескольких активных группах. Автоматический перевод небезопасен.";}
+        if(matches.length){
+          action="ambiguous";
+          note=matches.length===1
+            ?"ФИО найдено в другой группе. Укажи столбец «Предыдущая группа» или выполни ручной перевод."
+            :"Такое ФИО встречается в нескольких активных группах. Выполни ручное сопоставление.";
+        }
       }
       if(candidate&&assignedStudentIds.has(candidate.id)){
         candidate=null;action="ambiguous";note="Одна запись уже сопоставлена другой строке файла.";
@@ -3648,8 +3671,8 @@ async function downloadStudentImportTemplate() {
     const XLSX=await import("xlsx");
     const workbook=XLSX.utils.book_new();
     const sheet=XLSX.utils.aoa_to_sheet([
-      ["Код группы","ФИО","Возрастная категория","Категории","Основание","Дата основания"],
-      ["","","","","",""]
+      ["Код группы","Предыдущая группа (если перевод)","ФИО","Возрастная категория","Категории","Основание","Дата основания"],
+      ["","","","","","",""]
     ]);
     XLSX.utils.book_append_sheet(workbook,sheet,"Импорт");
     const instructions=XLSX.utils.aoa_to_sheet([
@@ -3662,7 +3685,8 @@ async function downloadStudentImportTemplate() {
       ["Основание и дата основания относятся к категориям этой строки. Не указывай лишние персональные сведения."],
       ["Импорт локальный: файл и данные сохраняются только в зашифрованной базе текущего Windows-профиля."],
       ["Сверка полного списка включается отдельным флажком. Не включай её для частичной выгрузки."],
-      ["Перевод между группами выполняется автоматически только при единственном совпадении ФИО. Одинаковые ФИО блокируются для ручной проверки."],
+      ["При автоматическом переводе укажи в столбце «Предыдущая группа» точный код исходной группы. Совпадение только по ФИО не выполняет перевод автоматически."],
+      ["Одинаковые ФИО, запись в архиве или неуказанная предыдущая группа требуют ручной операции."],
       ["Отсутствующие архивируются только для групп, явно обнаруженных по коду группы в строках или названию листа. История не удаляется."]
     ]);
     XLSX.utils.book_append_sheet(workbook,instructions,"Инструкция");
