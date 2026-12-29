@@ -159,6 +159,8 @@ let preventionProgramRpvOptions = [];
 let preventionProgramRpvSources = [];
 let selectedPreventionProgramPlanId = null;
 let currentTab = "overview";
+const WORKSPACE_DEEP_LINK_TABS = new Set(["prevention","prevention-hours","method-library","monthly-reports","prevention-plan","reports"]);
+let requestedWorkspaceTab = new URLSearchParams(window.location.search).get("tab") || "";
 let reportHtml = "";
 let allAdminData = null;
 let preventionCommunicationHours = [];
@@ -305,6 +307,21 @@ function setTab(tab) {
   document.querySelectorAll(".tab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + tab));
   renderTab();
 }
+function applyRequestedWorkspaceTab() {
+  const tab=requestedWorkspaceTab;
+  if(!WORKSPACE_DEEP_LINK_TABS.has(tab))return false;
+  const button=document.querySelector('.tabs button[data-tab="'+tab+'"]');
+  if(!button||button.classList.contains("hidden"))return false;
+  setTab(tab);
+  requestedWorkspaceTab="";
+  return true;
+}
+window.addEventListener("message",event=>{
+  if(event.origin!==location.origin||event.source!==window.parent)return;
+  if(event.data?.type!=="OKPT_WORKSPACE_NAVIGATE"||!WORKSPACE_DEEP_LINK_TABS.has(event.data.tab))return;
+  requestedWorkspaceTab=event.data.tab;
+  if(profile&&!$("app-view").classList.contains("hidden"))applyRequestedWorkspaceTab();
+});
 
 function preventionMonthValue() {
   return new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0");
@@ -1240,6 +1257,7 @@ async function loadProfile() {
   show("prevention-hours-tab", true);
   show("monthly-prevention-reports-tab", true);
   await loadBaseData();
+  applyRequestedWorkspaceTab();
   return true;
 }
 
