@@ -1,7 +1,7 @@
 {
-  "name": "okpt-schedule",
+  "name": "okpt-education-desktop",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -22,15 +22,31 @@
   },
   "main": "electron/main.cjs",
   "build": {
-    "appId": "ru.okpt.schedule",
-    "productName": "ОКПТ — Расписание",
-    "directories": { "output": "release" },
-    "files": ["dist/**/*", "electron/**/*", "package.json"],
+    "appId": "ru.okpt.education",
+    "productName": "ОКПТ — Воспитательная система",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
     "asar": true,
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -39,11 +55,12 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "ОКПТ — Расписание",
-      "artifactName": "OKPT-Schedule-${version}-setup.${ext}"
+      "shortcutName": "ОКПТ — Воспитательная система",
+      "artifactName": "OKPT-Education-${version}-setup.${ext}"
     },
     "portable": {
-      "artifactName": "OKPT-Schedule-${version}-portable.${ext}"
+      "artifactName": "OKPT-Education-${version}-portable.${ext}"
     }
-  }
+  },
+  "description": "Настольная версия единой системы воспитательной работы ОКПТ"
 }
