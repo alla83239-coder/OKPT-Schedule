@@ -128,11 +128,11 @@ main{margin-top:16px}.panel{background:#fff;border:1px solid var(--line);border-
   <div class="panel no-print">
    <div class="section-head"><div><h3>Быстрый переход к разделам</h3><p class="muted">Демонстрационные разделы открываются без входа и используют обезличенные данные. Для реестров, персональных планов и рабочих записей нажми «Войти в защищённый кабинет».</p></div></div>
    <div class="toolbar">
-    <button type="button" class="alt" data-workspace-tab="prevention">Профилактическая работа</button>
-    <button type="button" class="alt" data-workspace-tab="prevention-hours">Централизованные часы общения</button>
+    <button type="button" class="alt" data-workspace-tab="prevention">Профилактическое сопровождение · вход</button>
+    <button type="button" class="alt" data-workspace-tab="prevention-hours">Часы общения · демо-просмотр</button>
     <button type="button" class="alt" data-workspace-tab="method-library">Методическая библиотека</button>
-    <button type="button" class="alt" data-workspace-tab="monthly-reports">Помесячные отчёты</button>
-    <button type="button" class="ghost" data-workspace-tab="reports">Демо-отчёты</button>
+    <button type="button" class="alt" data-workspace-tab="monthly-reports">Помесячные отчёты · демо</button>
+    <button type="button" class="ghost" data-workspace-tab="reports">Пример помесячного отчёта</button>
     <button type="button" class="ghost" data-open-secure-workspace>Войти в защищённый кабинет</button>
    </div>
   </div>
@@ -650,7 +650,13 @@ if(rpvApplyButton)rpvApplyButton.addEventListener('click',()=>{
 const workspaceFrame=$('workspace-frame');
 function openWorkspaceTab(tab){
  if(tab==="method-library"){setView("library");return;}
- const demoTabs={prevention:"plan","prevention-hours":"hours","monthly-reports":"monthly",reports:"monthly"};
+ if(tab==="prevention"){
+  if(!workspaceFrame)return;
+  setView("workspace");
+  workspaceFrame.src="./workspace/?tab=prevention";
+  return;
+ }
+ const demoTabs={"prevention-hours":"hours","monthly-reports":"monthly",reports:"monthly"};
  const demoTab=demoTabs[tab];
  if(!workspaceFrame||!demoTab)return;
  setView("workspace");
