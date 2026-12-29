@@ -51,14 +51,16 @@
     <section id="demo-view" class="hidden">
       <div class="section-title">
         <div><span class="eyebrow dark">Только учебные данные</span><h2>Демонстрационный кабинет ОКПТ</h2>
-          <p class="muted">Все названия групп, числовые показатели и примеры маршрутов ниже вымышлены. Записи остаются только в текущем окне браузера и не попадают в рабочую базу.</p></div>
+          <p class="muted">Справочник отделений и 59 учебных групп загружается из актуального публичного снимка ОКПТ. ФИО и индивидуальные социальные сведения не передаются. Обучающиеся в демонстрационных формах обозначаются только как «Обучающийся №…»; результаты, маршруты и отчёты являются синтетическими примерами и остаются в текущем окне браузера.</p></div>
         <button id="demo-exit" class="btn ghost">Вернуться ко входу</button>
       </div>
-      <div class="notice" id="demo-data-status">Демонстрационный режим не открывает реальные списки обучающихся, социальные категории и индивидуальные профилактические карточки. Каталог групп загружается из публичного снимка ОКПТ; данные обучающихся и результаты примеров синтетические.</div>
+      <div class="notice" id="demo-data-status">Каталог отделений и групп загружается из публичного снимка ОКПТ. Реальные списки обучающихся, ФИО и индивидуальные социальные категории не открываются; карточки участников и результаты демонстрационных форм синтетические.</div>
       <nav class="tabs" id="demo-tabs">
         <button type="button" data-demo-tab="testing" class="active">СПТ и МБОС</button>
         <button type="button" data-demo-tab="route">Маршрут профилактики</button>
         <button type="button" data-demo-tab="plan">План профилактики</button>
+        <button type="button" data-demo-tab="hours">Централизованные часы общения</button>
+        <button type="button" data-demo-tab="monthly">Месячный отчёт</button>
       </nav>
       <section id="demo-tab-testing" class="demo-panel active">
         <div class="panel">
@@ -80,10 +82,44 @@
         </div>
       </section>
 
+      <section id="demo-tab-hours" class="demo-panel hidden">
+        <div class="panel">
+          <div class="section-title"><div><h3>Централизованные профилактические часы общения</h3><p class="muted">Десять тем на учебный год: планирование колледжа → исполнение в выбранной группе → помесячная фиксация результата.</p></div><span class="pill">Демонстрационный пример</span></div>
+          <div class="notice">Статусы и отметки ниже учебные. В рабочем кабинете часы утверждаются централизованно, а подтверждение проведения вносится отдельно для каждой группы.</div>
+          <div class="form-grid">
+            <div><label for="demo-hour-month">Месяц</label><input id="demo-hour-month" type="month"></div>
+            <div><label for="demo-hour-group">Учебная группа ОКПТ</label><select id="demo-hour-group"></select></div>
+          </div>
+          <div id="demo-hour-summary" class="stats-grid"></div>
+          <div id="demo-hour-list" class="case-list"></div>
+        </div>
+      </section>
+
+      <section id="demo-tab-monthly" class="demo-panel hidden">
+        <div class="panel">
+          <div class="section-title"><div><h3>Помесячный отчёт классного руководителя</h3><p class="muted">Отдельный отчёт за каждый месяц; основные ответственные роли формируют отчёт в пределах своей зоны ответственности.</p></div><span class="pill">Локальный демо-отчёт</span></div>
+          <div class="notice">Форма не отправляет данные в Supabase. Заполняй только примерные, обезличенные сведения. В рабочем кабинете отчёт сохраняется в защищённом контуре и отправляется на проверку.</div>
+          <form id="demo-monthly-report-form" class="form-grid">
+            <div><label for="demo-monthly-month">Отчётный месяц</label><input id="demo-monthly-month" type="month"></div>
+            <div><label for="demo-monthly-group">Учебная группа ОКПТ</label><select id="demo-monthly-group"></select></div>
+            <div><label>Часов общения назначено</label><input id="demo-monthly-planned" type="number" readonly></div>
+            <div><label>Часов общения проведено</label><input id="demo-monthly-completed" type="number" readonly></div>
+            <div><label for="demo-monthly-other">Других профилактических мероприятий</label><input id="demo-monthly-other" type="number" min="0" value="0"></div>
+            <div><label for="demo-monthly-participants">Участников (суммарно)</label><input id="demo-monthly-participants" type="number" min="0" value="0"></div>
+            <div class="full"><label for="demo-monthly-summary">Что проведено</label><textarea id="demo-monthly-summary" rows="3"></textarea></div>
+            <div class="full"><label for="demo-monthly-dynamics">Результаты и динамика</label><textarea id="demo-monthly-dynamics" rows="2"></textarea></div>
+            <div class="full"><label for="demo-monthly-difficulties">Затруднения и необходимая помощь</label><textarea id="demo-monthly-difficulties" rows="2"></textarea></div>
+            <div class="full"><label for="demo-monthly-next">План на следующий месяц</label><textarea id="demo-monthly-next" rows="2"></textarea></div>
+            <div class="full toolbar"><button type="submit" class="btn primary">Сформировать демо-отчёт</button><span id="demo-monthly-status" class="muted"></span></div>
+          </form>
+          <div id="demo-monthly-preview" class="report-paper"></div>
+        </div>
+      </section>
+
       <section id="demo-tab-plan" class="demo-panel hidden">
         <div class="panel">
           <div class="section-title"><div><h3>Рабочий конструктор профилактического плана · демо</h3><p class="muted">Здесь можно пройти весь сценарий на синтетических данных: общий план колледжа → планы групп → мероприятие → выбранные обучающиеся → индивидуальный маршрут.</p></div><span class="pill">Только локальные демо-данные</span></div>
-          <div class="notice">Демонстрация не обращается к реестру колледжа и не сохраняет ничего в Supabase. Группы, обучающиеся и ориентиры РПВ вымышлены; в рабочем кабинете используются реальные доступные по роли записи.</div>
+          <div class="notice">Демонстрация использует актуальный каталог ОКПТ из открытого снимка. Список обучающихся, индивидуальные категории, отчёты и планы не читаются из закрытой базы. Здесь используются только обезличенные демонстрационные карточки «Обучающийся №…», примерные результаты и локальные записи.</div>
           <form id="demo-prevention-plan-form" class="form-grid">
             <div class="full"><label for="demo-prevention-plan-title">Название плана</label><input id="demo-prevention-plan-title" required value="Комплексный план профилактики"></div>
             <div><label for="demo-prevention-plan-year">Учебный год</label><input id="demo-prevention-plan-year" required value="2026–2027"></div>
