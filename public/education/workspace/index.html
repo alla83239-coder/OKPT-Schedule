@@ -54,7 +54,7 @@
           <p class="muted">Все названия групп, числовые показатели и примеры маршрутов ниже вымышлены. Записи остаются только в текущем окне браузера и не попадают в рабочую базу.</p></div>
         <button id="demo-exit" class="btn ghost">Вернуться ко входу</button>
       </div>
-      <div class="notice">Демонстрационный режим не открывает реальные списки обучающихся, социальные категории и индивидуальные профилактические карточки.</div>
+      <div class="notice" id="demo-data-status">Демонстрационный режим не открывает реальные списки обучающихся, социальные категории и индивидуальные профилактические карточки. Каталог групп загружается из публичного снимка ОКПТ; данные обучающихся и результаты примеров синтетические.</div>
       <nav class="tabs" id="demo-tabs">
         <button type="button" data-demo-tab="testing" class="active">СПТ и МБОС</button>
         <button type="button" data-demo-tab="route">Маршрут профилактики</button>
@@ -71,7 +71,7 @@
             <div><label for="demo-test-kind">Вид обследования</label><select id="demo-test-kind"><option value="spt">СПТ</option><option value="mbos">МБОС</option></select></div>
             <div><label for="demo-test-period">Период</label><input id="demo-test-period" value="Весна 2027" required></div>
             <div><label for="demo-test-date">Дата</label><input id="demo-test-date" type="date" required></div>
-            <div><label for="demo-test-group">Учебная группа</label><input id="demo-test-group" value="ДЕМО-1" required></div>
+            <div><label for="demo-test-group">Учебная группа ОКПТ</label><select id="demo-test-group" required></select></div>
             <div><label for="demo-test-total">Подлежало тестированию</label><input id="demo-test-total" type="number" min="0" value="24" required></div>
             <div><label for="demo-test-count">Прошли тестирование</label><input id="demo-test-count" type="number" min="0" value="22" required></div>
             <div class="full"><label for="demo-test-note">Обобщённый результат</label><textarea id="demo-test-note" rows="2" placeholder="Только агрегированная информация"></textarea></div>
@@ -88,7 +88,7 @@
             <div class="full"><label for="demo-prevention-plan-title">Название плана</label><input id="demo-prevention-plan-title" required value="Комплексный план профилактики"></div>
             <div><label for="demo-prevention-plan-year">Учебный год</label><input id="demo-prevention-plan-year" required value="2026–2027"></div>
             <div><label for="demo-prevention-plan-scope">Уровень плана</label><select id="demo-prevention-plan-scope"><option value="college">Весь колледж</option><option value="department">Отделение</option><option value="group">Учебная группа</option></select></div>
-            <div id="demo-prevention-plan-department-wrap" class="hidden"><label for="demo-prevention-plan-department">Отделение</label><select id="demo-prevention-plan-department"><option value="it">Отделение информационных технологий</option><option value="economy">Экономическое отделение</option></select></div>
+            <div id="demo-prevention-plan-department-wrap" class="hidden"><label for="demo-prevention-plan-department">Отделение ОКПТ</label><select id="demo-prevention-plan-department"></select></div>
             <div id="demo-prevention-plan-group-wrap" class="hidden"><label for="demo-prevention-plan-group">Учебная группа</label><select id="demo-prevention-plan-group"></select></div>
             <div class="full toolbar"><button type="submit" class="btn primary">Создать план</button><span id="demo-prevention-plan-status" class="muted"></span></div>
           </form>
