@@ -640,7 +640,7 @@ function renderPreventionProtocolEditor(hour,group,delivery,protocol) {
     '<div><label>Место проведения</label><input name="venue" value="'+esc(protocol?.venue||"")+'" placeholder="Кабинет / актовый зал"></div>'+
     '<div><label>Председатель</label><input name="chairperson_name" value="'+esc(protocol?.chairperson_name||profile?.full_name||"")+'"></div>'+
     '<div><label>Секретарь</label><input name="secretary_name" value="'+esc(protocol?.secretary_name||"")+'"></div>'+
-    '<div><label>Приглашено (чел.)</label><input name="invited_count" type="number" min="0" value="'+esc(protocol?.invited_count??delivery.eligible_count??0)+'"></div>'+
+    '<div><label>Приглашено (чел.)</label><input name="invited_count" type="number" min="0" value="'+esc(protocol?.invited_count??0)+'"></div>'+
     '<div class="full"><label>Повестка</label><textarea name="agenda_text" rows="2">'+esc(agenda)+'</textarea></div>'+
     '<div class="full"><label>СЛУШАЛИ</label><textarea name="heard_text" rows="3" placeholder="Краткое содержание выступления / проведённого часа общения">'+esc(heard)+'</textarea></div>'+
     '<div class="full"><label>ОБСУДИЛИ</label><textarea name="discussion_text" rows="3" placeholder="Основные вопросы, предложения и обобщённая обратная связь">'+esc(protocol?.discussion_text||"")+'</textarea></div>'+
@@ -666,12 +666,12 @@ function buildPreventionCommunicationProtocolHtml(protocol) {
     '<p><b>Отделение:</b> '+esc(department)+'<br><b>Группа:</b> '+esc(group.code)+' · '+esc(group.specialty||"")+'<br><b>Курс:</b> '+esc(group.course||"—")+'</p>'+
     '<p><b>Направление:</b> '+esc(monthlyPreventionDirectionLabels[hour.direction_code]||hour.direction_code)+'<br><b>Тема:</b> '+esc(hour.title)+'<br><b>Формат:</b> '+esc(delivery.format_used||hour.format||"Час общения")+'</p>'+
     '<p><b>Председатель:</b> '+esc(protocol.chairperson_name||"—")+'<br><b>Секретарь:</b> '+esc(protocol.secretary_name||"—")+'</p>'+
-    '<p><b>Присутствовали:</b> '+fmt(delivery.participants_count)+' из '+fmt(delivery.eligible_count)+' обучающихся группы. <b>Приглашено:</b> '+fmt(protocol.invited_count)+' чел.</p>'+
-    '<h3>Повестка</h3><p>'+esc(protocol.agenda_text||"—").replace(/\\n/g,"<br>")+'</p>'+
-    '<h3>СЛУШАЛИ</h3><p>'+esc(protocol.heard_text||"—").replace(/\\n/g,"<br>")+'</p>'+
-    '<h3>ОБСУДИЛИ</h3><p>'+esc(protocol.discussion_text||"—").replace(/\\n/g,"<br>")+'</p>'+
-    '<h3>ПОСТАНОВИЛИ / РЕШИЛИ</h3><p>'+esc(protocol.resolutions_text||"—").replace(/\\n/g,"<br>")+'</p>'+
-    '<h3>Приложения</h3><p>'+esc(protocol.attachments_text||"—").replace(/\\n/g,"<br>")+'</p>'+
+    '<p><b>Присутствовали:</b> '+fmt(delivery.participants_count)+' из '+fmt(delivery.eligible_count)+' обучающихся группы.'+(Number(protocol.invited_count)>0?' <b>Приглашено:</b> '+fmt(protocol.invited_count)+' чел.':'')+'</p>'+
+    '<h3>Повестка</h3><p>'+esc(protocol.agenda_text||"—").replace(/\n/g,"<br>")+'</p>'+
+    '<h3>СЛУШАЛИ</h3><p>'+esc(protocol.heard_text||"—").replace(/\n/g,"<br>")+'</p>'+
+    '<h3>ОБСУДИЛИ</h3><p>'+esc(protocol.discussion_text||"—").replace(/\n/g,"<br>")+'</p>'+
+    '<h3>ПОСТАНОВИЛИ / РЕШИЛИ</h3><p>'+esc(protocol.resolutions_text||"—").replace(/\n/g,"<br>")+'</p>'+
+    '<h3>Приложения</h3><p>'+esc(protocol.attachments_text||"—").replace(/\n/g,"<br>")+'</p>'+
     '<p><i>Протокол содержит агрегированную информацию о численности. Именной список обучающихся, индивидуальные результаты обследований и сведения закрытых профилактических случаев в документ не включаются.</i></p>'+
     '<div class="protocol-signatures"><div>Председатель<br><br>'+esc(protocol.chairperson_name||"")+' __________________</div><div>Секретарь<br><br>'+esc(protocol.secretary_name||"")+' __________________</div></div>'+
     '</div>';
