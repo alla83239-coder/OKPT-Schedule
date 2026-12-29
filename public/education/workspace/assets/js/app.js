@@ -3138,7 +3138,7 @@ function importDateValue(value) {
   const text=String(value??"").trim();
   if(!text)return null;
   let match=text.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);
-  if(match){const d=new Date(Date.UTC(+match[1],+match[2]-1,+match[3]));return d.toISOString().slice(0,10)===text?text:d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}
+  if(match){const year=+match[1],month=+match[2],day=+match[3],d=new Date(Date.UTC(year,month-1,day));if(d.getUTCFullYear()!==year||d.getUTCMonth()!==month-1||d.getUTCDate()!==day)return null;return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");}
   match=text.match(/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})$/);
   if(match){
     const day=+match[1],month=+match[2],year=+match[3],d=new Date(Date.UTC(year,month-1,day));
@@ -3165,7 +3165,7 @@ function importCategoryFlag(value) {
   const text=String(value??"").trim().toLocaleLowerCase("ru-RU");
   return ["да","есть","указано","входит","true","yes","1","+","x","х","✓","✔"].includes(text);
 }
-function importRowsFromWorkbook(workbook,fileName) {
+function importRowsFromWorkbook(workbook,fileName,XLSX) {
   const merged=new Map(),errors=[],warnings=[];
   const groupByCode=new Map(groups.map(group=>[importHeaderKey(group.code),group]));
   const knownCodes=new Set(Object.keys(categoryLabels));
@@ -3254,7 +3254,7 @@ function renderStudentImportPreview() {
     (data.warnings.length?'<div class="import-warning"><b>Предупреждения ('+fmt(data.warnings.length)+'):</b><ul>'+data.warnings.slice(0,12).map(item=>'<li>'+esc(item)+'</li>').join("")+'</ul></div>':"")+
     '<p class="muted">Все импортированные категории получат статус «требует проверки». Существующие записи не удаляются и не перезаписываются.</p>';
   node.classList.remove("hidden");
-  button.disabled=data.people.length===0||data.categoriesToImport===0&&newStudents===0;
+  button.disabled=data.people.length===0||(newStudents===0&&categoryCount===0);
 }
 async function checkDesktopStudentImport() {
   if(!isDesktopLocal){setMessage("app-message","Импорт Excel/CSV доступен только в настольной локальной версии.",true);return;}
@@ -3266,7 +3266,7 @@ async function checkDesktopStudentImport() {
   try{
     const XLSX=await import("xlsx");
     const workbook=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
-    const parsed=importRowsFromWorkbook(workbook,file.name);
+    const parsed=importRowsFromWorkbook(workbook,file.name,XLSX);
     if(!parsed.people.length){
       pendingStudentImport=null;
       $("desktop-student-import-status").textContent="Не найдено строк для импорта. Проверь заголовки столбцов и код группы.";
