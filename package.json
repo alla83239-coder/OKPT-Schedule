@@ -9,7 +9,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "desktop": "electron .",
     "desktop:dev": "vite build --base=./ && electron .",
-    "desktop:build": "vite build --base=./ && electron-builder --win nsis portable"
+    "desktop:build": "vite build --base=./ && electron-builder --win nsis portable --publish never"
   },
   "devDependencies": {
     "vite": "^6.4.1",
