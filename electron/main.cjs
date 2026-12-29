@@ -1,13 +1,172 @@
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, shell, ipcMain, safeStorage, dialog } = require('electron');
 const path = require('node:path');
+const fs = require('node:fs/promises');
+const crypto = require('node:crypto');
+const { fileURLToPath } = require('node:url');
 
 app.setName('ОКПТ — Воспитательная система');
-// Keep the working database in a stable Windows user-data folder,
-// independent of the installation directory and application updates.
 app.setPath('userData', path.join(app.getPath('appData'), 'OKPT Education System'));
 
+const DATA_DIR = app.getPath('userData');
+const STORE_PATH = path.join(DATA_DIR, 'workspace.enc');
+const KEY_PATH = path.join(DATA_DIR, 'workspace-key.dpapi');
+const DIST_DIR = path.resolve(__dirname, '..', 'dist');
+
+let mainWindow = null;
+let cachedKey = null;
+
+async function ensureStorageKey() {
+  if (cachedKey) return cachedKey;
+  if (!safeStorage.isEncryptionAvailable()) {
+    throw new Error('Windows не предоставил защищённое хранилище DPAPI. Локальная база не будет записана без шифрования.');
+  }
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  try {
+    const wrapped = await fs.readFile(KEY_PATH);
+    cachedKey = safeStorage.decryptString(wrapped);
+  } catch (error) {
+    if (error?.code !== 'ENOENT') {
+      throw new Error('Не удалось расшифровать ключ локальной базы под текущей учётной записью Windows.');
+    }
+    cachedKey = crypto.randomBytes(32).toString('base64');
+    const encrypted = safeStorage.encryptString(cachedKey);
+    await fs.writeFile(KEY_PATH, encrypted, { mode: 0o600 });
+  }
+  return cachedKey;
+}
+
+function encryptPayload(value, keyText) {
+  const key = Buffer.from(keyText, 'base64');
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const plain = Buffer.from(JSON.stringify(value), 'utf8');
+  const encrypted = Buffer.concat([cipher.update(plain), cipher.final()]);
+  return {
+    format: 'OKPT-LOCAL-DB',
+    version: 1,
+    iv: iv.toString('base64'),
+    tag: cipher.getAuthTag().toString('base64'),
+    data: encrypted.toString('base64')
+  };
+}
+
+function decryptPayload(envelope, keyText) {
+  if (!envelope || envelope.format !== 'OKPT-LOCAL-DB' || envelope.version !== 1) {
+    throw new Error('Файл локальной базы имеет неизвестный формат.');
+  }
+  const key = Buffer.from(keyText, 'base64');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(envelope.iv, 'base64'));
+  decipher.setAuthTag(Buffer.from(envelope.tag, 'base64'));
+  const plain = Buffer.concat([
+    decipher.update(Buffer.from(envelope.data, 'base64')),
+    decipher.final()
+  ]).toString('utf8');
+  const value = JSON.parse(plain);
+  if (!value || typeof value !== 'object' || !value.tables || typeof value.tables !== 'object') {
+    throw new Error('В локальной базе отсутствует структура таблиц.');
+  }
+  return value;
+}
+
+function assertTrustedFrame(event) {
+  const frameUrl = event.senderFrame?.url || '';
+  let filePath = '';
+  try {
+    const parsed = new URL(frameUrl);
+    if (parsed.protocol !== 'file:') throw new Error('Only app files are allowed');
+    filePath = path.resolve(fileURLToPath(parsed));
+  } catch {
+    throw new Error('Доступ к локальному хранилищу разрешён только страницам приложения ОКПТ.');
+  }
+  const root = DIST_DIR.toLowerCase() + path.sep.toLowerCase();
+  if (!filePath.toLowerCase().startsWith(root)) {
+    throw new Error('Страница не входит в локальную сборку приложения ОКПТ.');
+  }
+}
+
+async function readEncryptedStore() {
+  const key = await ensureStorageKey();
+  try {
+    const raw = await fs.readFile(STORE_PATH, 'utf8');
+    return decryptPayload(JSON.parse(raw), key);
+  } catch (error) {
+    if (error?.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+async function writeEncryptedStore(value) {
+  const key = await ensureStorageKey();
+  const envelope = encryptPayload(value, key);
+  const tempPath = STORE_PATH + '.tmp';
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.writeFile(tempPath, JSON.stringify(envelope), { mode: 0o600 });
+  await fs.rename(tempPath, STORE_PATH);
+  return { saved: true, encrypted: true };
+}
+
+ipcMain.handle('okpt-local-store:read', async (event) => {
+  assertTrustedFrame(event);
+  return readEncryptedStore();
+});
+
+ipcMain.handle('okpt-local-store:write', async (event, value) => {
+  assertTrustedFrame(event);
+  const size = Buffer.byteLength(JSON.stringify(value ?? {}), 'utf8');
+  if (size > 64 * 1024 * 1024) throw new Error('Локальная база превышает допустимый размер 64 МБ.');
+  return writeEncryptedStore(value);
+});
+
+ipcMain.handle('okpt-local-store:backup-export', async (event) => {
+  assertTrustedFrame(event);
+  const key = await ensureStorageKey();
+  const state = await readEncryptedStore();
+  if (!state) throw new Error('Локальная база пока пуста.');
+  const envelope = encryptPayload(state, key);
+  const result = await dialog.showSaveDialog(mainWindow, {
+    title: 'Сохранить зашифрованную резервную копию ОКПТ',
+    defaultPath: 'OKPT-local-backup-' + new Date().toISOString().slice(0, 10) + '.okptbackup',
+    filters: [{ name: 'Резервная копия ОКПТ', extensions: ['okptbackup'] }]
+  });
+  if (result.canceled || !result.filePath) return { canceled: true };
+  const keyFile = await fs.readFile(KEY_PATH);
+  const bundle = {
+    format: 'OKPT-WINDOWS-LOCAL-BACKUP',
+    version: 1,
+    key: keyFile.toString('base64'),
+    payload: envelope
+  };
+  await fs.writeFile(result.filePath, JSON.stringify(bundle), { mode: 0o600 });
+  return { canceled: false, filePath: result.filePath };
+});
+
+ipcMain.handle('okpt-local-store:backup-import', async (event) => {
+  assertTrustedFrame(event);
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: 'Восстановить резервную копию ОКПТ',
+    properties: ['openFile'],
+    filters: [{ name: 'Резервная копия ОКПТ', extensions: ['okptbackup'] }]
+  });
+  if (result.canceled || !result.filePaths?.[0]) return { canceled: true };
+  const bundle = JSON.parse(await fs.readFile(result.filePaths[0], 'utf8'));
+  if (bundle?.format !== 'OKPT-WINDOWS-LOCAL-BACKUP' || bundle?.version !== 1 || !bundle.key || !bundle.payload) {
+    throw new Error('Выбранный файл не является резервной копией ОКПТ.');
+  }
+  const importedKey = safeStorage.decryptString(Buffer.from(bundle.key, 'base64'));
+  decryptPayload(bundle.payload, importedKey);
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  const tempKey = KEY_PATH + '.tmp';
+  const tempStore = STORE_PATH + '.tmp';
+  await fs.writeFile(tempKey, Buffer.from(bundle.key, 'base64'), { mode: 0o600 });
+  await fs.writeFile(tempStore, JSON.stringify(bundle.payload), { mode: 0o600 });
+  await fs.rename(tempKey, KEY_PATH);
+  await fs.rename(tempStore, STORE_PATH);
+  cachedKey = importedKey;
+  return { canceled: false, restored: true };
+});
+
 function createWindow() {
-  const win = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 1440,
     height: 940,
     minWidth: 1100,
@@ -17,18 +176,24 @@ function createWindow() {
     backgroundColor: '#f3f5f8',
     title: 'ОКПТ — Единая система воспитательной работы',
     webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
+      nodeIntegrationInSubFrames: true,
       sandbox: true
     }
   });
 
-  win.once('ready-to-show', () => win.show());
-  win.webContents.setWindowOpenHandler(({ url }) => {
+  mainWindow.once('ready-to-show', () => mainWindow.show());
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
-  win.loadFile(path.join(__dirname, '..', 'dist', 'education', 'index.html'));
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    if (!url.startsWith('file://')) event.preventDefault();
+  });
+  mainWindow.loadFile(path.join(DIST_DIR, 'education', 'index.html'));
+  mainWindow.on('closed', () => { mainWindow = null; });
 }
 
 app.whenReady().then(() => {
