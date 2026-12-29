@@ -1230,7 +1230,20 @@ async function loadSnapshot(){
   refreshFilters();
   if(snapshot.groups?.length){selectedGroup=getGroupByCode($('filter-group').value)||snapshot.groups[0];$('filter-group').value='';refreshFilters();}
   buildNav();view=role==='admin'?'overview':'my-group';setView(view);
- }catch(e){$('connection').textContent='Ошибка подключения';$('connection').style.color='#ffd7d7';$('overview-kpis').innerHTML='<div class="notice error">Не удалось загрузить базу: '+esc(e.message)+'</div>';}
+ }catch(e){
+  if(window.okptDesktop?.isDesktop){
+   $('connection').textContent='Локальный режим Windows · облачный каталог временно недоступен';
+   $('data-updated').textContent='Используется сохранённая локальная копия групп';
+   buildNav();
+   setView('workspace');
+   const note=document.getElementById("workspace-access-note");
+   if(note)note.textContent="Не удалось обновить открытый облачный снимок. Настольный рабочий кабинет запускается с локальной зашифрованной копией каталога, если она уже сохранена на этом компьютере.";
+   return;
+  }
+  $('connection').textContent='Ошибка подключения';
+  $('connection').style.color='#ffd7d7';
+  $('overview-kpis').innerHTML='<div class="notice error">Не удалось загрузить базу: '+esc(e.message)+'</div>';
+ }
 }
 $('chapter-select').value='0';
 if(window.okptDesktop?.isDesktop){
