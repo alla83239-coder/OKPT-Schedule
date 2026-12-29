@@ -1296,6 +1296,7 @@ async function loadProfile() {
     show("student-import-panel",true);
     show("desktop-file-import-panel",true);
     show("desktop-roster-history-panel",true);
+    show("desktop-roster-manual-panel",true);
     show("prevention-form-wrap",true);
     show("testing-tab",true);
     show("routes-tab",true);
@@ -1303,6 +1304,7 @@ async function loadProfile() {
     show("prevention-hours-tab",true);
     show("monthly-prevention-reports-tab",true);
     await loadBaseData();
+    await renderRosterManualActions();
     await renderRosterHistory();
     applyRequestedWorkspaceTab();
     setMessage("app-message",db.catalogStatus+" · Личные рабочие записи сохраняются локально в зашифрованном хранилище Windows.");
@@ -3459,12 +3461,130 @@ async function importDesktopStudentFile() {
     pendingStudentImport=null;renderStudentImportPreview();
     $("desktop-student-file").value="";$("desktop-roster-reconcile").checked=false;
     $("desktop-student-import-status").textContent="Готово: добавлено — "+addedStudents+"; переведено — "+transferredStudents+"; восстановлено — "+reactivatedStudents+"; архивировано — "+archivedStudents+"; категорий добавлено — "+addedCategories+"; обработано строк — "+importedPeople+". История сохранена.";
-    await loadBaseData();await renderRosterHistory();
+    await loadBaseData();await renderRosterManualActions();await renderRosterHistory();
     if(selectedGroup)await loadSelectedGroup();
   }catch(error){
     $("desktop-student-import-status").textContent="Ошибка сохранения: "+(error?.message||"неизвестная ошибка")+". Проверь журнал перед повторной загрузкой.";
     confirmButton.disabled=false;
   }
+}
+
+async function renderRosterManualActions() {
+  if(!isDesktopLocal)return;
+  const [activeResult,archiveResult]=await Promise.all([
+    db.schema("okpt").from("students").select("id,group_id,full_name").eq("is_active",true).order("full_name"),
+    db.schema("okpt").from("students").select("id,group_id,full_name").eq("is_active",false).order("full_name")
+  ]);
+  if(activeResult.error)throw activeResult.error;
+  if(archiveResult.error)throw archiveResult.error;
+  const active=activeResult.data||[],archived=archiveResult.data||[];
+  const groupOptions=groups.map(group=>'<option value="'+esc(group.id)+'">'+esc(group.code)+' · '+esc(group.specialty||"")+'</option>').join("");
+  const activeOptions=active.map(student=>{
+    const groupCode=groups.find(group=>group.id===student.group_id)?.code||"группа не определена";
+    return '<option value="'+esc(student.id)+'">'+esc(student.full_name)+' · '+esc(groupCode)+'</option>';
+  }).join("");
+  const archiveOptions=archived.map(student=>{
+    const groupCode=groups.find(group=>group.id===student.group_id)?.code||"группа не определена";
+    return '<option value="'+esc(student.id)+'">'+esc(student.full_name)+' · '+esc(groupCode)+'</option>';
+  }).join("");
+  $("desktop-roster-transfer-student").innerHTML=activeOptions||'<option value="">Нет активных записей</option>';
+  $("desktop-roster-archive-student").innerHTML=activeOptions||'<option value="">Нет активных записей</option>';
+  $("desktop-roster-transfer-group").innerHTML=groupOptions||'<option value="">Группы не загружены</option>';
+  $("desktop-roster-restore-group").innerHTML=groupOptions||'<option value="">Группы не загружены</option>';
+  $("desktop-roster-restore-student").innerHTML=archiveOptions||'<option value="">Архив пуст</option>';
+  $("desktop-roster-transfer-confirm").disabled=!active.length||!groups.length;
+  $("desktop-roster-archive-confirm").disabled=!active.length;
+  $("desktop-roster-restore-confirm").disabled=!archived.length||!groups.length;
+}
+
+async function manuallyTransferRosterStudent() {
+  const studentId=$("desktop-roster-transfer-student").value;
+  const targetGroupId=$("desktop-roster-transfer-group").value;
+  const status=$("desktop-roster-manual-status");
+  if(!studentId||!targetGroupId)return;
+  const [studentResult]=await Promise.all([
+    db.schema("okpt").from("students").select("id,group_id,full_name").eq("id",studentId).maybeSingle()
+  ]);
+  if(studentResult.error)throw studentResult.error;
+  const student=studentResult.data;
+  const targetGroup=groups.find(group=>group.id===targetGroupId);
+  if(!student||!targetGroup)throw new Error("Не удалось определить обучающегося или целевую группу.");
+  if(student.group_id===targetGroupId){status.textContent="Обучающийся уже относится к этой группе.";return;}
+  const fromGroupCode=groups.find(group=>group.id===student.group_id)?.code||"";
+  if(!confirm("Перевести "+student.full_name+" из группы "+fromGroupCode+" в группу "+targetGroup.code+"? Прежние категории и записи сопровождения сохранятся."))return;
+  const update=await db.schema("okpt").from("students").update({group_id:targetGroupId}).eq("id",student.id);
+  if(update.error)throw update.error;
+  const log=await db.schema("okpt").from("student_roster_history").insert({
+    student_id:student.id,full_name:student.full_name,change_type:"transfer",
+    from_group_id:student.group_id,to_group_id:targetGroupId,
+    from_group_code:fromGroupCode,to_group_code:targetGroup.code,
+    source_file:"Ручная операция в центре контингента",
+    changed_at:new Date().toISOString(),
+    note:"Перевод вручную. История профилактического сопровождения и социальные отметки сохранены."
+  });
+  if(log.error)throw log.error;
+  status.textContent="Перевод выполнен. Связанные записи и категории сохранены.";
+  await loadBaseData();
+  await renderRosterManualActions();
+  await renderRosterHistory();
+  if(selectedGroup)await loadSelectedGroup();
+}
+
+async function manuallyArchiveRosterStudent() {
+  const studentId=$("desktop-roster-archive-student").value;
+  const status=$("desktop-roster-manual-status");
+  if(!studentId)return;
+  const result=await db.schema("okpt").from("students").select("id,group_id,full_name").eq("id",studentId).maybeSingle();
+  if(result.error)throw result.error;
+  const student=result.data;
+  if(!student)throw new Error("Запись обучающегося не найдена.");
+  const groupCode=groups.find(group=>group.id===student.group_id)?.code||"";
+  if(!confirm("Архивировать запись «"+student.full_name+"» из группы "+groupCode+"? Данные и история сопровождения останутся в локальной базе."))return;
+  const update=await db.schema("okpt").from("students").update({is_active:false}).eq("id",student.id);
+  if(update.error)throw update.error;
+  const log=await db.schema("okpt").from("student_roster_history").insert({
+    student_id:student.id,full_name:student.full_name,change_type:"archive",
+    from_group_id:student.group_id,to_group_id:null,
+    from_group_code:groupCode,to_group_code:"",
+    source_file:"Ручная операция в центре контингента",
+    changed_at:new Date().toISOString(),
+    note:"Запись архивирована вручную. Социальные категории и история сопровождения не удалялись."
+  });
+  if(log.error)throw log.error;
+  status.textContent="Запись перенесена в архив. История сохранена.";
+  await loadBaseData();
+  await renderRosterManualActions();
+  await renderRosterHistory();
+  if(selectedGroup)await loadSelectedGroup();
+}
+
+async function manuallyRestoreRosterStudent() {
+  const studentId=$("desktop-roster-restore-student").value;
+  const targetGroupId=$("desktop-roster-restore-group").value;
+  const status=$("desktop-roster-manual-status");
+  if(!studentId||!targetGroupId)return;
+  const result=await db.schema("okpt").from("students").select("id,group_id,full_name").eq("id",studentId).maybeSingle();
+  if(result.error)throw result.error;
+  const student=result.data,targetGroup=groups.find(group=>group.id===targetGroupId);
+  if(!student||!targetGroup)throw new Error("Не удалось определить архивную запись или целевую группу.");
+  if(!confirm("Восстановить "+student.full_name+" в активный состав группы "+targetGroup.code+"? Существующие категории и история останутся привязаны к записи."))return;
+  const fromGroupCode=groups.find(group=>group.id===student.group_id)?.code||"";
+  const update=await db.schema("okpt").from("students").update({is_active:true,group_id:targetGroupId}).eq("id",student.id);
+  if(update.error)throw update.error;
+  const log=await db.schema("okpt").from("student_roster_history").insert({
+    student_id:student.id,full_name:student.full_name,change_type:"reactivate",
+    from_group_id:student.group_id,to_group_id:targetGroupId,
+    from_group_code:fromGroupCode,to_group_code:targetGroup.code,
+    source_file:"Ручная операция в центре контингента",
+    changed_at:new Date().toISOString(),
+    note:"Запись восстановлена вручную из архива."
+  });
+  if(log.error)throw log.error;
+  status.textContent="Запись восстановлена в группу "+targetGroup.code+".";
+  await loadBaseData();
+  await renderRosterManualActions();
+  await renderRosterHistory();
+  if(selectedGroup)await loadSelectedGroup();
 }
 
 async function renderRosterHistory() {
@@ -3998,6 +4118,9 @@ $("desktop-student-import-confirm").addEventListener("click",importDesktopStuden
 $("desktop-student-template").addEventListener("click",downloadStudentImportTemplate);
 $("desktop-roster-reconcile").addEventListener("change",renderStudentImportPreview);
 $("desktop-roster-history-refresh").addEventListener("click",renderRosterHistory);
+$("desktop-roster-transfer-confirm").addEventListener("click",()=>manuallyTransferRosterStudent().catch(error=>$("desktop-roster-manual-status").textContent=error?.message||"Ошибка перевода."));
+$("desktop-roster-archive-confirm").addEventListener("click",()=>manuallyArchiveRosterStudent().catch(error=>$("desktop-roster-manual-status").textContent=error?.message||"Ошибка архивирования."));
+$("desktop-roster-restore-confirm").addEventListener("click",()=>manuallyRestoreRosterStudent().catch(error=>$("desktop-roster-manual-status").textContent=error?.message||"Ошибка восстановления."));
 
 $("forgot-password").addEventListener("click",async()=>{
   const email=$("email").value.trim();
