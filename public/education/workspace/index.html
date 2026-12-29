@@ -257,6 +257,20 @@
           <label class="roster-reconcile-toggle"><input id="desktop-roster-reconcile" type="checkbox"> <span><b>Сверить полный состав и архивировать отсутствующих</b><small>Только для групп, включённых в эту выгрузку. Используй лишь тогда, когда файл содержит полный актуальный список каждой указанной группы. По умолчанию выключено.</small></span></label>
           <div class="toolbar"><button id="desktop-student-import-confirm" type="button" class="btn primary" disabled>Импортировать и обновить контингент</button><span id="desktop-student-import-status" class="muted" role="status"></span></div>
         </div>
+        <div id="desktop-roster-manual-panel" class="panel hidden">
+          <div class="section-title"><div><h4>Ручные операции с контингентом</h4><p class="muted">Для единичного перевода, выбытия или восстановления. Все действия записываются в журнал.</p></div><span class="pill">Локально</span></div>
+          <div class="form-grid roster-manual-grid">
+            <div><label for="desktop-roster-transfer-student">Перевести обучающегося</label><select id="desktop-roster-transfer-student"></select></div>
+            <div><label for="desktop-roster-transfer-group">В новую группу</label><select id="desktop-roster-transfer-group"></select></div>
+            <div><button id="desktop-roster-transfer-confirm" type="button" class="btn secondary">Перевести</button></div>
+            <div><label for="desktop-roster-archive-student">Архивировать выбывшего</label><select id="desktop-roster-archive-student"></select></div>
+            <div><button id="desktop-roster-archive-confirm" type="button" class="btn ghost">Архивировать запись</button></div>
+            <div><label for="desktop-roster-restore-student">Восстановить из архива</label><select id="desktop-roster-restore-student"></select></div>
+            <div><label for="desktop-roster-restore-group">Восстановить в группу</label><select id="desktop-roster-restore-group"></select></div>
+            <div><button id="desktop-roster-restore-confirm" type="button" class="btn secondary">Восстановить</button></div>
+          </div>
+          <p id="desktop-roster-manual-status" class="muted" role="status"></p>
+        </div>
         <div id="desktop-roster-history-panel" class="panel hidden">
           <div class="section-title"><div><h4>Журнал движения контингента</h4><p id="desktop-roster-history-caption" class="muted">Переводы, восстановление и архивирование без удаления истории сопровождения.</p></div><button id="desktop-roster-history-refresh" type="button" class="btn ghost">Обновить журнал</button></div>
           <div id="desktop-roster-history-list"></div>
