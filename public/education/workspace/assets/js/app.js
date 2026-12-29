@@ -3438,7 +3438,12 @@ $("group-select").addEventListener("change",async ()=>{
   renderGroupPicker();
   await loadSelectedGroup();
 });
-document.querySelectorAll(".tabs button[data-tab]").forEach((b)=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+document.addEventListener("click",(event)=>{
+  const button=event.target.closest("#workspace-tabs button[data-tab]");
+  if(!button||button.classList.contains("hidden"))return;
+  event.preventDefault();
+  setTab(button.dataset.tab);
+});
 $("save-plan").addEventListener("click",savePlan);
 $("import-roster").addEventListener("click",importRoster);
 
