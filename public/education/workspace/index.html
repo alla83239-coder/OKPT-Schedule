@@ -12,6 +12,12 @@
   <header class="topbar">
     <div class="brand"><div class="crest">ОК</div><div><span class="eyebrow">Омский колледж профессиональных технологий</span><h1>Защищённый кабинет сотрудников</h1><p>Социальные паспорта · планы групп · профилактическая работа · отчётность</p></div></div>
     <div class="session-area"><span id="session-name" class="muted"></span><button id="logout" class="btn ghost hidden">Выйти</button></div>
+    <div id="desktop-local-tools" class="desktop-local-tools hidden">
+      <span class="desktop-local-badge">Локальная база · Windows</span>
+      <button id="desktop-backup-export" type="button" class="btn secondary">Создать зашифрованную копию</button>
+      <button id="desktop-backup-import" type="button" class="btn ghost">Восстановить копию</button>
+      <span id="desktop-local-status" class="muted" role="status"></span>
+    </div>
   </header>
 
   <main class="shell">
