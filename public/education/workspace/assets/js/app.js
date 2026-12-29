@@ -3195,8 +3195,6 @@ function importRowsFromWorkbook(workbook,fileName,XLSX) {
   const coveredGroups=new Map();
   let seenRows=0;
   for(const sheetName of workbook.SheetNames){
-    const sheetGroup=groupByCode.get(importHeaderKey(sheetName));
-    if(sheetGroup)coveredGroups.set(sheetGroup.id,sheetGroup);
     const sheet=workbook.Sheets[sheetName];
     const rows=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:false,blankrows:false});
     for(let index=0;index<rows.length;index++){
