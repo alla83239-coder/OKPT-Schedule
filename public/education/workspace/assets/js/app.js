@@ -280,11 +280,20 @@ async function loadPreventionMonthlyWorkspace() {
     preventionMonthlyReportDirections=directionsResult.data||[];
   } else preventionMonthlyReportDirections=[];
 }
+function visibleGroupsForPreventionRole() {
+  const role=profileRole();
+  if(role==="class_leader")return selectedGroup?groups.filter(g=>g.id===selectedGroup.id):[];
+  if(["department_head","department_curator","social_pedagogue","pedagogical_psychologist","pedagogical_organizer"].includes(role)&&profile?.department_id) {
+    return groups.filter(g=>g.department_id===profile.department_id);
+  }
+  return groups.slice();
+}
 function groupIdsForHour(hour) {
+  const visible=visibleGroupsForPreventionRole();
   let allowed=[];
-  if(hour.scope_type==="group")allowed=groups.filter(g=>g.id===hour.group_id);
-  else if(hour.scope_type==="department")allowed=groups.filter(g=>g.department_id===hour.department_id);
-  else allowed=groups.slice();
+  if(hour.scope_type==="group")allowed=visible.filter(g=>g.id===hour.group_id);
+  else if(hour.scope_type==="department")allowed=visible.filter(g=>g.department_id===hour.department_id);
+  else allowed=visible.slice();
   const targetIds=Array.isArray(hour.target_group_ids)?hour.target_group_ids:[];
   if(targetIds.length)allowed=allowed.filter(g=>targetIds.includes(g.id));
   return allowed;
