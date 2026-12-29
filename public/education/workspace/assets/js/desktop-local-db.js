@@ -117,8 +117,14 @@ class LocalQuery {
           const candidate=this.database.withDefaults(this.table,value);
           const found=rows.find(row=>conflict.length&&conflict.every(key=>row[key]===candidate[key]));
           if(found) {
-            if(!this.options.ignoreDuplicates)Object.assign(found,candidate,{updated_at:now()});
-            if(!this.options.ignoreDuplicates)result.push(found);
+            if(!this.options.ignoreDuplicates) {
+              Object.assign(found,candidate,{
+                id:found.id||candidate.id,
+                created_at:found.created_at||candidate.created_at,
+                updated_at:now()
+              });
+              result.push(found);
+            }
           } else {
             rows.push(candidate);
             result.push(candidate);
