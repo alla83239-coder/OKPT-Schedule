@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Открытая методическая библиотека профилактической и воспитательной работы ОКПТ">
+  <title>ОКПТ · Методическая библиотека</title>
+  <style>
+    :root{--navy:#12385d;--blue:#286ca8;--ink:#203449;--muted:#6b7e90;--line:#dce5ed;--bg:#f2f5f8;--gold:#d8aa55}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:14px Montserrat,Arial,sans-serif}
+    a{color:var(--blue)}
+    button,input,select{font:inherit}
+    .shell{max-width:1320px;margin:auto;padding:18px}
+    header{background:linear-gradient(115deg,#102f50,#1d5482);color:white;border-radius:16px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+    header h1{font-size:21px;margin:6px 0}.eyebrow{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;opacity:.76}
+    header p{margin:0;opacity:.88;font-size:12px;line-height:1.5}
+    .back{display:inline-block;background:white;color:var(--navy);padding:10px 13px;border-radius:9px;font-weight:800;text-decoration:none;white-space:nowrap}
+    .lead{background:white;border:1px solid var(--line);border-radius:13px;padding:17px 19px;margin:14px 0}
+    .lead h2{color:var(--navy);margin:0 0 7px;font-size:18px}.muted{color:var(--muted);font-size:12px;line-height:1.55}
+    .notice{background:#fffaf0;border-left:3px solid var(--gold);padding:12px 14px;border-radius:8px;font-size:12px;line-height:1.55;margin-top:12px}
+    .toolbar{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:10px;align-items:end;margin:14px 0}
+    label{display:block;color:#4b6176;font-size:11px;font-weight:800;margin-bottom:6px}
+    input,select{width:100%;border:1px solid #cbd8e4;border-radius:8px;background:white;padding:11px 12px;color:var(--ink)}
+    .section{background:white;border:1px solid var(--line);border-radius:13px;padding:17px 19px;margin:14px 0}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:13px}
+    h2{font-size:17px;color:var(--navy);margin:0}h3{font-size:14px;color:var(--navy);margin:0}
+    .counter{font-size:10px;color:#49677f;background:#eef4f8;border-radius:20px;padding:6px 9px;white-space:nowrap}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .card{min-width:0;border:1px solid var(--line);border-radius:11px;padding:13px;background:#fff}
+    .card h3{line-height:1.4;margin-bottom:7px}.card p{font-size:12px;line-height:1.55;margin:7px 0}
+    .kind{display:inline-block;background:#eef4f8;color:#49677f;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:800;margin-bottom:8px}
+    .link{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;text-decoration:none}
+    .link:hover{text-decoration:underline}
+    .topic-card{border-left:3px solid #8eabc5}
+    .source-pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+    .source-pills a{font-size:10px;background:#f1f5f8;border:1px solid var(--line);padding:5px 8px;border-radius:20px;text-decoration:none}
+    .caution{padding:9px 10px;background:#fffaf0;border-left:3px solid var(--gold);border-radius:5px;color:#745c2e;font-size:11px;line-height:1.5}
+    details{border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:white}
+    details+details{margin-top:8px}summary{cursor:pointer;color:var(--navy);font-weight:800}
+    ul{font-size:12px;line-height:1.55;padding-left:19px}li{margin:4px 0}
+    .empty{padding:16px;border:1px dashed #cbd8e4;border-radius:10px;color:var(--muted);text-align:center}
+    footer{text-align:center;color:#8393a2;font-size:11px;padding:10px 0 18px}
+    @media(max-width:760px){.shell{padding:9px}header{padding:15px;align-items:flex-start;flex-direction:column}header h1{font-size:17px}.grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}.section{padding:13px}.section-head{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <div class="eyebrow">Единая система воспитательной работы · ОКПТ</div>
+        <h1>Методическая библиотека профилактики и сопровождения</h1>
+        <p>Открытый раздел для педагогов и специалистов. Подборки источников, тематические связки, алгоритмы и ролевые ориентиры.</p>
+      </div>
+      <a class="back" href="../">← Вернуться в систему</a>
+    </header>
+
+    <section class="lead">
+      <h2>Как пользоваться библиотекой</h2>
+      <p class="muted">Начни с тематической подборки, затем открой первоисточники и выбери конкретный материал для занятия, программы или профессионального обсуждения. При планировании обязательно сверяй возрастную адресацию: часть материалов рассчитана на несовершеннолетних школьников, а не на весь контингент СПО.</p>
+      <div class="notice"><b>Разграничение источников.</b> Материалы Федерального центра «Профилактика» Института воспитания и АЦ ФИОКО — федеральные методические ресурсы. «Профилактика55» — региональная платформа Омской области. «АНТИ МЯУ» — общественный просветительский проект, а не государственный методический или медицинский ресурс. Личные истории и публикации каналов не заменяют нормативные документы, клинические рекомендации и решения профильных специалистов.</div>
+    </section>
+
+    <div class="toolbar">
+      <div><label for="library-search">Поиск по темам, названиям и содержанию</label><input id="library-search" type="search" placeholder="Например: ПАВ, травля, медиация, кризис, цифровая безопасность"></div>
+      <div><label for="library-filter">Показывать раздел</label><select id="library-filter"><option value="all">Все материалы</option><option value="topics">Тематические подборки</option><option value="sources">Источники</option><option value="roles">Ролевые ориентиры</option><option value="algorithms">Алгоритмы</option></select></div>
+    </div>
+
+    <section class="section" id="topics-section">
+      <div class="section-head"><div><h2>Тематические подборки для воспитательной и профилактической работы</h2><p class="muted">В каждой подборке показано, какие источники открыть и как включить их в работу ОКПТ.</p></div><span class="counter" id="topic-count"></span></div>
+      <div class="grid" id="topic-cards"></div>
+    </section>
+
+    <section class="section" id="sources-section">
+      <div class="section-head"><div><h2>Источники и методические материалы</h2><p class="muted">Ссылки ведут к оригинальным страницам и каналам. Перед применением проверяй первоисточник и дату публикации.</p></div><span class="counter" id="source-count"></span></div>
+      <div class="grid" id="source-cards"></div>
+    </section>
+
+    <section class="section" id="roles-section">
+      <div class="section-head"><div><h2>Ориентиры по должностным ролям</h2><p class="muted">Кто координирует, кто сопровождает, кто фиксирует результаты и где проходят границы компетенций.</p></div><span class="counter" id="role-count"></span></div>
+      <div class="grid" id="role-cards"></div>
+    </section>
+
+    <section class="section" id="algorithms-section">
+      <div class="section-head"><div><h2>Алгоритмы по жизненным ситуациям</h2><p class="muted">Сигнал → первый безопасный шаг → профильная помощь → контроль результата.</p></div><span class="counter" id="algorithm-count"></span></div>
+      <div id="algorithm-cards"></div>
+    </section>
+
+    <section class="section">
+      <h2>Общие правила работы с методическими материалами</h2>
+      <ul id="guardrails"></ul>
+    </section>
+    <footer>ОКПТ · Методическая библиотека · ссылки на внешние ресурсы открываются в новой вкладке</footer>
+  </div>
+
+  <script type="module">
+    import {
+      METHOD_SOURCES, METHOD_ROLE_CARDS, METHOD_TOPIC_MAP,
+      PREVENTION_ALGORITHMS, PREVENTION_GUARDRAILS
+    } from "../workspace/assets/js/data/prevention-sources.js";
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[char]));
+    const searchable = (item, query) => !query || JSON.stringify(item).toLocaleLowerCase("ru").includes(query);
+    const query = () => $("library-search").value.trim().toLocaleLowerCase("ru");
+    const selected = () => $("library-filter").value;
+
+    function render() {
+      const q = query();
+      const mode = selected();
+      const topics = METHOD_TOPIC_MAP.filter((item) => searchable(item,q));
+      const sources = METHOD_SOURCES.filter((item) => searchable(item,q));
+      const roles = METHOD_ROLE_CARDS.filter((item) => searchable(item,q));
+      const algorithms = PREVENTION_ALGORITHMS.filter((item) => searchable(item,q));
+
+      $("topics-section").hidden = !["all","topics"].includes(mode);
+      $("sources-section").hidden = !["all","sources"].includes(mode);
+      $("roles-section").hidden = !["all","roles"].includes(mode);
+      $("algorithms-section").hidden = !["all","algorithms"].includes(mode);
+
+      $("topic-count").textContent = topics.length + " тем";
+      $("source-count").textContent = sources.length + " источников";
+      $("role-count").textContent = roles.length + " ролей";
+      $("algorithm-count").textContent = algorithms.length + " алгоритмов";
+
+      $("topic-cards").innerHTML = topics.map((item) => {
+        const linked = (item.sourceIds || []).map((id) => METHOD_SOURCES.find((source) => source.id === id)).filter(Boolean);
+        return '<article class="card topic-card"><span class="kind">Тематическая подборка</span><h3>'+esc(item.title)+'</h3>'+
+          '<p><b>Задача:</b> '+esc(item.purpose)+'</p><p><b>Применение в ОКПТ:</b> '+esc(item.practice)+'</p>'+
+          '<div class="source-pills">'+linked.map((source) => '<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title)+'</a>').join("")+'</div>'+
+          '<p class="caution"><b>Ограничение:</b> '+esc(item.caution)+'</p></article>';
+      }).join("") || '<div class="empty">Тематических подборок по запросу нет.</div>';
+
+      $("source-cards").innerHTML = sources.map((item) =>
+        '<article class="card"><span class="kind">'+esc(item.type)+'</span><h3>'+esc(item.title)+'</h3>'+
+        '<p class="muted">'+esc(item.channel)+'</p><p>'+esc(item.summary)+'</p>'+
+        '<p><b>Как использовать:</b> '+esc(item.use)+'</p>'+
+        '<a class="link" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Открыть первоисточник ↗</a></article>'
+      ).join("") || '<div class="empty">Источников по запросу нет.</div>';
+
+      $("role-cards").innerHTML = roles.map((item) =>
+        '<article class="card"><span class="kind">Ролевая карта</span><h3>'+esc(item.title)+'</h3>'+
+        '<p>'+esc(item.focus)+'</p><ul>'+item.actions.map((line)=>'<li>'+esc(line)+'</li>').join("")+'</ul>'+
+        '<p class="caution"><b>Граница компетенции:</b> '+esc(item.guard)+'</p></article>'
+      ).join("") || '<div class="empty">Ролевых рекомендаций по запросу нет.</div>';
+
+      $("algorithm-cards").innerHTML = algorithms.map((item) =>
+        '<details><summary>'+esc(item.title)+'</summary><p><b>Сигнал:</b> '+esc(item.signal)+'</p>'+
+        '<p><b>Первый шаг:</b> '+esc(item.first)+'</p><p><b>Маршрут:</b> '+esc(item.route)+'</p>'+
+        '<p class="caution"><b>Не допускается:</b> '+esc(item.avoid)+'</p></details>'
+      ).join("") || '<div class="empty">Алгоритмов по запросу нет.</div>';
+
+      $("guardrails").innerHTML = PREVENTION_GUARDRAILS.map((item) => '<li>'+esc(item)+'</li>').join("");
+    }
+
+    $("library-search").addEventListener("input", render);
+    $("library-filter").addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
