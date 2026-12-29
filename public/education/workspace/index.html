@@ -240,10 +240,21 @@
       <section id="tab-students" class="tab-panel">
         <div class="section-title"><div><h3>Поимённый список обучающихся</h3><p class="muted">Реестр группы. Фамилии отображаются в закрытом кабинете в пределах прав доступа.</p></div><span id="student-count" class="pill"></span></div>
         <div id="student-import-panel" class="panel hidden">
-          <h4>Загрузка списка группы</h4>
+          <h4>Быстрое добавление списка группы</h4>
           <p class="muted">Вставь ФИО — по одному человеку в строке. Можно указать возраст через табуляцию: ФИО, затем <code>minor</code>, <code>adult</code> или <code>unknown</code>. Дубликаты внутри группы не создаются.</p>
           <textarea id="roster-input" rows="5" placeholder="Иванов Иван Иванович&#10;Петрова Анна Сергеевна&#9;minor"></textarea>
           <div class="toolbar"><button id="import-roster" class="btn primary">Загрузить список</button><span id="roster-status" class="muted"></span></div>
+        </div>
+        <div id="desktop-file-import-panel" class="panel hidden">
+          <div class="section-title"><div><h4>Импорт реестра из Excel / CSV</h4><p class="muted">Импорт выполняется только в локальную зашифрованную базу этого компьютера. ФИО и категории не отправляются в облако.</p></div><span class="pill">Локально</span></div>
+          <p class="muted">Поддерживаются Excel (.xlsx, .xls) и CSV. Можно импортировать одну группу, несколько групп по столбцу «Код группы» или отдельными листами, названными кодами групп. Если группа не указана — используется выбранная выше группа.</p>
+          <div class="form-grid">
+            <div class="full"><label for="desktop-student-file">Файл со списком обучающихся</label><input id="desktop-student-file" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div>
+            <div><button id="desktop-student-import-check" type="button" class="btn secondary">Проверить файл</button></div>
+            <div><button id="desktop-student-template" type="button" class="btn ghost">Скачать шаблон Excel</button></div>
+          </div>
+          <div id="desktop-student-import-preview-panel" class="desktop-import-preview hidden"></div>
+          <div class="toolbar"><button id="desktop-student-import-confirm" type="button" class="btn primary" disabled>Импортировать в локальную базу</button><span id="desktop-student-import-status" class="muted" role="status"></span></div>
         </div>
         <div id="student-list" class="table-wrap"></div>
       </section>
