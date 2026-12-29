@@ -224,7 +224,7 @@ function groupPickerFilterMatches(group) {
     group.course?String(group.course)+" курс":"",
     groupDepartment(group)
   ].filter(Boolean).join(" "));
-  const terms=query.split(/\\s+/).filter(Boolean);
+  const terms=query.split(/\s+/).filter(Boolean);
   return terms.every(term=>haystack.includes(term));
 }
 function renderGroupPicker() {
