@@ -3643,7 +3643,7 @@ async function renderRosterHistory() {
   }
 }
 
-async function downloadStudentImportTemplate()async function downloadStudentImportTemplate() {
+async function downloadStudentImportTemplate() {
   try{
     const XLSX=await import("xlsx");
     const workbook=XLSX.utils.book_new();
