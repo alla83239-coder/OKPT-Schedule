@@ -427,7 +427,7 @@ function renderPreventionHoursYearOverview() {
     ).length;
     const label=monthlyPreventionDirectionLabels[hour.direction_code]||hour.direction_code;
     const date=hour.scheduled_on
-      ?"Предварительно: "+new Date(hour.scheduled_on+"T00:00:00").toLocaleDateString("ru-RU")
+      ?(hour.status==="approved"?"Дата: ":"Предварительно: ")+new Date(hour.scheduled_on+"T00:00:00").toLocaleDateString("ru-RU")
       :"Дата не назначена";
     const status=preventionStatusLabel(hour.status);
     return '<article class="prevention-hour-card">'+
@@ -506,7 +506,7 @@ function renderPreventionHours() {
     const protocol=delivery?preventionCommunicationProtocols.find(p=>p.delivery_id===delivery.id):null;
     const approved=hour.status==="approved";
     const dateLabel=hour.scheduled_on
-      ?"Предварительно: "+new Date(hour.scheduled_on+"T00:00:00").toLocaleDateString("ru-RU")
+      ?(hour.status==="approved"?"Дата: ":"Предварительно: ")+new Date(hour.scheduled_on+"T00:00:00").toLocaleDateString("ru-RU")
       :"Дата не назначена";
     const sourceUrl=/^https?:\/\//i.test(String(hour.source_url||""))?hour.source_url:"";
     const materialUrl=/^https?:\/\//i.test(String(hour.material_url||""))?hour.material_url:"";
