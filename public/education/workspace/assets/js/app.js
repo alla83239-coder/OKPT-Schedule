@@ -1,11 +1,15 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
+import { createDesktopLocalDb } from "./desktop-local-db.js";
 import { METHOD_SOURCES, METHOD_ROLE_CARDS, PREVENTION_ALGORITHMS, PREVENTION_GUARDRAILS, METHOD_TOPIC_MAP } from "./data/prevention-sources.js";
 import { DIRS, INV_CO } from "../../../program-constructor/assets/js/data/core.js";
 import { EXTRA_MODS } from "../../../program-constructor/assets/js/data/okpt.js";
 
 const SUPABASE_URL = "https://myasyolkvsiskbpjfkjl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_nqw-KD7Osx065qZGzusVBw_V5iTr6ov";
-const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+const isDesktopLocal = Boolean(window.okptDesktop?.isDesktop && window.okptDesktop?.localMode);
+const createClient = isDesktopLocal ? null : (await import("https://esm.sh/@supabase/supabase-js@2.121.0")).createClient;
+const db = isDesktopLocal
+  ? await createDesktopLocalDb({storage:window.okptDesktop.storage,supabaseUrl:SUPABASE_URL,supabaseKey:SUPABASE_KEY})
+  : createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -29,8 +33,8 @@ const roles = {
   social_pedagogue: "Социальный педагог"
 };
 const canEditRoster = (r) => ["admin", "social_pedagogue"].includes(r);
-const canEditPlan = (r) => r === "class_leader";
-const canWorkPrevention = (r) => ["class_leader", "social_pedagogue", "pedagogical_psychologist"].includes(r);
+const canEditPlan = (r) => isDesktopLocal || r === "class_leader";
+const canWorkPrevention = (r) => isDesktopLocal || ["class_leader", "social_pedagogue", "pedagogical_psychologist"].includes(r);
 
 const chapters = [
   ["Общие сведения, цель и задачи", [["goal", "Цель воспитательной работы"], ["tasks", "Задачи воспитательной работы"], ["priorities", "Приоритетные направления"]]],
@@ -1278,6 +1282,26 @@ function renderMethodLibrary() {
 }
 
 async function loadProfile() {
+  if(isDesktopLocal) {
+    profile=db.localProfile;
+    $("session-name").textContent="Локальный профиль Windows · данные хранятся на этом компьютере";
+    $("welcome-title").textContent="Локальное рабочее пространство ОКПТ";
+    $("role-caption").textContent="Локальный режим без регистрации. Полный доступ в рамках текущей учётной записи Windows.";
+    show("logout",false);
+    show("auth-view",false);show("access-view",false);show("app-view",true);
+    show("admin-tab",true);
+    show("student-import-panel",true);
+    show("prevention-form-wrap",true);
+    show("testing-tab",true);
+    show("routes-tab",true);
+    show("prevention-program-tab",true);
+    show("prevention-hours-tab",true);
+    show("monthly-prevention-reports-tab",true);
+    await loadBaseData();
+    applyRequestedWorkspaceTab();
+    setMessage("app-message",db.catalogStatus+" · Личные рабочие записи сохраняются локально в зашифрованном хранилище Windows.");
+    return true;
+  }
   const { data: userData, error: userError } = await db.auth.getUser();
   if (userError || !userData.user) throw new Error("Не удалось подтвердить сессию сотрудника.");
   const { data, error } = await db.schema("okpt").from("profiles")
@@ -3440,6 +3464,11 @@ $("download-admin-report").addEventListener("click",()=>downloadHtml("Сводн
 
 async function loadStaffDirectory() {
   if (profileRole()!=="admin") return;
+  if(isDesktopLocal){
+    $("staff-invite-form").classList.add("hidden");
+    $("staff-invite-list").innerHTML="<p class='muted'>В локальном режиме отдельные учётные записи не создаются. Доступ к файлу базы привязан к текущей учётной записи Windows.</p>";
+    return;
+  }
   const {data,error}=await db.schema("okpt").from("staff_directory")
     .select("id,full_name,role,department_id,auth_user_id,profile_id,is_active")
     .eq("is_active",true).order("full_name");
@@ -4066,17 +4095,26 @@ const {data:authState}=db.auth.onAuthStateChange((event,newSession)=>{
     if (!recoveryMode) queueMicrotask(()=>loadProfile().catch((e)=>setMessage("app-message",e.message,true)));
   }
 });
-db.auth.getSession().then(({data})=>{
-  if(isPublicDemo){session=null;return;}
-  session=data.session;
-  if (session) {
-    if (new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery") {
-      recoveryMode=true;show("auth-view",false);show("password-recovery-view",true);return;
+if(isDesktopLocal) {
+  session={user:{id:"windows-local-user"}};
+  show("auth-view",false);show("password-recovery-view",false);show("access-view",false);
+  loadProfile().catch(error=>{
+    show("app-view",false);show("auth-view",true);
+    setMessage("auth-message",error?.message||"Не удалось открыть локальное хранилище Windows.",true);
+  });
+} else {
+  db.auth.getSession().then(({data})=>{
+    if(isPublicDemo){session=null;return;}
+    session=data.session;
+    if (session) {
+      if (new URLSearchParams(window.location.hash.slice(1)).get("type")==="recovery") {
+        recoveryMode=true;show("auth-view",false);show("password-recovery-view",true);return;
+      }
+      if (!recoveryMode) return loadProfile();
     }
-    if (!recoveryMode) return loadProfile();
-  }
-  show("auth-view",true);show("app-view",false);
-}).catch((e)=>setMessage("auth-message",e.message,true));
+    show("auth-view",true);show("app-view",false);
+  }).catch((e)=>setMessage("auth-message",e.message,true));
+}
 if ($("test-date")) $("test-date").value=today();
 if ($("demo-test-date")) $("demo-test-date").value=today();
 bindPreventionMonthlyWorkspaceHandlers();
