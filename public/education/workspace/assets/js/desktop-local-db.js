@@ -245,9 +245,21 @@ export async function createDesktopLocalDb({storage,supabaseUrl,supabaseKey}) {
   let catalogStatus="Каталог групп не обновлён.";
   try {
     const snapshot=await fetchPublicSnapshot(supabaseUrl,supabaseKey);
-    state.publicSnapshot={period_end:snapshot.period_end||null,groups:snapshot.groups,departments:snapshot.departments};
-    state.tables.departments=clone(snapshot.departments).map(row=>({...row,is_active:true}));
-    state.tables.study_groups=clone(snapshot.groups).map(row=>({...row,is_active:true}));
+    const departments=clone(snapshot.departments).map(row=>({
+      ...row,
+      id:row.id||("local-department:"+String(row.code||row.name||"unknown")),
+      is_active:true
+    }));
+    const departmentByCode=new Map(departments.map(row=>[row.code,row]));
+    const groups=clone(snapshot.groups).map(row=>({
+      ...row,
+      id:row.id||("local-group:"+String(row.department_code||row.department_id||"unknown")+":"+String(row.code||"unknown")),
+      department_id:row.department_id||departmentByCode.get(row.department_code)?.id||null,
+      is_active:true
+    }));
+    state.publicSnapshot={period_end:snapshot.period_end||null,groups,departments};
+    state.tables.departments=departments;
+    state.tables.study_groups=groups;
     catalogStatus="Каталог ОКПТ обновлён · "+snapshot.groups.length+" групп · "+(snapshot.period_end||"дата не указана");
     await database.persist();
   } catch(error) {
