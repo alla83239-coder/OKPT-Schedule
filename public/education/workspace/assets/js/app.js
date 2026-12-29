@@ -3122,8 +3122,8 @@ const importCategoryLookup = (() => {
   return map;
 })();
 const genericCategoryHeaders=new Set([
-  "категория","категории","социальнаякатегория","социальныекатегории",
-  "socialcategory","socialcategories","category","categories","category1","category2"
+  "категория","категории","социальнаякатегория","социальныекатегории","соцкатегория","соцкатегории",
+  "socialcategory","socialcategories","socialcategorycode","socialcategoryname","category","categories","categorycode","categoryname","category1","category2"
 ]);
 function importField(row,aliases) {
   const keys=new Map(Object.keys(row||{}).map(key=>[importHeaderKey(key),row[key]]));
@@ -3163,7 +3163,7 @@ function importCategoryTokens(value) {
 function importCategoryFlag(value) {
   if(value===true||value===1)return true;
   const text=String(value??"").trim().toLocaleLowerCase("ru-RU");
-  return ["да","есть","указано","входит","true","yes","1","+","x","х","✓","✔"].includes(text);
+  return !["нет","не состоит","не указано","нет данных","false","no","0","-","—"].includes(text);
 }
 function importRowsFromWorkbook(workbook,fileName,XLSX) {
   const merged=new Map(),errors=[],warnings=[];
@@ -3178,21 +3178,21 @@ function importRowsFromWorkbook(workbook,fileName,XLSX) {
       const row=rows[index];
       if(!Object.values(row).some(value=>String(value??"").trim()))continue;
       seenRows++;
-      const rawName=importField(row,["ФИО","Фамилия имя отчество","Полное имя","full_name","full name","student name","student","обучающийся","студент"]);
+      const rawName=importField(row,["ФИО","ФИО обучающегося","Фамилия имя отчество","Полное имя","full_name","full name","student name","student","обучающийся","студент"]);
       const fullName=String(rawName||[
         importField(row,["Фамилия","surname","last name"]),
         importField(row,["Имя","first name","given name"]),
         importField(row,["Отчество","patronymic","middle name"])
       ].filter(Boolean).join(" ")).trim().replace(/\s+/g," ");
       if(!fullName){errors.push(sheetName+" · строка "+(index+2)+": не найдено ФИО.");continue;}
-      let rawGroup=importField(row,["Код группы","Группа","Учебная группа","group_code","group code","group"]);
+      let rawGroup=importField(row,["Код группы","Код учебной группы","Группа","Учебная группа","Учебная группа код","group_code","group code","group"]);
       if(!String(rawGroup||"").trim())rawGroup=groupByCode.has(importHeaderKey(sheetName))?sheetName:(selectedGroup?.code||"");
       const groupText=String(rawGroup||"").trim().split(/[·—–]/)[0].trim();
       const group=groupByCode.get(importHeaderKey(groupText));
       if(!group){errors.push(sheetName+" · строка "+(index+2)+": группа «"+groupText+"» не найдена в каталоге ОКПТ.");continue;}
       const ageStatus=importAgeStatus(importField(row,["Возрастная категория","Возрастной статус","age_status","age status","совершеннолетие"]),importField(row,["Возраст","age"]));
       const sourceLabel=String(importField(row,["Основание","Источник категории","Основание категории","source_label","category source"])||("Импорт локального реестра: "+fileName)).trim();
-      const sourceDateRaw=importField(row,["Дата основания","Дата документа","Дата категории","source_date","category date","дата"]);
+      const sourceDateRaw=importField(row,["Дата основания","Дата документа","Дата категории","Дата постановки на учет","source_date","category date","дата"]);
       const sourceDate=importDateValue(sourceDateRaw);
       if(String(sourceDateRaw??"").trim()&&!sourceDate)warnings.push(sheetName+" · строка "+(index+2)+": дата основания «"+String(sourceDateRaw)+"» не распознана, дата не будет записана.");
       const categoryItems=[],unknown=[];
