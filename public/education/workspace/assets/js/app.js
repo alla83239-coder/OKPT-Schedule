@@ -171,7 +171,7 @@ let preventionProgramRpvSources = [];
 let selectedPreventionProgramPlanId = null;
 let currentTab = "overview";
 const isPublicDemo = new URLSearchParams(window.location.search).get("demo") === "1";
-const WORKSPACE_DEEP_LINK_TABS = new Set(["prevention","prevention-hours","method-library","monthly-reports","prevention-plan","reports"]);
+const WORKSPACE_DEEP_LINK_TABS = new Set(["students","prevention","prevention-hours","method-library","monthly-reports","prevention-plan","reports"]);
 let requestedWorkspaceTab = new URLSearchParams(window.location.search).get("tab") || "";
 let reportHtml = "";
 let allAdminData = null;
